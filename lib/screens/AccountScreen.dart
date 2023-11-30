@@ -1,6 +1,10 @@
 
 import 'package:erp_next_app/screens/Accounts/CostCenterList.dart';
+import 'package:erp_next_app/screens/Accounts/CreateSalesPartner.dart';
+import 'package:erp_next_app/screens/Accounts/CustomerGroupList.dart';
+import 'package:erp_next_app/screens/Accounts/CustomerList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesOrderList.dart';
+import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/GroupListScreen.dart';
@@ -384,7 +388,7 @@ class _AccountScreen extends State<AccountScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: (){
-                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ItemAttributeList()));
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => SalesPartnerList()));
                                           },
                                           child: Material(
                                             elevation: 3,
@@ -515,7 +519,7 @@ class _AccountScreen extends State<AccountScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: (){
-                                            Navigator.push(context,MaterialPageRoute(builder: (context) => CategoryList()));
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => CustomerList()));
                                           },
                                           child: Material(
                                             elevation: 3,
@@ -576,7 +580,7 @@ class _AccountScreen extends State<AccountScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: (){
-                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ItemManufactureListScreen()));
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => CustomerGroupList()));
                                           },
                                           child: Material(
                                             elevation: 3,

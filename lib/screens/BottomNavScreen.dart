@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/AccountScreen.dart';
+import 'package:erp_next_app/screens/DashboardScreen.dart';
 import 'package:erp_next_app/screens/HomeScreen.dart';
 import 'package:erp_next_app/screens/LoginScreen.dart';
 import 'package:erp_next_app/screens/SettingsScreen.dart';
@@ -21,10 +22,20 @@ class DrawerItem {
 
 class BottomNavScreen extends StatefulWidget {
 
+ /* final drawerItems = [
+    new DrawerItem("Dashboard", Icons.dashboard),
+    new DrawerItem("Home", Icons.home_filled),
+    new DrawerItem("Account", Icons.account_balance_wallet_rounded),
+    new DrawerItem("Settings", Icons.settings),
+
+  ];*/
+
+
   final drawerItems = [
     new DrawerItem("Home", Icons.home_filled),
+    new DrawerItem("Account", Icons.account_balance_wallet_rounded),
     new DrawerItem("Settings", Icons.settings),
-    new DrawerItem("Account", Icons.account_balance_wallet_rounded)
+
   ];
   @override
   _BottomNavScreen createState() => _BottomNavScreen();
@@ -39,14 +50,38 @@ class _BottomNavScreen extends State<BottomNavScreen> {
 
   int _selectedDrawerIndex = 0;
 
+ /* _getDrawerItemWidget(int pos) {
+    switch (pos) {
+      case 0:
+        return new DashboardScreen();
+
+      case 1:
+        return new HomeScreen();
+
+      case 2:
+        return new AccountScreen();
+
+      case 3:
+        return new SettingsScreen();
+
+      default:
+        return new Text("Screen Not Found");
+    }
+  }*/
+
+
+
   _getDrawerItemWidget(int pos) {
     switch (pos) {
       case 0:
         return new HomeScreen();
+
       case 1:
-        return new SettingsScreen();
-      case 2:
         return new AccountScreen();
+
+      case 2:
+        return new SettingsScreen();
+
 
       default:
         return new Text("Screen Not Found");

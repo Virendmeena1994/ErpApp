@@ -1,5 +1,6 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
@@ -13,6 +14,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'AddPaymentTerm.dart';
 
 class CreateSalesOrder extends StatefulWidget {
   const CreateSalesOrder({Key? key}) : super(key: key);
@@ -78,6 +80,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
   List<DataRow> _rowList = [];
   List<DataRow> _rowListCost = [];
+  List<DataRow> _rowListPayment = [];
+  List<DataRow> _rowListSales = [];
   void _addRow() {
     // Built in Flutter Method.
     setState(() {
@@ -86,6 +90,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       _rowList.add(DataRow(cells: <DataCell>[
         DataCell(Center(child: Text('1'))),
         DataCell(Center(child: Text('005'))),
+        DataCell(Center(child: Text('30-11-2023'))),
         DataCell(Center(child: Text('5'))),
         DataCell(Center(child: Text('NOS'))),
         DataCell(Center(child: Text('3'))),
@@ -121,7 +126,49 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
     });
   }
 
+  void _addRowPayment() {
+    // Built in Flutter Method.
+    setState(() {
+      // This call to setState tells the Flutter framework that something has
+      // changed in this State, which causes it to rerun the build method below.
+      _rowListPayment.add(DataRow(cells: <DataCell>[
+        DataCell(Center(child: Text('1'))),
+        DataCell(Center(child: Text('Discount'))),
+        DataCell(Center(child: Text('Desc'))),
+        DataCell(Center(child: Text('30-11-2023'))),
+        DataCell(Center(child: Text('Invoice'))),
+        DataCell(Center(child: Text('3'))),
+        DataCell(
+            showEditIcon: true,
+            onTap: (){
+              Navigator.push(context,MaterialPageRoute(builder: (context) => AddPaymentTerm()));
+            },
+            Center(child: Text('Edit'))),
+      ]));
+    });
+  }
 
+
+  void _addRowSales() {
+    // Built in Flutter Method.
+    setState(() {
+      // This call to setState tells the Flutter framework that something has
+      // changed in this State, which causes it to rerun the build method below.
+      _rowListSales.add(DataRow(cells: <DataCell>[
+        DataCell(Center(child: Text('1'))),
+        DataCell(Center(child: Text('Discount'))),
+        DataCell(Center(child: Text('10%'))),
+        DataCell(Center(child: Text('5%'))),
+        DataCell(Center(child: Text('2%'))),
+        DataCell(
+            showEditIcon: true,
+            onTap: (){
+              Navigator.push(context,MaterialPageRoute(builder: (context) => AddSalesTeam()));
+            },
+            Center(child: Text('Edit'))),
+      ]));
+    });
+  }
 
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
@@ -630,7 +677,9 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               DataColumn(
                                                 label: Text('Item Code'),
                                               ),
-
+                                              DataColumn(
+                                                label: Text('Date'),
+                                              ),
                                               DataColumn(
                                                 label: Text('Quantity'),
                                               ),
@@ -929,8 +978,313 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                               ), //Padding
                             ), //SizedBox
                           ),
-
                           const SizedBox(height: 20.0),
+                          Card(
+                            elevation: 1,
+                            //color: Colors.greenAccent[100],
+                            child: SizedBox(
+                              width: MediaQuery.of(context).size.width,
+                              // height: 500,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: Column(
+                                  children: [
+                                    //SizedBox
+                                    const Align(
+                                      alignment: Alignment.topLeft,
+                                      child: Text(
+                                        'Payment Terms',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                        ), //Textstyle
+                                      ),
+                                    ), //Text
+                                    const SizedBox(
+                                      height: 10,
+                                    ), //SizedBox
+                                    SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top:  BorderSide(width: 1,color: Colors.grey),
+                                              left:  BorderSide(width: 1,color: Colors.grey),
+                                              right:  BorderSide(width: 1,color: Colors.grey),
+                                              bottom:  BorderSide(width: 1,color: Colors.grey),
+                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
+
+                                            ),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Payment Term'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Description'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Date'),
+                                              ),
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Invoice'),
+                                                ),
+                                              ),
+
+                                              DataColumn(
+                                                label: Text('Amount'),
+                                              ),
+
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowListPayment)
+                                    ),//Text
+                                    const SizedBox(
+                                      height: 10,
+                                    ),
+
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 30),
+                                          child: Container(
+                                            // Your Button
+                                            height: 40,
+                                            width: 100,
+                                            child: ElevatedButton(
+                                              child: const Text(
+                                                'Add',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.white,
+                                                  fontFamily: 'OpenSans',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                // primary: Colors.purple,
+                                                primary: Colors.grey,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(25)),
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  _addRowPayment();
+                                                });
+
+                                              },
+                                            ),
+                                          ),
+                                        ),
+
+                                        SizedBox(width: 20,),
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 30),
+                                          child: Container(
+                                            // Your Button
+                                            height: 40,
+                                            width: 100,
+                                            child: ElevatedButton(
+                                              child: const Text(
+                                                'Remove',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.white,
+                                                  fontFamily: 'OpenSans',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                // primary: Colors.purple,
+                                                primary: Colors.grey,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(25)),
+                                              ),
+                                              onPressed: () {
+
+                                                setState(() {
+                                                  _rowListPayment.removeLast();
+                                                });
+
+                                              },
+                                            ),
+                                          ),
+                                        ),
+
+                                      ],
+                                    )//SizedBox
+
+                                  ],
+                                ), //Column
+                              ), //Padding
+                            ), //SizedBox
+                          ),
+                          const SizedBox(height: 20.0),
+                          Card(
+                            elevation: 1,
+                            //color: Colors.greenAccent[100],
+                            child: SizedBox(
+                              width: MediaQuery.of(context).size.width,
+                              // height: 500,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: Column(
+                                  children: [
+                                    //SizedBox
+                                    const Align(
+                                      alignment: Alignment.topLeft,
+                                      child: Text(
+                                        'Sales Team',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                        ), //Textstyle
+                                      ),
+                                    ), //Text
+                                    const SizedBox(
+                                      height: 10,
+                                    ), //SizedBox
+                                    SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top:  BorderSide(width: 1,color: Colors.grey),
+                                              left:  BorderSide(width: 1,color: Colors.grey),
+                                              right:  BorderSide(width: 1,color: Colors.grey),
+                                              bottom:  BorderSide(width: 1,color: Colors.grey),
+                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
+
+                                            ),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Sales Person'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Contribution'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Commission Rate'),
+                                              ),
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Incentives'),
+                                                ),
+                                              ),
+
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowListSales)
+                                    ),//Text
+                                    const SizedBox(
+                                      height: 10,
+                                    ),
+
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 30),
+                                          child: Container(
+                                            // Your Button
+                                            height: 40,
+                                            width: 100,
+                                            child: ElevatedButton(
+                                              child: const Text(
+                                                'Add',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.white,
+                                                  fontFamily: 'OpenSans',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                // primary: Colors.purple,
+                                                primary: Colors.grey,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(25)),
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  _addRowSales();
+                                                });
+
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: 20,),
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 30),
+                                          child: Container(
+                                            // Your Button
+                                            height: 40,
+                                            width: 100,
+                                            child: ElevatedButton(
+                                              child: const Text(
+                                                'Remove',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.white,
+                                                  fontFamily: 'OpenSans',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                // primary: Colors.purple,
+                                                primary: Colors.grey,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(25)),
+                                              ),
+                                              onPressed: () {
+
+                                                setState(() {
+                                                  _rowListSales.removeLast();
+                                                });
+
+                                              },
+                                            ),
+                                          ),
+                                        ),
+
+                                      ],
+                                    )//SizedBox
+
+                                  ],
+                                ), //Column
+                              ), //Padding
+                            ), //SizedBox
+                          ),
+                          const SizedBox(height: 20.0),
+
                           Padding(
                             padding: EdgeInsets.only(top: 30),
                             child: Container(
