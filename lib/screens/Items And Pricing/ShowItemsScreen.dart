@@ -2,38 +2,41 @@ import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/Helpers/constant.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemsScreen.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../services/BaseURL.dart';
 
 
 class ShowItemsScreen extends StatefulWidget {
-  const ShowItemsScreen({Key? key}) : super(key: key);
+
+  const ShowItemsScreen({Key? key,}) : super(key: key);
 
   @override
-  _ShowItemsScreen createState() =>
-      _ShowItemsScreen();
+  _ShowItemsScreen createState() => _ShowItemsScreen();
 }
 
-class _ShowItemsScreen
-    extends State<ShowItemsScreen> {
+class _ShowItemsScreen extends State<ShowItemsScreen>{
+
   String strLoginId = "";
   String strLoginUserType = "";
-  bool historyFound = true;
-  bool historyshow = false;
+  bool _isLoading = true;
+  bool itemNotFound = false;
   DateTime selectedDate = DateTime.now();
   String fromDate = 'From Date';
   String toDate = 'To Date';
   var depositDate;
-  bool _isLoading=false;
- // MyWalletHIstoryModel? approveRejectModel;
-
+ ItemListModel? itemListModel;
+  String strToken='';
+  String strUserID='';
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
+
   }
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -59,54 +62,33 @@ class _ShowItemsScreen
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId = prefs.getString('loginUserId') ?? '';
-    strLoginUserType = prefs.getString('loginUserTypeId') ?? '';
-    print(strLoginId);
+     strToken= prefs.getString('userToken')??'';
+     strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
+    getItemsList();
+
   }
 
 
-  /*Future<void> getRechargeList() async {
-    print(toDate);
-    print(fromDate);
+  Future<void> getItemsList() async {
     print(strLoginId);
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
 
-
-    print(BaseURL.getHistoryRecharge);
     Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.getHistoryRecharge,
-        data: {
-          "Platform": "Android",
-          "PartyId": strLoginId,
-          "Type": "MyWalletRechargeHistory",
-          "ToDate": toDate,
-          "FromDate": fromDate
-        },
-        options: Options(headers: {
-          'Accept': 'application/json',
-          'LoginID': strLoginId
-        }));
+
+    Response response = await dio.post(BaseURL.getItems+'sid='+strToken+'&user_id=demo%40gmail.com&doctype=Item&fields=["item_name","name","opening_stock","naming_series","item_group","is_stock_item","stock_uom"]');
     try {
-      approveRejectModel = MyWalletHIstoryModel.fromJson(response.data);
-      Navigator.pop(context);
+      itemListModel = ItemListModel.fromJson(response.data);
+      //Navigator.pop(context);
       setState(() {
-        print(approveRejectModel?.walletRechargeLst?.length);
-        if(approveRejectModel?.walletRechargeLst?.length!=0&&approveRejectModel?.walletRechargeLst?.length!=null){
-          historyFound = true;
+        print(itemListModel?.data?.response?.length);
+        if(itemListModel?.data?.response?.length!=0&&itemListModel?.data?.response?.length!=null){
+          _isLoading = false;
+          itemNotFound = true;
         }
         else{
-          historyFound = false;
+          _isLoading = false;
+          itemNotFound = false;
         }
 
       });
@@ -115,7 +97,7 @@ class _ShowItemsScreen
       print(e.response?.data);
       print(e.response?.headers);
     }
-  }*/
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +134,12 @@ class _ShowItemsScreen
               actions: <Widget>[
              InkWell(
                 customBorder: new CircleBorder(),
-                onTap: () {
+                onTap: () async {
+
+
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editStatus', false);
+                  prefs.setBool('createStatus', true);
                   Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
                 },
                 child: Padding(
@@ -162,566 +149,246 @@ class _ShowItemsScreen
       )
   ]
     ),
-          body: Stack(
-            children: <Widget>[
+          body: _isLoading?
+          const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children:  [
+              Center(
+                child: CircularProgressIndicator(
+                  backgroundColor: Colors.grey,
+                  valueColor: AlwaysStoppedAnimation(Colors.red),
+                  strokeWidth: 3,
+                ),
+              ),
+              SizedBox(height: 20),
+              Text('Loading',
+                  style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight:
+                      FontWeight.bold,
+                      fontFamily:
+                      'Poppins-Semibold')),
+            ],
+          ) : itemNotFound==true?
 
-              Padding(
-                padding: EdgeInsets.only(top: 0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(top: 0, left: 0, right: 0),
-                        child: Container(
-                          height: MediaQuery.of(context).size.height,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(0.0),
-                                topLeft: Radius.circular(0.0),
-                                bottomRight: Radius.circular(0.0),
-                                bottomLeft: Radius.circular(0.0)),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                top: 20.0,
-                                left: 20.0,
-                                right: 20.0,
-                                bottom: 20.0),
-                            child: Column(children: [
-                              SizedBox(height: 10.0),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  GestureDetector(
-                                    onTap: () {
-                                      _selectDate(context, 1);
-                                    },
-                                    child: Padding(
-                                        padding: EdgeInsets.only(right: 10),
-                                        child: Container(
-                                          height: 50,
-                                          width: 160,
-                                          child:  TextField(
-                                            enabled: false,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.black,
-                                              fontFamily: 'OpenSans',
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                            decoration: InputDecoration(
-                                                prefixIcon: Icon(
-                                                    Icons.date_range,
-                                                    color: appColor),
-                                                border: OutlineInputBorder(
-                                                    borderSide: BorderSide(
-                                                        color: appColor)),
-                                                labelText: fromDate),
+          AnimationLimiter(
+            child: Padding(
+              padding: EdgeInsets.only(top: 0),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 0, left: 0, right: 0),
+                      child: Container(
+                        height: MediaQuery.of(context).size.height,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                              topRight: Radius.circular(0.0),
+                              topLeft: Radius.circular(0.0),
+                              bottomRight: Radius.circular(0.0),
+                              bottomLeft: Radius.circular(0.0)),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                              top: 20.0,
+                              left: 20.0,
+                              right: 20.0,
+                              bottom: 20.0),
+                          child: Column(children: [
+                            SizedBox(height: 10.0),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                GestureDetector(
+                                  onTap: () {
+                                    _selectDate(context, 1);
+                                  },
+                                  child: Padding(
+                                      padding: EdgeInsets.only(right: 10),
+                                      child: Container(
+                                        height: 50,
+                                        width: 160,
+                                        child:  TextField(
+                                          enabled: false,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                            fontFamily: 'OpenSans',
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                        )),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      _selectDate(context, 2);
-                                    },
-                                    child: Padding(
-                                        padding: EdgeInsets.only(right: 10),
-                                        child: Container(
-                                          height: 50,
-                                          width: 160,
-                                          child:  TextField(
-                                            enabled: false,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.black,
-                                              fontFamily: 'OpenSans',
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                            decoration: InputDecoration(
-                                                prefixIcon: Icon(
-                                                    Icons.date_range,
-                                                    color: appColor),
-                                                border: OutlineInputBorder(
-                                                    borderSide: BorderSide(
-                                                        color: appColor)),
-                                                labelText: toDate),
+                                          decoration: InputDecoration(
+                                              prefixIcon: Icon(
+                                                  Icons.date_range,
+                                                  color: appColor),
+                                              border: OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                      color: appColor)),
+                                              labelText: fromDate),
+                                        ),
+                                      )),
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    _selectDate(context, 2);
+                                  },
+                                  child: Padding(
+                                      padding: EdgeInsets.only(right: 10),
+                                      child: Container(
+                                        height: 50,
+                                        width: 160,
+                                        child:  TextField(
+                                          enabled: false,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                            fontFamily: 'OpenSans',
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                        )),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 10.0),
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    top: 30, left: 20, right: 20),
-                                child: Container(
-                                  // Your Button
-                                  width: double.infinity,
-                                  height: 45,
-                                  child: ElevatedButton(
-                                    child: const Text(
-                                      'Search',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.white,
-                                        fontFamily: 'OpenSans',
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                          decoration: InputDecoration(
+                                              prefixIcon: Icon(
+                                                  Icons.date_range,
+                                                  color: appColor),
+                                              border: OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                      color: appColor)),
+                                              labelText: toDate),
+                                        ),
+                                      )),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 10.0),
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                  top: 30, left: 20, right: 20),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Search',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    style: ElevatedButton.styleFrom(
-                                      // primary: Colors.purple,
-                                      primary: kBlackColor,
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                          BorderRadius.circular(25)),
-                                    ),
-                                    onPressed: () {
-                                     // getRechargeList();
-                                    },
                                   ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    // getRechargeList();
+                                  },
                                 ),
                               ),
-                              SizedBox(height: 30.0),
-                              historyFound == true
-                                  ? Visibility(
-                                visible: true,
-                                child: Expanded(
-                                    child: ListView.builder(
-                                      scrollDirection: Axis.vertical,
-                                      shrinkWrap: true,
-                                      itemCount: 5,
-                                      itemBuilder: (context, index) {
-                                        return Container(
-                                          child: Card(
-                                            child: Padding(
-                                              padding:
-                                              const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                                mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                                children: <Widget>[
-                                                  Row(
-                                                    children: [
-                                                      Center(
-                                                        child: Container(
-                                                          width: 90.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                10),
-                                                            child: Text(
-                                                              'Item Name :',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .grey,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Center(
-                                                        child: Container(
-
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                20),
-                                                            child: Text(
-                                                             'Items Name',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-
-                                                  Row(
-                                                    children: [
-                                                      Center(
-                                                        child: Container(
-                                                          width: 90.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                10),
-                                                            child: Text(
-                                                              'Item Group :',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .grey,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Center(
-                                                        child: Container(
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                20),
-                                                            child: Text(
-                                                              'Item 3',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  Row(
-                                                    children: [
-                                                      Center(
-                                                        child: Container(
-                                                          width: 90.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                10),
-                                                            child: Text(
-                                                              'Item Unit :',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .grey,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Center(
-                                                        child: Container(
-
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                20),
-                                                            child: Text(
-                                                              'Item 4',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  Row(
-                                                    children: [
-                                                      Center(
-                                                        child: Container(
-                                                          width: 90.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                10),
-                                                            child: Text(
-                                                              'Date :',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .grey,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Center(
-                                                        child: Container(
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                20),
-                                                            child: Text(
-                                                              'Item 5',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  Row(
-                                                    children: [
-                                                      Center(
-                                                        child: Container(
-                                                          width: 90.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                10),
-                                                            child: Text(
-                                                              'Amount :',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .grey,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Center(
-                                                        child: Container(
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                20),
-                                                            child: Text(
-                                                             'Amount',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  Row(
-                                                    children: [
-                                                      Center(
-                                                        child: Container(
-                                                          width: 90.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                10),
-                                                            child: Text(
-                                                              'Status :',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .grey,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Center(
-                                                        child: Container(
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                right:
-                                                                20),
-                                                            child: Text(
-                                                              'Status',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontFamily:
-                                                                'OpenSans',
-                                                                fontWeight:
-                                                                FontWeight
-                                                                    .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  Row(
-                                                    children: [
-
-                                                      Center(
-                                                        child: Container(
-                                                          width: 180.0,
-                                                          height: 30.0,
-                                                          child: Padding(
-                                                            padding: EdgeInsets.only(right: 20),
-                                                            child: TextField(
-                                                              enabled: false,
-                                                              style: TextStyle(
-                                                                fontSize: 14,
-                                                                color: Colors.black,
-                                                                fontFamily: 'OpenSans',
-                                                                fontWeight: FontWeight.w500,
-                                                              ),
-                                                              decoration: InputDecoration(
-                                                                  prefixIcon: Icon(Icons.edit_note_sharp,
-                                                                      color: Colors.green),
-                                                                  border: OutlineInputBorder(
-                                                                      borderSide: BorderSide(color: Colors.green)),
-                                                                  labelText: 'Action'),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                            ),
+                            SizedBox(height: 30.0),
+                            Expanded(
+                                child: ListView.builder(
+                                  scrollDirection: Axis.vertical,
+                                  shrinkWrap: true,
+                                  physics: const BouncingScrollPhysics(),
+                                  itemCount: itemListModel?.data?.response?.length,
+                                  itemBuilder: (context, index) {
+                                    return InkWell(
+                                      onTap: () async {
 
 
-                                                  /* Center(
-                                                child: Container(
-                                                  width: 90.0,
-                                                  height: 30.0,
-                                                  child: Padding(
-                                                    padding:
-                                                    EdgeInsets.only(right: 10),
-                                                    child: Text(
-                                                      'Proceed',
-                                                      style: TextStyle(
-                                                        fontSize: 16,
-                                                        color: Colors.black,
-                                                        fontFamily: 'OpenSans',
-                                                        fontWeight: FontWeight.w500,
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
+                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen(itemListModel: itemListModel,index:index,)));
+                                      },
+
+                                      child: AnimationConfiguration.staggeredList(
+                                      position: 4,
+                                      duration: const Duration(milliseconds: 300),
+                                      child: SlideAnimation(
+                                        verticalOffset: 44.0,
+                                        child: FadeInAnimation(
+                                          child: Container(
+                                            child: Card(
+                                              child: Padding(
+                                                padding:
+                                                const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: <Widget>[
+                                                    Container(
+                                                      height: 40,
+                                                      child: Padding(
+                                                        padding: EdgeInsets.only(right: 10),
+                                                        child: Align(
+                                                          alignment: Alignment.centerLeft,
+                                                          child: Text(itemListModel?.data?.response?[index].itemName??'',
+                                                            style:
+                                                            TextStyle(
+                                                              fontSize: 18,
+                                                              color: Colors.black,
+                                                              fontFamily: 'Roboto',
+                                                              fontWeight: FontWeight.w500,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
+
+                                                    IconButton(
+                                                      icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                                                      onPressed: () {
+                                                        // ...
+                                                      },
+                                                    ),
+                                                  ],
                                                 ),
-                                              ),*/
-                                                ],
                                               ),
                                             ),
                                           ),
-                                        );
-                                      },
-                                    )),
-                              )
-                                  : Center(
-                                child: Padding(
-                                    padding: EdgeInsets.only(
-                                        left: 20,
-                                        right: 20,
-                                        top: 40,
-                                        bottom: 40),
-                                    child: Text(
-                                      'Client Details not found',
-                                      style: TextStyle(
-                                          fontSize: 18,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.bold,
-                                          fontFamily: 'Poppins-Semibold'),
-                                    )),
-                              ),
-                            ]),
+                                        ),
+                                      ),
+                                    )
+
+
+                                    );
+                                  },
+                                )
+                            ),
+                            SizedBox(height: 40.0),
+                          ]
+
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              )
-            ],
-          )),
+              ),
+            ),
+          ):
+          Center(
+            child: Padding(
+                padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+                child: Text(
+                  'Items not found',
+                  style: TextStyle(
+                      fontSize: 20,
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Poppins-Semibold'),
+                )),
+
+          ),
+      ),
     );
   }
 }

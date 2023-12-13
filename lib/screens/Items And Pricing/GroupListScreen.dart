@@ -4,11 +4,14 @@ import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateGroupScreen.dar
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemsScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Helpers/constant.dart';
+import '../../services/BaseURL.dart';
+import 'models/ItemGroupModel.dart';
 
 class ShowGroupScreen extends StatefulWidget {
   const ShowGroupScreen({Key? key}) : super(key: key);
@@ -20,68 +23,70 @@ class ShowGroupScreen extends StatefulWidget {
 
 class _ShowGroupScreen extends State<ShowGroupScreen> {
 
-
+  ItemGroupModel? itemGroupModel;
+  bool _isLoading = true;
+  bool itemNotFound = false;
+  String strToken='';
+  String strUserID='';
   @override
   void initState() {
     super.initState();
+    getStringValuesSF();
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
+    getItemGroup();
+
+  }
 
 
+  Future<void> getItemGroup() async {
 
-  /*Future<void> getRechargeList() async {
-    print(toDate);
-    print(fromDate);
-    print(strLoginId);
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-
-    print(BaseURL.getHistoryRecharge);
     Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.getHistoryRecharge,
-        data: {
-          "Platform": "Android",
-          "PartyId": strLoginId,
-          "Type": "MyWalletRechargeHistory",
-          "ToDate": toDate,
-          "FromDate": fromDate
-        },
-        options: Options(headers: {
-          'Accept': 'application/json',
-          'LoginID': strLoginId
-        }));
-    try {
-      approveRejectModel = MyWalletHIstoryModel.fromJson(response.data);
-      Navigator.pop(context);
-      setState(() {
-        print(approveRejectModel?.walletRechargeLst?.length);
-        if(approveRejectModel?.walletRechargeLst?.length!=0&&approveRejectModel?.walletRechargeLst?.length!=null){
-          historyFound = true;
-        }
-        else{
-          historyFound = false;
-        }
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemGroup+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        setState(() {
+          setState(() {
+            print(itemGroupModel?.data?.response?.length);
+            if(itemGroupModel?.data?.response?.length!=0&&itemGroupModel?.data?.response?.length!=null){
+              _isLoading = false;
+              itemNotFound = true;
+            }
+            else{
+              _isLoading = false;
+              itemNotFound = false;
+            }
 
-      });
-
-    } on DioError catch (e) {
+          });
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-  }*/
+
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,192 +133,153 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
       )
   ]
     ),
-          body: Stack(
-            children: <Widget>[
-
-              Padding(
-                padding: EdgeInsets.only(top: 0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(top: 0, left: 0, right: 0),
-                        child: Container(
-                          height: MediaQuery.of(context).size.height,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(0.0),
-                                topLeft: Radius.circular(0.0),
-                                bottomRight: Radius.circular(0.0),
-                                bottomLeft: Radius.circular(0.0)),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                top: 20.0,
-                                left: 20.0,
-                                right: 20.0,
-                                bottom: 20.0),
-                            child: Column(children: [
-                              SizedBox(height: 10.0),
+        body:
 
 
-                            Expanded(
-                                child: ListView.builder(
-                                  scrollDirection: Axis.vertical,
-                                  shrinkWrap: true,
-                                  itemCount: 5,
-                                  itemBuilder: (context, index) {
-                                    return Container(
-                                      child: Card(
-                                        child: Padding(
-                                          padding:
-                                          const EdgeInsets.only(top: 10.0,bottom: 5,left: 10,right: 10),
-                                          child: Column(
 
-                                            children: <Widget>[
-                                              SizedBox(height: 5,),
-                                              Row(
-                                                children: [
-                                                  Center(
-                                                    child: Container(
-                                                      width: 100.0,
-                                                      height: 30.0,
-                                                      child: Padding(
-                                                        padding: EdgeInsets.only(right: 10),
-                                                        child: Text('Group Name :',
-                                                          style: TextStyle(
-                                                            fontSize: 14,
-                                                            color: Colors.grey,
-                                                            fontFamily: 'OpenSans', fontWeight: FontWeight.w500,
+        _isLoading?
+        const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children:  [
+            Center(
+              child: CircularProgressIndicator(
+                backgroundColor: Colors.grey,
+                valueColor: AlwaysStoppedAnimation(Colors.red),
+                strokeWidth: 3,
+              ),
+            ),
+            SizedBox(height: 20),
+            Text('Loading',
+                style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black,
+                    fontWeight:
+                    FontWeight.bold,
+                    fontFamily:
+                    'Poppins-Semibold')),
+          ],
+        ) : itemNotFound==true?
+
+        AnimationLimiter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 0, left: 0, right: 0),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                            topRight: Radius.circular(0.0),
+                            topLeft: Radius.circular(0.0),
+                            bottomRight: Radius.circular(0.0),
+                            bottomLeft: Radius.circular(0.0)),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                            top: 20.0,
+                            left: 20.0,
+                            right: 20.0,
+                            bottom: 20.0),
+                        child: Column(children: [
+                          SizedBox(height: 10.0),
+
+                          Expanded(
+                              child: ListView.builder(
+                                scrollDirection: Axis.vertical,
+                                shrinkWrap: true,
+                                physics: const BouncingScrollPhysics(),
+                                itemCount: itemGroupModel?.data?.response?.length,
+                                itemBuilder: (context, index) {
+                                  return InkWell(
+                                      onTap: (){
+                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
+                                      },
+
+                                      child: AnimationConfiguration.staggeredList(
+                                        position: 4,
+                                        duration: const Duration(milliseconds: 300),
+                                        child: SlideAnimation(
+                                          verticalOffset: 44.0,
+                                          child: FadeInAnimation(
+                                            child: Container(
+                                              child: Card(
+                                                child: Padding(
+                                                  padding:
+                                                  const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: <Widget>[
+                                                      Container(
+                                                        height: 40,
+                                                        child: Padding(
+                                                          padding: EdgeInsets.only(right: 10),
+                                                          child: Align(
+                                                            alignment: Alignment.centerLeft,
+                                                            child: Text(itemGroupModel?.data?.response?[index].label??'',
+                                                              style:
+                                                              TextStyle(
+                                                                fontSize: 18,
+                                                                color: Colors.black,
+                                                                fontFamily: 'Roboto',
+                                                                fontWeight: FontWeight.w500,
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ),
-                                                  Center(
-                                                    child: Container(
-                                                      height: 30.0,
-                                                      child: Padding(
-                                                        padding: EdgeInsets.only(right: 20),
-                                                        child: Text('Name',
-                                                          style: TextStyle(fontSize: 14, color: Colors.black, fontFamily:
-                                                          'OpenSans',
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w500,
-                                                          ),
-                                                        ),
+
+                                                      IconButton(
+                                                        icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                                                        onPressed: () {
+                                                          // ...
+                                                        },
                                                       ),
-                                                    ),
+                                                    ],
                                                   ),
-                                                ],
+                                                ),
                                               ),
-
-                                              Row(
-                                                children: [
-                                                  Center(
-                                                    child: Container(
-                                                      width: 100.0,
-                                                      height: 30.0,
-                                                      child: Padding(
-                                                        padding: EdgeInsets.only(right: 10),
-                                                        child: Text(
-                                                          'Group Status :',
-                                                          style:
-                                                          TextStyle(
-                                                            fontSize: 14,
-                                                            color: Colors
-                                                                .grey,
-                                                            fontFamily:
-                                                            'OpenSans',
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  Center(
-                                                    child: Container(
-                                                      height: 30.0,
-                                                      child: Padding(
-                                                        padding: EdgeInsets
-                                                            .only(
-                                                            right:
-                                                            20),
-                                                        child: Text(
-                                                          'Item 3',
-                                                          style:
-                                                          TextStyle(
-                                                            fontSize: 14,
-                                                            color: Colors
-                                                                .black,
-                                                            fontFamily:
-                                                            'OpenSans',
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-
-
-
-                                              SizedBox(
-                                                width: 10,
-                                              ),
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                children: [
-                                                  ElevatedButton(
-                                                    onPressed: () {},
-                                                    // style: ButtonStyle(elevation: MaterialStateProperty(12.0 )),
-                                                    style: ElevatedButton.styleFrom(
-                                                        elevation: 2.0,
-                                                        textStyle: const TextStyle(color: Colors.white)),
-                                                    child: const Text('Edit'),
-                                                  ),
-                                                   SizedBox(
-                                                     width: 30,
-                                                   ),
-                                                  ElevatedButton(
-                                                    onPressed: () {},
-                                                    // style: ButtonStyle(elevation: MaterialStateProperty(12.0 )),
-                                                    style: ElevatedButton.styleFrom(
-                                                        elevation: 2.0,
-                                                        backgroundColor: Colors.grey,
-                                                        textStyle: const TextStyle(color: Colors.white)),
-                                                    child: const Text('Delete'),
-                                                  ),
-                                                ],
-                                              ),
-
-                                            ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                )
-                              ),
-                            ]),
+                                      )
+
+
+                                  );
+                                },
+                              )
                           ),
+                          SizedBox(height: 40.0),
+                        ]
+
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              )
-            ],
-          )),
+                ],
+              ),
+            ),
+          ),
+        ):
+        Center(
+          child: Padding(
+              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+              child: Text(
+                'Items not found',
+                style: TextStyle(
+                    fontSize: 20,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Poppins-Semibold'),
+              )),
+
+        ),
+      ),
     );
   }
 }

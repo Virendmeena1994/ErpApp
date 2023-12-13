@@ -1,4 +1,6 @@
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +20,12 @@ class CreateItemPriceScreen extends StatefulWidget {
 class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
 
 
+  late var itemCode = TextEditingController();
+  late var priceList = TextEditingController();
+  late var rate = TextEditingController();
 
+  String strToken='';
+  String strUserID='';
 
 
 
@@ -26,11 +33,82 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
+
+  }
+
+  Future<void> createList() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.createItemPrice);
+
+    var body =  {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":
+      {
+        "item_code": itemCode.text,
+        "price_list": "Standard Selling",
+        "price_list_rate": 1500.0,
+        "company": "QSS Mobile App"
+      },
+
+    };
+
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+      BaseURL.createItemPrice,
+      data:jsonEncode(body),
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Price List Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        itemCode.text = "";
+        priceList.text = "";
+        rate.text = "";
+      } else {
+
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
+  }
 
 
 
@@ -177,6 +255,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: itemCode,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -231,8 +310,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
-
-                                },
+                                  createList();                                },
                               ),
                             ),
                           ),

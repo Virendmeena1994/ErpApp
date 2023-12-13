@@ -1,40 +1,15 @@
 
 import 'package:erp_next_app/screens/Accounts/CostCenterList.dart';
-import 'package:erp_next_app/screens/Accounts/CreateSalesPartner.dart';
 import 'package:erp_next_app/screens/Accounts/CustomerGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/CustomerList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesOrderList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/GroupListScreen.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/ItemAlternativeList.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/ItemManufactureList.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/ItemPriceListScreen.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/PriceRuleList.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/ProductBundleList.dart';
-import 'package:erp_next_app/screens/Items%20And%20Pricing/ShippingRuleList.dart';
-import 'package:erp_next_app/screens/Settings/BrandList.dart';
-import 'package:erp_next_app/screens/Settings/CategoryList.dart';
-import 'package:erp_next_app/screens/Settings/ItemAttributeList.dart';
-import 'package:erp_next_app/screens/Settings/UOMList.dart';
 import 'package:erp_next_app/screens/Settings/UomConverionList.dart';
-import 'package:erp_next_app/screens/Settings/VariantList.dart';
-import 'package:erp_next_app/screens/Settings/WarehouseList.dart';
-import 'package:erp_next_app/screens/Stock%20Request/DeliveryTripList.dart';
-import 'package:erp_next_app/screens/Stock%20Request/PIckList.dart';
-import 'package:erp_next_app/screens/Stock%20Request/PurchaseReceiptList.dart';
-import 'package:erp_next_app/screens/Stock%20Request/ShowMaterialRequest.dart';
-import 'package:erp_next_app/screens/Stock%20Request/StockReconsileList.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
 import '../Helpers/constant.dart';
-import 'Items And Pricing/ShowItemsScreen.dart';
-import 'Items And Pricing/ShowPriceListScreen.dart';
-import 'Settings/CreateUomConversion.dart';
-import 'Stock Request/DeliveryNoteList.dart';
-import 'Stock Request/ShowEntryStock.dart';
+
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({Key? key}) : super(key: key);

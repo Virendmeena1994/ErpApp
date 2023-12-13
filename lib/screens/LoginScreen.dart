@@ -1,9 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/BottomNavScreen.dart';
 import 'package:erp_next_app/screens/ForgotPassword.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/constant.dart';
+import '../services/BaseURL.dart';
 import 'RegisterScreen.dart';
 
 
@@ -24,7 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
   }
 
-  login(String email, String password) async {
+  loginAPI(String email, String password) async {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -55,7 +58,55 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ));
         });
+    try {
+      Dio dio = Dio();
+      Response response = await dio.post(
+        BaseURL.userlogin,
+        data: {
+          "usr": email,
+          "pwd": password,
+        },
+      );
 
+      var strReply = response.data['message'];
+      print(strReply);
+
+      Navigator.pop(context);
+      if (strReply == 'Logged In') {
+        var strHeader = response.headers['Set-Cookie'];
+        var strUserID = response.data['full_name'];
+        var strSplit= strHeader?[0].split(';');
+        var strToken=strSplit?[0];
+        var one=strToken?.substring(0,6);
+        var two=strToken?.substring(4,5);
+        var finalstr=strToken?.substring(3);
+       var removeQual= finalstr?.split('=');
+       var getToken=removeQual?[1];
+
+        print(getToken);
+        print(strUserID);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString('userToken', getToken.toString());
+        prefs.setString('strUserID', strUserID.toString());
+        Navigator.pushAndRemoveUntil(context,
+            MaterialPageRoute(builder: (context) => BottomNavScreen()),
+            ModalRoute.withName("/HOME"));
+      } else {
+        setState(() {  Navigator.pop(context); });
+        Fluttertoast.showToast(
+          msg: strReply,
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.CENTER,
+        );
+      }
+    } on DioError catch (e) {
+      setState(() {  Navigator.pop(context); });
+      Fluttertoast.showToast(
+        msg: e.message,
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.CENTER,
+      );
+    }
   }
 
   @override
@@ -136,6 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: userEmailController,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: appColor)),
@@ -143,15 +195,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-                         const TextField(
-                            obscureText: true,
-                            decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide(color: appColor)),
-                                labelText: 'Password'),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: passwordController,
+                            /*  obscureText: true,*/
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: appColor)),
+                                  labelText: 'Password'),
+                            ),
                           ),
-
-
 
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -227,7 +282,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 onPressed: () {
                                   String strEmail = userEmailController.text;
                                   String strPassword = passwordController.text;
-                                  Navigator.push(context,MaterialPageRoute(builder: (context) => BottomNavScreen()));
+                                  loginAPI(strEmail, strPassword);
+                                 // Navigator.push(context,MaterialPageRoute(builder: (context) => BottomNavScreen()));
                                 },
                               ),
                             ),

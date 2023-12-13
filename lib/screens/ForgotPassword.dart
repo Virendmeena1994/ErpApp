@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/constant.dart';
 import '../services/BaseURL.dart';
@@ -24,7 +25,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.initState();
   }
 
-  login(String email, String password) async {
+  forgotPasswordAPI(String email) async {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -55,7 +56,46 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ],
               ));
         });
+    try {
+      Dio dio = Dio();
+      Response response = await dio.post(
+        BaseURL.userlogin,
+        data: {
+          "usr": email,
+        },
+      );
+      var strReply = response.data['message'];
 
+
+      print(strReply);
+
+      Navigator.pop(context);
+      if (strReply == 'Logged In') {
+        var strtoken = response.headers['Set-Cookie'];
+        print(strtoken);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString('userToken', strtoken.toString());
+        Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => LoginScreen()),
+            ModalRoute.withName("/Login"));
+      } else {
+        Navigator.pop(context);
+
+        Fluttertoast.showToast(
+          msg: strReply,
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.CENTER,
+        );
+      }
+    } on DioError catch (e) {
+      setState(() {  Navigator.pop(context); });
+      Fluttertoast.showToast(
+        msg: e.message,
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.CENTER,
+      );
+    }
   }
 
   @override
@@ -168,6 +208,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                         borderRadius: BorderRadius.circular(25))),
                                 onPressed: () {
                                   String strEmail = userEmailController.text;
+                                  forgotPasswordAPI(strEmail);
 
                                 },
                               ),

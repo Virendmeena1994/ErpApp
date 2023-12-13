@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/constant.dart';
 import '../services/BaseURL.dart';
 import 'LoginScreen.dart';
@@ -25,7 +25,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.initState();
   }
 
-  login(String email, String password) async {
+  regsiterAPI(String email, String password) async {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -56,7 +56,44 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ],
               ));
         });
+    try {
+      Dio dio = Dio();
+      Response response = await dio.post(
+        BaseURL.userlogin,
+        data: {
+          "usr": email,
+          "pwd": password,
+        },
+      );
+      var strReply = response.data['message'];
 
+
+      print(strReply);
+
+      Navigator.pop(context);
+      if (strReply == 'Logged In') {
+
+        Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => LoginScreen()),
+            ModalRoute.withName("/Login"));
+      } else {
+        Navigator.pop(context);
+
+        Fluttertoast.showToast(
+          msg: strReply,
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.CENTER,
+        );
+      }
+    } on DioError catch (e) {
+      setState(() {  Navigator.pop(context); });
+      Fluttertoast.showToast(
+        msg: e.message,
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.CENTER,
+      );
+    }
   }
 
   @override
@@ -137,6 +174,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: userEmailController,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: appColor)),
@@ -144,12 +182,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-                          const TextField(
-                            obscureText: true,
-                            decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide(color: appColor)),
-                                labelText: 'Password'),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: passwordController,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: appColor)),
+                                  labelText: 'Password'),
+                            ),
                           ),
 
                           Padding(
@@ -181,7 +223,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   } else if (strPassword.isEmpty) {
                                     // Fluttertoast.showToast(msg: 'Enter Password');
                                   } else {
-                                    login(strEmail, strPassword);
+                                    regsiterAPI(strEmail, strPassword);
                                   }
                                 },
                               ),

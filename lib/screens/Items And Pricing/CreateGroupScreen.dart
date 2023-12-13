@@ -1,4 +1,6 @@
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Helpers/constant.dart';
+import '../../services/BaseURL.dart';
 
 
 class CreateGroupScreen extends StatefulWidget {
@@ -17,25 +20,31 @@ class CreateGroupScreen extends StatefulWidget {
 
 class _CreateGroupScreen extends State<CreateGroupScreen> {
 
+  late var groupName = TextEditingController();
 
-
-
-
+  String strToken='';
+  String strUserID='';
 
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+   getStringValuesSF();
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
+  }
 
 
-
-
-  /*Future<void> AddSystemUser() async {
+  Future<void> createGroup() async {
 
 
     showDialog(
@@ -50,40 +59,39 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    print(BaseURL.createGroup);
+
+    var body =  {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":
+      {
+        "item_group_name": groupName.text,
+        "company": "QSS Mobile App",
+      },
+
+    };
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+      BaseURL.createGroup,
+      data:jsonEncode(body),
     );
     try{
 
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Group Created',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        groupName.text = "";
       } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
+
       }
     }
     on DioError catch (e) {
@@ -91,39 +99,7 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
       print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }*/
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -177,6 +153,7 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: groupName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -210,7 +187,7 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
-
+                                               createGroup();
                                 },
                               ),
                             ),

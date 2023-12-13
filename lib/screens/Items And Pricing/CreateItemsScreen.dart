@@ -1,5 +1,8 @@
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemUnit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -7,30 +10,45 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'models/ItemGroupModel.dart';
+import 'models/ItemListModel.dart';
 
 class CreateItemScreen extends StatefulWidget {
-  const CreateItemScreen({Key? key}) : super(key: key);
+  final ItemListModel? itemListModel;
+   final int? index;
+  const CreateItemScreen({Key? key,@required this.itemListModel,@required this.index}) : super(key: key);
 
   @override
-  _CreateItemScreen createState() => _CreateItemScreen();
+  _CreateItemScreen createState() => _CreateItemScreen(this.itemListModel,this.index);
 }
 
 class _CreateItemScreen extends State<CreateItemScreen> {
-
-  String initialValue = 'Select Group';
+  ItemListModel? itemListModel;
+  int? index;
+  _CreateItemScreen(this.itemListModel,this.index);
+  String? initialValue='Select Group';
   String userTypeId = '99';
 
   String initialUnit = 'Select Unit';
   String unitId = '99';
   bool checkTerms=false;
+  int? strMaintainStock;
   bool _isLoading=true;
 
   String strLoginId="";
   String strLoginUserType="";
 
- // UserTypeModel? userTypeModel;
+  ItemGroupModel? itemGroupModel;
+  ItemUnit? itemUnit;
+
+  late var itemName = TextEditingController();
+  late var openingStock = TextEditingController();
+
+
+
+
   var itemListName = [
-    'Select Group',
+  'Select Group',
   ];
 
   var itemListId = [
@@ -46,37 +64,56 @@ class _CreateItemScreen extends State<CreateItemScreen> {
   ];
 
 
-
-
+  String strToken='';
+  String strUserID='';
+  bool strEditStatus=false;
+  bool strCreateStatus=false;
+  var itemNumber;
 
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+
+    getStringValuesSF();
 
 
 
   }
 
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
-    setState(() {
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    strEditStatus= prefs.getBool('editStatus')??false;
+    strCreateStatus= prefs.getBool('createStatus')??false;
 
-      departmentController = TextEditingController(text: "User");
+    if(strEditStatus==true){
 
-    });
-  }*/
+      itemNumber = index?.toInt() ?? 0;
+      itemName.text = itemListModel?.data?.response?[itemNumber].itemName??"";
+      initialValue = itemListModel?.data?.response?[itemNumber].itemGroup??"";
+      initialUnit = itemListModel?.data?.response?[itemNumber].stockUom??"";
+      if(itemListModel?.data?.response?[itemNumber].isStockItem==1){
+        checkTerms=true;
+      }
+      else{
+        checkTerms=false;
+      }
+      initialUnit = itemListModel?.data?.response?[itemNumber].stockUom??"";
+      openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
+    }
+
+    getItemGroup();
+    getUnits();
 
 
 
-  /*Future<void> AddSystemUser() async {
+
+  }
+  Future<void> updateItem() async {
 
 
     showDialog(
@@ -91,40 +128,44 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    print(BaseURL.updateItem);
+
+    var body =  {
+      "sid": strToken,
+      "data":
+      {
+        "name": itemListModel?.data?.response?[itemNumber].name??"",
+        "item_name": itemName.text,
+        "item_group": initialValue,
+        "stock_uom": initialUnit,
+       /* "is_stock_item": strMaintainStock,*/
+        "is_stock_item": 1,
+        "opening_stock": openingStock.text,
+        "company": "QSS Mobile App"
+      },
+
+    };
+    print(body);
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+      BaseURL.updateItem,
+      data:jsonEncode(body),
     );
     try{
 
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Item Updated',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
       } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
+
       }
     }
     on DioError catch (e) {
@@ -132,24 +173,83 @@ class _CreateItemScreen extends State<CreateItemScreen> {
       print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  }
+
+  Future<void> createItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.createItem);
+
+    var body =  {
+      "sid": strToken,
+      "data":
+      {
+        "item_name": itemName.text,
+        "item_group": initialValue,
+        "stock_uom": initialUnit,
+        "company": "QSS Mobile App",
+      },
+
+    };
+
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.post(
+      BaseURL.createItem,
+      data:jsonEncode(body),
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Item Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      } else {
+
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+
+  Future<void> getItemGroup() async {
+
+    Dio dio = Dio();
+    Response response = await dio.get(
+     // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemGroup+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
+
           }
           _isLoading = false;
         });
@@ -164,7 +264,41 @@ class _CreateItemScreen extends State<CreateItemScreen> {
       print(e.response?.headers);
     }
 
-  }*/
+  }
+
+  Future<void> getUnits() async {
+
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getUnits+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemUnit = ItemUnit.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<itemUnit!.data!.response!.length;i++){
+            unitListName.add(itemUnit?.data?.response?[i].label??'');
+            unitListId.add(itemUnit?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -218,6 +352,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: itemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -248,6 +383,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                 items: itemListName.map((String items) {
                                   return DropdownMenuItem(value: items, child: Text(items));
                                 }).toList(),
+
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     initialValue = newValue??'';
@@ -308,7 +444,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                           Container(
                             height: 50,
                             child: TextField(
-
+                                   controller: openingStock,
                               keyboardType: TextInputType.phone,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
@@ -321,7 +457,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
 
 
-                          Container(
+                         /* Container(
                             height: 50,
                             child: TextField(
 
@@ -333,7 +469,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                   labelText: 'Selling Price'),
                             ),
                           ),
-                          const SizedBox(height: 10.0),
+                          const SizedBox(height: 10.0),*/
 
                           Padding(
                             padding: const EdgeInsets.only(right: 0),
@@ -343,50 +479,133 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                               title: Text(
                                 "Maintain Stock",
                                 style: TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 16,
                                   color: Colors.black,
-                                  fontFamily: 'Mulish',
-                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'Roboto',
+                                  fontWeight: FontWeight.w300,
                                 ),
                               ),
                               value: checkTerms,
                               onChanged: (newValue) {
                                 setState(() {
                                   checkTerms = newValue ?? true;
+                                  if(checkTerms==true){
+                                    strMaintainStock=1;
+                                  }
+                                  else{
+                                    strMaintainStock=0;
+                                  }
                                 });
                               },
                               controlAffinity: ListTileControlAffinity
                                   .leading, //  <-- leading Checkbox
                             )
                           ),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create Item',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create Item',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  onPressed: () {
+                                    createItem();
+                                  },
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {
-
-                                },
                               ),
                             ),
                           ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          updateItem();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(width: 20,),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+
+                                        setState(() {
+
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                          )
                         ]
                         ),
                       ),

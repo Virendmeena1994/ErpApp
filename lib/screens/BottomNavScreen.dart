@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../Helpers/constant.dart';
 
 
@@ -95,6 +96,7 @@ class _BottomNavScreen extends State<BottomNavScreen> {
   @override
   void initState() {
     pageController = PageController(initialPage: 0, keepPage: true);
+  //  getStringValuesSF();
     super.initState();
   }
   void bottomChange(index) {
@@ -106,7 +108,15 @@ class _BottomNavScreen extends State<BottomNavScreen> {
     });
   }
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    String strToken= prefs.getString('userToken')??'';
+    String strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
 
+  }
 
   @override
   Widget build(BuildContext context) {

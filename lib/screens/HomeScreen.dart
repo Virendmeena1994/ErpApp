@@ -372,7 +372,7 @@ class _HomeScreen extends State<HomeScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: (){
-                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ShippingPriceList()));
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ShippingRuleList()));
                                           },
                                           child: Material(
                                             elevation: 3,
