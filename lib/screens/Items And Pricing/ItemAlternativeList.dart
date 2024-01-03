@@ -3,13 +3,16 @@ import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemAlternate.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemPriceScreen.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemsScreen.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemAlternateModal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Helpers/constant.dart';
+import '../../helpers/APIService.dart';
 
 
 class ItemAlternativeListScreen extends StatefulWidget {
@@ -21,60 +24,48 @@ class ItemAlternativeListScreen extends StatefulWidget {
 }
 
 class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
-
-
+  String strToken='';
+  String strUserID='';
+  bool _isLoading = true;
+  bool itemNotFound = false;
+  ItemAlternateModel? priceListModel;
   @override
   void initState() {
     super.initState();
+    getStringValuesSF();
+  }
+
+
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
+    getPriceList();
 
   }
 
 
+  Future<void> getPriceList() async {
 
-
-
-  /*Future<void> getRechargeList() async {
-    print(toDate);
-    print(fromDate);
-    print(strLoginId);
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-
-    print(BaseURL.getHistoryRecharge);
-    Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.getHistoryRecharge,
-        data: {
-          "Platform": "Android",
-          "PartyId": strLoginId,
-          "Type": "MyWalletRechargeHistory",
-          "ToDate": toDate,
-          "FromDate": fromDate
-        },
-        options: Options(headers: {
-          'Accept': 'application/json',
-          'LoginID': strLoginId
-        }));
+    APIService service=APIService();
+    var params=["name", "item_code","item_name","alternative_item_code","alternative_item_name"];
+    String forname='Item Alternative';
+    Response response= await service.getData(strToken, strUserID,forname,params);
     try {
-      approveRejectModel = MyWalletHIstoryModel.fromJson(response.data);
-      Navigator.pop(context);
+      priceListModel = ItemAlternateModel.fromJson(response.data);
+      //Navigator.pop(context);
       setState(() {
-        print(approveRejectModel?.walletRechargeLst?.length);
-        if(approveRejectModel?.walletRechargeLst?.length!=0&&approveRejectModel?.walletRechargeLst?.length!=null){
-          historyFound = true;
+        print(priceListModel?.data?.response?.length);
+        if(priceListModel?.data?.response?.length!=0&&priceListModel?.data?.response?.length!=null){
+          _isLoading = false;
+          itemNotFound = true;
         }
         else{
-          historyFound = false;
+          _isLoading = false;
+          itemNotFound = false;
         }
 
       });
@@ -83,7 +74,7 @@ class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
       print(e.response?.data);
       print(e.response?.headers);
     }
-  }*/
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,8 +111,19 @@ class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
               actions: <Widget>[
                 InkWell(
                     customBorder: new CircleBorder(),
-                    onTap: () {
-                      Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemAlternate()));
+                    onTap: () async {
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      prefs.setBool('editStatus', false);
+                      prefs.setBool('createStatus', true);
+
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CreateItemAlternate(),
+                        ),
+                      ).then((value) {
+                        getPriceList();
+                      });
                     },
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -130,215 +132,159 @@ class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
                 )
               ]
           ),
-          body: Stack(
-            children: <Widget>[
+        body: _isLoading?
+        const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children:  [
+            Center(
+              child: CircularProgressIndicator(
+                backgroundColor: Colors.grey,
+                valueColor: AlwaysStoppedAnimation(Colors.red),
+                strokeWidth: 3,
+              ),
+            ),
+            SizedBox(height: 20),
+            Text('Loading',
+                style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black,
+                    fontWeight:
+                    FontWeight.bold,
+                    fontFamily:
+                    'Poppins-Semibold')),
+          ],
+        ) : itemNotFound==true?
 
-              Padding(
-                padding: EdgeInsets.only(top: 0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(top: 0, left: 0, right: 0),
-                        child: Container(
-                          height: MediaQuery.of(context).size.height,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(0.0),
-                                topLeft: Radius.circular(0.0),
-                                bottomRight: Radius.circular(0.0),
-                                bottomLeft: Radius.circular(0.0)),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                top: 20.0,
-                                left: 20.0,
-                                right: 20.0,
-                                bottom: 20.0),
-                            child: Column(children: [
-                              SizedBox(height: 10.0),
+        AnimationLimiter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 0, left: 0, right: 0),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                            topRight: Radius.circular(0.0),
+                            topLeft: Radius.circular(0.0),
+                            bottomRight: Radius.circular(0.0),
+                            bottomLeft: Radius.circular(0.0)),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                            top: 20.0,
+                            left: 20.0,
+                            right: 20.0,
+                            bottom: 20.0),
+                        child: Column(children: [
+                          SizedBox(height: 20.0),
+                          Expanded(
+                              child: ListView.builder(
+                                scrollDirection: Axis.vertical,
+                                shrinkWrap: true,
+                                physics: const BouncingScrollPhysics(),
+                                itemCount: priceListModel?.data?.response?.length,
+                                itemBuilder: (context, index) {
+                                  return InkWell(
+                                      onTap: ()async{
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
 
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CreateItemAlternate(priceListModel: priceListModel,index:index),
+                                          ),
+                                        ).then((value) {
+                                          getPriceList();
+                                        });
+                                      },
 
-                              Expanded(
-                                  child: ListView.builder(
-                                    scrollDirection: Axis.vertical,
-                                    shrinkWrap: true,
-                                    itemCount: 5,
-                                    itemBuilder: (context, index) {
-                                      return Container(
-                                        child: Card(
-                                          child: Padding(
-                                            padding:
-                                            const EdgeInsets.only(top: 10.0,bottom: 5,left: 10,right: 10),
-                                            child: Column(
-
-                                              children: <Widget>[
-                                                SizedBox(height: 5,),
-                                                Row(
-                                                  children: [
-                                                    Center(
-                                                      child: Container(
-                                                        width: 100.0,
-                                                        height: 30.0,
+                                      child: AnimationConfiguration.staggeredList(
+                                        position: 4,
+                                        duration: const Duration(milliseconds: 300),
+                                        child: SlideAnimation(
+                                          verticalOffset: 44.0,
+                                          child: FadeInAnimation(
+                                            child: Container(
+                                              child: Card(
+                                                child: Padding(
+                                                  padding:
+                                                  const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: <Widget>[
+                                                      Container(
+                                                        height: 40,
                                                         child: Padding(
                                                           padding: EdgeInsets.only(right: 10),
-                                                          child: Text('Item Name :',
-                                                            style: TextStyle(
-                                                              fontSize: 14,
-                                                              color: Colors.grey,
-                                                              fontFamily: 'OpenSans', fontWeight: FontWeight.w500,
+                                                          child: Align(
+                                                            alignment: Alignment.centerLeft,
+                                                            child: Text(priceListModel?.data?.response?[index].itemCode??'',
+                                                              style:
+                                                              TextStyle(
+                                                                fontSize: 18,
+                                                                color: Colors.black,
+                                                                fontFamily: 'Roboto',
+                                                                fontWeight: FontWeight.w500,
+                                                              ),
                                                             ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
-                                                    Center(
-                                                      child: Container(
-                                                        height: 30.0,
-                                                        child: Padding(
-                                                          padding: EdgeInsets.only(right: 20),
-                                                          child: Text(' Name',
-                                                            style: TextStyle(fontSize: 14, color: Colors.black, fontFamily:
-                                                            'OpenSans',
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w500,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
 
-                                                Row(
-                                                  children: [
-                                                    Center(
-                                                      child: Container(
-                                                        width: 100.0,
-                                                        height: 30.0,
-                                                        child: Padding(
-                                                          padding: EdgeInsets.only(right: 10),
-                                                          child: Text(
-                                                            'Item Code :',
-                                                            style:
-                                                            TextStyle(
-                                                              fontSize: 14,
-                                                              color: Colors
-                                                                  .grey,
-                                                              fontFamily:
-                                                              'OpenSans',
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w500,
-                                                            ),
-                                                          ),
-                                                        ),
+                                                      IconButton(
+                                                        icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                                                        onPressed: () {
+                                                          // ...
+                                                        },
                                                       ),
-                                                    ),
-                                                    Center(
-                                                      child: Container(
-                                                        height: 30.0,
-                                                        child: Padding(
-                                                          padding: EdgeInsets
-                                                              .only(
-                                                              right:
-                                                              20),
-                                                          child: Text(
-                                                            '001',
-                                                            style:
-                                                            TextStyle(
-                                                              fontSize: 14,
-                                                              color: Colors
-                                                                  .black,
-                                                              fontFamily:
-                                                              'OpenSans',
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w500,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
+                                                    ],
+                                                  ),
                                                 ),
-                                                SizedBox(
-                                                  width: 10,
-                                                ),
-                                                Row(
-                                                  children: [
-                                                    Center(
-                                                      child: Container(
-                                                        width: 100.0,
-                                                        height: 30.0,
-                                                        child: Padding(
-                                                          padding: EdgeInsets.only(right: 10),
-                                                          child: Text(
-                                                            'Brand :',
-                                                            style:
-                                                            TextStyle(
-                                                              fontSize: 14,
-                                                              color: Colors
-                                                                  .grey,
-                                                              fontFamily:
-                                                              'OpenSans',
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w500,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Center(
-                                                      child: Container(
-                                                        height: 30.0,
-                                                        child: Padding(
-                                                          padding: EdgeInsets
-                                                              .only(
-                                                              right:
-                                                              20),
-                                                          child: Text(
-                                                            'Dell',
-                                                            style:
-                                                            TextStyle(
-                                                              fontSize: 14,
-                                                              color: Colors
-                                                                  .black,
-                                                              fontFamily:
-                                                              'OpenSans',
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w500,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      );
-                                    },
-                                  )
-                              ),
-                            ]),
+                                      )
+
+
+                                  );
+                                },
+                              )
                           ),
+                          SizedBox(height: 40.0),
+                        ]
+
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              )
-            ],
-          )),
+                ],
+              ),
+            ),
+          ),
+        ):
+        Center(
+          child: Padding(
+              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+              child: Text(
+                'Items not found',
+                style: TextStyle(
+                    fontSize: 20,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Poppins-Semibold'),
+              )),
+
+        ),
+      ),
     );
   }
 }

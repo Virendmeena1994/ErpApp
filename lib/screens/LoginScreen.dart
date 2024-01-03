@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } on DioError catch (e) {
       setState(() {  Navigator.pop(context); });
       Fluttertoast.showToast(
-        msg: e.message,
+        msg: "Invalid Credentials",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.CENTER,
       );
@@ -200,7 +200,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             height: 50,
                             child: TextField(
                               controller: passwordController,
-                            /*  obscureText: true,*/
+                              obscureText: true,
+                              enableSuggestions: false,
+                              autocorrect: false,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: appColor)),

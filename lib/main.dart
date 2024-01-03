@@ -8,8 +8,8 @@ Future main() async {
   // runApp(const MyApp());
   runApp(new MaterialApp(
       debugShowCheckedModeBanner: false,
-     /* home: SplashScreen())*/
+      home: LoginScreen())
 
-     home: BottomNavScreen())
+    /* home: BottomNavScreen())*/
   );
 }

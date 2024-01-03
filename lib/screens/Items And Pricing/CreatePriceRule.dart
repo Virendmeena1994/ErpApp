@@ -1,5 +1,8 @@
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/PriceRuleModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,15 +11,22 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Helpers/constant.dart';
+import '../../services/BaseURL.dart';
 
 class CreatePriceRule extends StatefulWidget {
-  const CreatePriceRule({Key? key}) : super(key: key);
+  final PricingRuleModel? priceListModel;
+  final int? index;
+
+  const CreatePriceRule({Key? key,@required this.priceListModel,@required this.index}) : super(key: key);
 
   @override
-  _CreatePriceRule createState() => _CreatePriceRule();
+  _CreatePriceRule createState() => _CreatePriceRule(this.priceListModel,this.index);
 }
 
 class _CreatePriceRule extends State<CreatePriceRule> {
+   PricingRuleModel? priceListModel;
+  int? index;
+  _CreatePriceRule(this.priceListModel,this.index);
 
   String initialValue = 'Apply On';
   String userTypeId = '99';
@@ -29,7 +39,7 @@ class _CreatePriceRule extends State<CreatePriceRule> {
   String strLoginId="";
   String strLoginUserType="";
 
- // UserTypeModel? userTypeModel;
+
   var itemListName = [
     'Apply On',
     'Item Code',
@@ -56,33 +66,45 @@ class _CreatePriceRule extends State<CreatePriceRule> {
     '98',
   ];
 
-
-
+  late var ruleName = TextEditingController();
+  bool strEditStatus=false;
+  bool strCreateStatus=false;
+  var itemNumber;
+  String strToken='';
+  String strUserID='';
+  var bodyCreate;
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    strEditStatus= prefs.getBool('editStatus')??false;
+    strCreateStatus= prefs.getBool('createStatus')??false;
+    if(strEditStatus==true){
+
+      itemNumber = index?.toInt() ?? 0;
+      initialValue = priceListModel?.data?.response?[itemNumber].applyOn??"";
+      initialUnit = priceListModel?.data?.response?[itemNumber].priceOrProductDiscount??"";
+      ruleName.text = priceListModel?.data?.response?[itemNumber].title??"";
+    }
+
+
     setState(() {
 
-      departmentController = TextEditingController(text: "User");
-
     });
-  }*/
+  }
 
 
 
-  /*Future<void> AddSystemUser() async {
+  Future<void> createRule() async {
 
 
     showDialog(
@@ -97,39 +119,115 @@ class _CreatePriceRule extends State<CreatePriceRule> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+
+
+
+
+
+     if(initialValue=='Item Code'){
+
+       bodyCreate =  {
+
+         "sid": strToken,
+         "user_id": strUserID,
+         "data":{
+           "title": ruleName.text,
+           "disable": "0",
+           "apply_on": initialValue,
+           "price_or_product_discount": initialUnit,
+           "selling": 1,
+           "buying": 0,
+           "company": "QSS Mobile App",
+           "items": [
+             {
+               "idx": 1,
+               "item_code": "002",
+               "uom": "Nos"
+             }
+           ]
+         }
+       };
+
+     }
+
+     if(initialValue=='Item Group'){
+       bodyCreate =  {
+
+         "sid": strToken,
+         "user_id": strUserID,
+         "data":{
+           "title": ruleName.text,
+           "disable": "0",
+           "apply_on": initialValue,
+           "price_or_product_discount": initialUnit,
+           "selling": 1,
+           "buying": 0,
+           "company": "QSS Mobile App",
+           "item_groups": [
+             {
+               "idx": 1,
+               "item_group": "All Item Groups"
+             }
+           ]
+         }
+       };
+     }
+
+     if(initialValue=='Brand'){
+       bodyCreate =  {
+
+         "sid": strToken,
+         "user_id": strUserID,
+         "data":{
+           "title": ruleName.text,
+           "disable": "0",
+           "apply_on": initialValue,
+           "price_or_product_discount": initialUnit,
+           "selling": 1,
+           "buying": 0,
+           "company": "QSS Mobile App",
+           "brands": [
+             {
+               "idx": 1,
+               "brand": "sad"
+             }
+           ]
+
+         }
+       };
+     }
+    print(BaseURL.createPriceRule);
+    print(bodyCreate.toString());
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+      BaseURL.createPriceRule,
+      data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Price Rule Created',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
     }
@@ -138,31 +236,145 @@ class _CreatePriceRule extends State<CreatePriceRule> {
       print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  }
+
+  Future<void> deleteItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.deleteItem);
+
+    var body =  {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":
+      {
+        "name": priceListModel?.data?.response?[itemNumber].name??"",
+        "doctype": "Pricing Rule",
+      },
+
+    };
+    print(body);
+
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.delete(
+        BaseURL.deleteItem,
+        data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Rule Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
       } else {
-        setState(() {
-          _isLoading = false;
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Rule Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+
+    }
+  }
+
+  Future<void> updateItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
         });
+
+    print(BaseURL.updateShippingRule);
+
+    var body =  {
+      "sid": strToken,
+      "user_id":strUserID,
+      "data": {
+        "name": priceListModel?.data?.response?[itemNumber].name??"",
+        "title": ruleName.text,
+        "apply_on": initialValue,
+        "price_or_product_discount": initialUnit,
+        "selling": 1,
+        "buying": 0,
+        "company": "QSS Mobile App"
+
+
+      }
+
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+      BaseURL.updatePriceRule,
+      data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Price Rule Updated',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
     }
     on DioError catch (e) {
@@ -170,7 +382,7 @@ class _CreatePriceRule extends State<CreatePriceRule> {
       print(e.response?.headers);
     }
 
-  }*/
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -224,6 +436,7 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: ruleName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -310,7 +523,7 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-                          Container(
+                         /* Container(
                             height: 50,
                             child: TextField(
 
@@ -323,37 +536,115 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
+*/
 
 
 
-
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create Rule',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create Rule',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    createRule();
+                                  },
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {
-                                },
                               ),
                             ),
                           ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          updateItem();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(width: 20,),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+
+                                        setState(() {
+                                          deleteItem();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                          )
                         ]
                         ),
                       ),

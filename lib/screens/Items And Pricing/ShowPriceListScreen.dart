@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 
 
@@ -70,14 +71,12 @@ class _ShowPriceListScreen extends State<ShowPriceListScreen> {
     getPriceList();
 
   }
-
-
   Future<void> getPriceList() async {
-    print(strLoginId);
 
-    Dio dio = Dio();
-
-    Response response = await dio.post(BaseURL.getItems+'sid='+strToken+'&user_id=demo%40gmail.com&doctype=Price List&fields=["price_list_name","currency","buying","selling"]');
+    APIService service=APIService();
+    var params=["price_list_name","currency","buying","selling","price_not_uom_dependent"];
+    String forname='Price List';
+    Response response= await service.getData(strToken, strUserID,forname,params);
     try {
       priceListModel = PriceListModel.fromJson(response.data);
       //Navigator.pop(context);
@@ -99,6 +98,8 @@ class _ShowPriceListScreen extends State<ShowPriceListScreen> {
       print(e.response?.headers);
     }
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -135,8 +136,23 @@ class _ShowPriceListScreen extends State<ShowPriceListScreen> {
             actions: <Widget>[
               InkWell(
                   customBorder: new CircleBorder(),
-                  onTap: () {
-                    Navigator.push(context,MaterialPageRoute(builder: (context) => CreatePriceListScreen()));
+                  onTap: () async{
+
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    prefs.setBool('editStatus', false);
+                    prefs.setBool('createStatus', true);
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CreatePriceListScreen(),
+                      ),
+                    ).then((value) {
+                      getPriceList();
+                    });
+
+
+                  //  Navigator.push(context,MaterialPageRoute(builder: (context) => CreatePriceListScreen()));
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
@@ -297,8 +313,21 @@ class _ShowPriceListScreen extends State<ShowPriceListScreen> {
                                 itemCount: priceListModel?.data?.response?.length,
                                 itemBuilder: (context, index) {
                                   return InkWell(
-                                      onTap: (){
-                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
+                                      onTap: ()async{
+
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CreatePriceListScreen(priceListModel: priceListModel,index:index),
+                                          ),
+                                        ).then((value) {
+                                          getPriceList();
+                                        });
+
                                       },
 
                                       child: AnimationConfiguration.staggeredList(

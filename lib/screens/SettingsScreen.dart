@@ -572,7 +572,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: (){
-                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ItemManufactureListScreen()));
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ItemManufactureList()));
                                           },
                                           child: Material(
                                             elevation: 3,

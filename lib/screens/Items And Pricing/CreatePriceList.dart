@@ -1,5 +1,11 @@
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/CountryModel.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/CurrencyModel.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/PriceListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,13 +15,19 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreatePriceListScreen extends StatefulWidget {
-  const CreatePriceListScreen({Key? key}) : super(key: key);
+  final PriceListModel? priceListModel;
+  final int? index;
+  const CreatePriceListScreen({Key? key,@required this.priceListModel,@required this.index}) : super(key: key);
 
   @override
-  _CreatePriceListScreen createState() => _CreatePriceListScreen();
+  _CreatePriceListScreen createState() => _CreatePriceListScreen(this.priceListModel,this.index);
 }
 
 class _CreatePriceListScreen extends State<CreatePriceListScreen> {
+
+  PriceListModel? priceListModel;
+  int? index;
+  _CreatePriceListScreen(this.priceListModel,this.index);
 
   String initialValue = 'Select Currency';
   String userTypeId = '99';
@@ -29,8 +41,9 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
 
   String strLoginId="";
   String strLoginUserType="";
-
- // UserTypeModel? userTypeModel;
+  late var priceListName = TextEditingController();
+ CurrencyModel? currencyModel;
+ CountryModel? countryModel;
   var itemListName = [
     'Select Currency',
   ];
@@ -48,37 +61,69 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
   ];
 
 
-
+  String strBuy='0';
+  String strSell='0';
+  String strUom='0';
+  String strToken='';
+  String strUserID='';
+  bool strEditStatus=false;
+  bool strCreateStatus=false;
+  var itemNumber;
 
 
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
 
 
   }
 
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    strEditStatus= prefs.getBool('editStatus')??false;
+    strCreateStatus= prefs.getBool('createStatus')??false;
+    if(strEditStatus==true){
+
+      itemNumber = index?.toInt() ?? 0;
+      priceListName.text = priceListModel?.data?.response?[itemNumber].priceListName??"";
+      if(priceListModel?.data?.response?[itemNumber].buying==1){
+        checkBuy=true;
+      }
+      else{
+        checkBuy=false;
+      }
+
+      if(priceListModel?.data?.response?[itemNumber].selling==1){
+        checkSale=true;
+      }
+      else{
+        checkSale=false;
+      }
+
+      if(priceListModel?.data?.response?[itemNumber].priceNotUomDependent==1){
+        checkNot=true;
+      }
+      else{
+        checkNot=false;
+      }
+      initialValue = priceListModel?.data?.response?[itemNumber].currency??"";
+    //  openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
+    }
+    getCurrency();
+    getCountry();
     setState(() {
 
-      departmentController = TextEditingController(text: "User");
-
     });
-  }*/
+  }
 
-
-
-  /*Future<void> AddSystemUser() async {
+  Future<void> deleteItem() async {
 
 
     showDialog(
@@ -93,39 +138,205 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    print(BaseURL.deleteItem);
+
+    var body =  {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":
+      {
+        "name": priceListModel?.data?.response?[itemNumber].priceListName??"",
+        "doctype": "Price List",
+      },
+
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.delete(
+        BaseURL.deleteItem,
+        data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'List Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because List Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+
+    }
+  }
+
+  Future<void> updateList() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updatePriceList);
+
+    var body =  {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":
+      {
+        "name": priceListName.text,
+        "price_list_name": priceListName.text,
+        "currency": initialValue,
+        "enabled": "1",
+        "buying": strBuy,
+        "selling": strSell,
+        "price_not_uom_dependent": strUom,
+      },
+
+    };
+    print(body);
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
+      BaseURL.updatePriceList,
+      data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'List Update',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
 
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+
+        Fluttertoast.showToast(
+          msg: "Something went wrong",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+
+    }
+
+  }
+  Future<void> createList() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+
+
+    if(checkBuy==true){
+      strBuy='1';
+    }
+    if(checkSale==true){
+      strSell='1';
+    }
+    if(checkNot==true){
+      strUom='1';
+    }
+    /* "countries": []*/
+    var body =  {
+
+        "sid": strToken,
+        "user_id": strUserID,
+        "data":{
+          "price_list_name":priceListName.text,
+          "currency": initialValue,
+          "enabled": "1",
+          "buying": strBuy,
+          "selling": strSell,
+          "price_not_uom_dependent": strUom,
+        }
+    };
+    print(BaseURL.createPriceList);
+    print(body.toString());
+    Dio dio = Dio();
+    Response response = await dio.post(
+      BaseURL.createPriceList,
+      data:jsonEncode(body),
     );
     try{
 
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Price List Created',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
     }
@@ -134,24 +345,32 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
       print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  }
+
+  Future<void> getCurrency() async {
+    print(BaseURL.getCurrencynew);
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.post(
+      BaseURL.getCurrencynew+'sid='+strToken,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
+      print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        currencyModel = CurrencyModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
+          for(var i=0;i<currencyModel!.data!.response!.length;i++){
+            itemListName.add(currencyModel?.data?.response?[i].label??'');
+            itemListId.add(currencyModel?.data?.response?[i].value??'');
+
           }
           _isLoading = false;
         });
@@ -166,7 +385,48 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
       print(e.response?.headers);
     }
 
-  }*/
+  }
+
+
+  Future<void> getCountry() async {
+    print(BaseURL.getCountry);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getCountry+'sid='+strToken,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        countryModel = CountryModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<countryModel!.data!.response!.length;i++){
+            unitListName.add(countryModel?.data?.response?[i].label??'');
+            unitListId.add(countryModel?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -220,6 +480,7 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: priceListName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -231,79 +492,58 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
                           const SizedBox(height: 20.0),
 
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color:Colors.black38),
+
                                 borderRadius: BorderRadius.all(Radius.circular(3))
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialValue,
-                                icon: Icon(Icons.keyboard_arrow_down,color: Colors.black,),
-                                items: itemListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialValue = newValue??'';
-
-                                    for(int i=0;i<itemListName.length;i++){
-                                      if(initialValue==itemListName[i]){
-                                        userTypeId=itemListId[i];
-                                      }
-                                    }
-                                    print(initialValue);
-                                    print(userTypeId);
-                                  });
-                                },
+                            child: DropdownSearch<String>(
+                              items: itemListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialValue = value.toString();
+                                });
+                              },
+                              selectedItem: initialValue,
                             ),
                           ),
 
                           const SizedBox(height: 20.0),
 
-
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color:Colors.black38),
+
                                 borderRadius: BorderRadius.all(Radius.circular(3))
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialUnit,
-                                icon: Icon(Icons.keyboard_arrow_down,color: Colors.black,),
-                                items: unitListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialUnit = newValue??'';
-
-                                    for(int i=0;i<unitListName.length;i++){
-                                      if(initialUnit==unitListName[i]){
-                                        unitId=unitListId[i];
-                                      }
-                                    }
-                                    print(initialUnit);
-                                    print(unitId);
-                                  });
-                                },
+                            child: DropdownSearch<String>(
+                              items: unitListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialUnit = value.toString();
+                                });
+                              },
+                              selectedItem: initialUnit,
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -378,34 +618,113 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
                           ),
 
 
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create Price List',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create Price List',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
 
-                                },
+                                    createList();
+
+                                  },
+                                ),
                               ),
                             ),
                           ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          updateList();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(width: 20,),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+
+                                        setState(() {
+                                          deleteItem();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                          )
                         ]
                         ),
                       ),

@@ -1,6 +1,11 @@
+import 'dart:convert';
+
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
+import 'package:erp_next_app/screens/Stock%20Request/Models/MaterialRequestAddItemsModel.dart';
+import 'package:erp_next_app/screens/Stock%20Request/Models/MaterialRequestModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -10,17 +15,23 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateMaterialRequest extends StatefulWidget {
-  const CreateMaterialRequest({Key? key}) : super(key: key);
+  final MaterialRequestModel? itemListModel;
+  final int? index;
+  const CreateMaterialRequest({Key? key,@required this.itemListModel,@required this.index}) : super(key: key);
 
   @override
-  _CreateMaterialRequest createState() => _CreateMaterialRequest();
+  _CreateMaterialRequest createState() => _CreateMaterialRequest(this.itemListModel,this.index);
 }
 
 class _CreateMaterialRequest extends State<CreateMaterialRequest> {
+  MaterialRequestModel? itemListModel;
+  int? index;
+  _CreateMaterialRequest(this.itemListModel,this.index);
+
   String initialValue = 'Select Series';
   String userTypeId = '99';
 
-  String initialUnit = 'Select Purpose';
+  String initialUnit = 'Purpose';
   String unitId = '99';
 
   String initialComp = 'Select Company';
@@ -49,159 +60,190 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
   ];
 
   var unitListName = [
-    'Select Purpose',
+    'Purpose',
+    'Purchase',
+    'Material Transfer',
+    'Material Issue',
+    'Manufacture',
+    'Customer Provided',
   ];
 
   var unitListId = [
     '99',
+    '98',
+    '97',
+    '96',
+    '95',
+    '94',
   ];
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Transaction Date';
+  String strToken='';
+  String strUserID='';
+  bool strEditStatus=false;
+  bool strCreateStatus=false;
+  var itemNumber;
 
-
+  MaterialRequestAddItemModel? addModel;
+  List<Map<String,String>> itemData = [];
   List<DataRow> _rowList = [
 
   ];
   void _addRow() {
-    // Built in Flutter Method.
+
+    itemData.add({ "item_code": "",
+      "item_name": "",
+      "required_by": "",
+      "description": "",
+      "quantity": "",
+      "warehouse": "",
+      "uom": "",
+      "stock_uom": "",
+      "conversion_factor": ""});
+
+    var user = {};
+    user["responses"] = itemData;
+
+
+    print(jsonEncode(user));
+    Map<String, dynamic> map = jsonDecode(jsonEncode(user));
+    addModel = MaterialRequestAddItemModel.fromJson(map);
+    _rowList.clear();
+    print(addModel!.responses!);
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('001'))),
-        DataCell(Center(child: Text('Dell'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(Center(child: Text('Virend'))),
-        DataCell(Center(child: Text('2'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddItemMaterial()));
-            },
-            Center(child: Text('Edit'))),
-      ]));
+
+      for(int i=0;i<addModel!.responses!.length;i++){
+        _rowList.add(
+            DataRow(cells: <DataCell>[
+              DataCell(Center(child: Text(i.toString()))), //s sno
+              DataCell(Center(child: Text(addModel?.responses?[i].itemCode??''))),
+              DataCell(Center(child: Text(addModel?.responses?[i].requiredBy??''))),
+              DataCell(Center(child: Text(addModel?.responses?[i].quantity??''))),
+              DataCell(Center(child: Text(addModel?.responses?[i].warehouse??''))),
+              DataCell(Center(child: Text(addModel?.responses?[i].uom??''))),
+              DataCell(
+                  showEditIcon: true,
+                  onTap: (){
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddItemMaterial(addModel: addModel,index:i),
+                      ),
+                    ).then((value) {
+                      updateList();
+                    });
+                  },
+                  Center(child: Text('Edit'))),
+            ]));
+
+      }
+
     });
   }
 
-  void _removeRow() {
-    // Built in Flutter Method.
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.removeAt(2);
-    });
-  }
+
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+     getStringValuesSF();
   }
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    strEditStatus= prefs.getBool('editStatus')??false;
+    strCreateStatus= prefs.getBool('createStatus')??false;
+
+    if(strEditStatus==true){
+
+      itemNumber = index?.toInt() ?? 0;
+      fromDate = itemListModel?.data?.response?[itemNumber].transactionDate??"";
+      initialUnit = itemListModel?.data?.response?[itemNumber].materialRequestType??"";
+
+    }
+
+
+    itemData.add({ "item_code": "",
+      "item_name": "",
+      "required_by": "",
+      "description": "",
+      "quantity": "",
+      "warehouse": "",
+      "uom": "",
+      "stock_uom": "",
+      "conversion_factor": ""});
+    var user = {};
+    user["responses"] = itemData;
+
+
+    print(jsonEncode(user));
+    Map<String, dynamic> map = jsonDecode(jsonEncode(user));
+    addModel = MaterialRequestAddItemModel.fromJson(map);
+    for(int i=0;i<addModel!.responses!.length;i++){
+      _rowList.add(
+          DataRow(cells: <DataCell>[
+            DataCell(Center(child: Text(i.toString()))), //s sno
+            DataCell(Center(child: Text(addModel?.responses?[i].itemCode??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].requiredBy??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].quantity??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].warehouse??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].uom??''))),
+            DataCell(
+                showEditIcon: true,
+                onTap: (){
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddItemMaterial(addModel: addModel,index:i),
+                    ),
+                  ).then((value) {
+                    updateList();
+                  });
+                },
+                Center(child: Text('Edit'))),
+          ]));
+
+    }
     setState(() {
 
-      departmentController = TextEditingController(text: "User");
+    });
+  }
+
+  updateList(){
+
+    for(int i=0;i<addModel!.responses!.length;i++){
+      _rowList.add(
+          DataRow(cells: <DataCell>[
+            DataCell(Center(child: Text(i.toString()))), //s sno
+            DataCell(Center(child: Text(addModel?.responses?[i].itemCode??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].requiredBy??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].quantity??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].warehouse??''))),
+            DataCell(Center(child: Text(addModel?.responses?[i].uom??''))),
+            DataCell(
+                showEditIcon: true,
+                onTap: (){
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddItemMaterial(addModel: addModel,index:i),
+                    ),
+                  ).then((value) {
+                    updateList();
+                  });
+                },
+                Center(child: Text('Edit'))),
+          ]));
+
+    }
+    setState(() {
 
     });
-  }*/
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }*/
+  }
 
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
@@ -270,7 +312,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                         padding: EdgeInsets.only(
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-                          Container(
+                         /* Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
@@ -313,51 +355,34 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20.0),
+                          const SizedBox(height: 20.0),*/
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialUnit,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: unitListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialUnit = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < unitListName.length;
-                                        i++) {
-                                      if (initialUnit == unitListName[i]) {
-                                        unitId = unitListId[i];
-                                      }
-                                    }
-                                    print(initialUnit);
-                                    print(unitId);
-                                  });
-                                },
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: unitListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialUnit = value.toString();
+                                });
+                              },
+                              selectedItem: initialUnit,
                             ),
                           ),
-                          const SizedBox(height: 20.0),
+                          /*const SizedBox(height: 20.0),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
@@ -400,7 +425,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                 },
                               ),
                             ),
-                          ),
+                          ),*/
                           const SizedBox(height: 20.0),
                           GestureDetector(
                             onTap: () {
@@ -513,14 +538,14 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment: MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Add',
@@ -546,12 +571,15 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                             ),
                                           ),
                                         ),
+                                        const SizedBox(
+                                          width: 20,
+                                        ),
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -572,18 +600,22 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  print(_rowList.length);
+                                                  if(_rowList.length<1){
+                                                     addModel?.responses?.clear();                                                  }
+                                                     itemData.clear();
                                                 });
 
                                               },
                                             ),
                                           ),
                                         ),
-                                        Padding(
+                                        /*Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 120,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Download',
@@ -608,7 +640,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                               },
                                             ),
                                           ),
-                                        ),
+                                        ),*/
                                       ],
                                     )//SizedBox
 
@@ -617,32 +649,111 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                               ), //Padding
                             ), //SizedBox
                           ),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create Request',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                   // createRule();
+                                  },
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {},
                               ),
                             ),
                           ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                        //  updateItem();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(width: 20,),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+
+                                        setState(() {
+                                        //  deleteItem();
+                                        });
+
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                          )
                         ]),
                       ),
                     ],

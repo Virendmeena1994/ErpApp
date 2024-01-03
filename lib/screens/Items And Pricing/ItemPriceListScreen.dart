@@ -1,6 +1,7 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/Helpers/constant.dart';
+import 'package:erp_next_app/helpers/APIService.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemPriceScreen.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemsScreen.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreatePriceList.dart';
@@ -35,6 +36,7 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
   ItemPriceListModel? itemPriceListModel;
   String strToken='';
   String strUserID='';
+
   @override
   void initState() {
     super.initState();
@@ -71,15 +73,20 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
     print(strUserID);
     getPriceList();
 
+
+
   }
 
 
+
+
+
   Future<void> getPriceList() async {
-    print(strLoginId);
 
-    Dio dio = Dio();
-
-    Response response = await dio.post(BaseURL.getItems+'sid='+strToken+'&user_id=demo%40gmail.com&doctype=Item Price&fields=["item_code","item_name","price_list_rate"]');
+    APIService service=APIService();
+     var params=['name','item_code','item_name','price_list_rate','price_list'];
+     String forname='Item Price';
+     Response response= await service.getData(strToken, strUserID,forname,params);
     try {
       itemPriceListModel = ItemPriceListModel.fromJson(response.data);
       //Navigator.pop(context);
@@ -137,8 +144,23 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
             actions: <Widget>[
               InkWell(
                   customBorder: new CircleBorder(),
-                  onTap: () {
-                    Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemPriceScreen()));
+                  onTap: () async{
+
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    prefs.setBool('editStatus', false);
+                    prefs.setBool('createStatus', true);
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CreateItemPriceScreen(),
+                      ),
+                    ).then((value) {
+                      getPriceList();
+                    });
+
+
+                    //Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemPriceScreen()));
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
@@ -299,8 +321,27 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
                                 itemCount: itemPriceListModel?.data?.response?.length,
                                 itemBuilder: (context, index) {
                                   return InkWell(
-                                      onTap: (){
-                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
+                                      onTap: ()async{
+
+
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CreateItemPriceScreen(itemPriceListModel: itemPriceListModel,index:index),
+                                          ),
+                                        ).then((value) {
+                                          getPriceList();
+                                        });
+
+
+
+
+
+                                       // Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
                                       },
 
                                       child: AnimationConfiguration.staggeredList(

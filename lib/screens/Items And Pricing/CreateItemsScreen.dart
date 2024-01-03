@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemUnit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,11 +11,12 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'ShowItemsScreen.dart';
 import 'models/ItemGroupModel.dart';
 import 'models/ItemListModel.dart';
 
 class CreateItemScreen extends StatefulWidget {
-  final ItemListModel? itemListModel;
+   final ItemListModel? itemListModel;
    final int? index;
   const CreateItemScreen({Key? key,@required this.itemListModel,@required this.index}) : super(key: key);
 
@@ -43,6 +45,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
   late var itemName = TextEditingController();
   late var openingStock = TextEditingController();
+  late var valRate = TextEditingController(text: "0");
 
 
 
@@ -113,6 +116,82 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
 
   }
+
+
+
+
+  Future<void> deleteItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.deleteItem);
+    print(itemListModel?.data?.response?[itemNumber].name??"");
+
+    var body =  {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":
+      {
+        "name": itemListModel?.data?.response?[itemNumber].name??"",
+        "doctype": "Item",
+      },
+
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.delete(
+      BaseURL.deleteItem,
+      data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Item Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Item Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+
+    }
+  }
   Future<void> updateItem() async {
 
 
@@ -164,6 +243,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
+        Navigator.of(context).pop();
       } else {
 
       }
@@ -200,6 +280,8 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         "item_group": initialValue,
         "stock_uom": initialUnit,
         "company": "QSS Mobile App",
+        "valuation_rate": valRate.text,
+        "opening_stock": openingStock.text,
       },
 
     };
@@ -221,6 +303,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
+        Navigator.of(context).pop();
       } else {
 
       }
@@ -364,40 +447,29 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                           const SizedBox(height: 20.0),
 
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color:Colors.black38),
+
                                 borderRadius: BorderRadius.all(Radius.circular(3))
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialValue,
-                                icon: Icon(Icons.keyboard_arrow_down,color: Colors.black,),
-                                items: itemListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
-                                }).toList(),
-
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialValue = newValue??'';
-
-                                    for(int i=0;i<itemListName.length;i++){
-                                      if(initialValue==itemListName[i]){
-                                        userTypeId=itemListId[i];
-                                      }
-                                    }
-                                    print(initialValue);
-                                    print(userTypeId);
-                                  });
-                                },
+                            child: DropdownSearch<String>(
+                              items: itemListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialValue = value.toString();
+                                });
+                              },
+                              selectedItem: initialValue,
                             ),
                           ),
 
@@ -405,39 +477,29 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
 
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color:Colors.black38),
+
                                 borderRadius: BorderRadius.all(Radius.circular(3))
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialUnit,
-                                icon: Icon(Icons.keyboard_arrow_down,color: Colors.black,),
-                                items: unitListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialUnit = newValue??'';
-
-                                    for(int i=0;i<unitListName.length;i++){
-                                      if(initialUnit==unitListName[i]){
-                                        unitId=unitListId[i];
-                                      }
-                                    }
-                                    print(initialUnit);
-                                    print(unitId);
-                                  });
-                                },
+                            child: DropdownSearch<String>(
+                              items: unitListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialUnit = value.toString();
+                                });
+                              },
+                              selectedItem: initialUnit,
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -451,6 +513,25 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                       borderSide: BorderSide(color: appColor)
                                   ),
                                   labelText: 'Opening Stock'),
+                            ),
+                          ),
+
+
+
+                          const SizedBox(height: 20.0),
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Container(
+                              height: 50,
+                              child: TextField(
+                                controller: valRate,
+                                keyboardType: TextInputType.phone,
+                                decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                        borderSide: BorderSide(color: appColor)
+                                    ),
+                                    labelText: 'Valuation Rate'),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -595,7 +676,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                       onPressed: () {
 
                                         setState(() {
-
+                                          deleteItem();
                                         });
 
                                       },

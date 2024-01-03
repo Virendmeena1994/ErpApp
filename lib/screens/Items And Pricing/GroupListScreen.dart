@@ -2,6 +2,7 @@ import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateGroupScreen.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemsScreen.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemDetailGroupModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -10,6 +11,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Helpers/constant.dart';
+import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import 'models/ItemGroupModel.dart';
 
@@ -23,7 +25,7 @@ class ShowGroupScreen extends StatefulWidget {
 
 class _ShowGroupScreen extends State<ShowGroupScreen> {
 
-  ItemGroupModel? itemGroupModel;
+  ItemGroupDetail? itemGroupModel;
   bool _isLoading = true;
   bool itemNotFound = false;
   String strToken='';
@@ -46,21 +48,18 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
     getItemGroup();
 
   }
-
-
   Future<void> getItemGroup() async {
 
-    Dio dio = Dio();
-    Response response = await dio.get(
-      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemGroup+'sid='+strToken,
-    );
+    APIService service=APIService();
+    var params=["item_group_name","company","website_title","description"];
+    String forname='Item Group';
+    Response response= await service.getData(strToken, strUserID,forname,params);
     try{
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        itemGroupModel = ItemGroupDetail.fromJson(response.data);
         setState(() {
           setState(() {
             print(itemGroupModel?.data?.response?.length);
@@ -85,8 +84,10 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -123,9 +124,25 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
               actions: <Widget>[
              InkWell(
                 customBorder: new CircleBorder(),
-                onTap: () {
-                  Navigator.push(context,MaterialPageRoute(builder: (context) => CreateGroupScreen()));
-                },
+                onTap: ()async {
+
+
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editStatus', false);
+                  prefs.setBool('createStatus', true);
+                //  Navigator.push(context,MaterialPageRoute(builder: (context) => CreateGroupScreen()));
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CreateGroupScreen(),
+                    ),
+                  ).then((value) {
+                    getItemGroup();
+                  });
+
+
+                  },
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Icon(Icons.add),
@@ -197,8 +214,16 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
                                 itemCount: itemGroupModel?.data?.response?.length,
                                 itemBuilder: (context, index) {
                                   return InkWell(
-                                      onTap: (){
-                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
+                                      onTap: ()async{
+
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
+                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateGroupScreen(itemGroupModel: itemGroupModel,index:index)),
+
+                                        ).then((value) {
+                                        getItemGroup();
+                                        });
                                       },
 
                                       child: AnimationConfiguration.staggeredList(
@@ -221,7 +246,7 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
                                                           padding: EdgeInsets.only(right: 10),
                                                           child: Align(
                                                             alignment: Alignment.centerLeft,
-                                                            child: Text(itemGroupModel?.data?.response?[index].label??'',
+                                                            child: Text(itemGroupModel?.data?.response?[index].itemGroupName??'',
                                                               style:
                                                               TextStyle(
                                                                 fontSize: 18,

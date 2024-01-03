@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import 'models/PriceRuleModel.dart';
 
@@ -74,14 +75,12 @@ class _PriceRuleList extends State<PriceRuleList> {
     getPriceList();
 
   }
-
-
   Future<void> getPriceList() async {
-    print(strLoginId);
 
-    Dio dio = Dio();
-
-    Response response = await dio.post(BaseURL.getItems+'sid='+strToken+'&user_id=demo%40gmail.com&doctype=Pricing Rule&fields=["naming_series","title","apply_on"]');
+    APIService service=APIService();
+    var params=["naming_series","title","apply_on","price_or_product_discount","free_item_rate","name","currency","selling","buying"];
+    String forname='Pricing Rule';
+    Response response= await service.getData(strToken, strUserID,forname,params);
     try {
       priceListModel = PricingRuleModel.fromJson(response.data);
       //Navigator.pop(context);
@@ -103,6 +102,8 @@ class _PriceRuleList extends State<PriceRuleList> {
       print(e.response?.headers);
     }
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -139,8 +140,19 @@ class _PriceRuleList extends State<PriceRuleList> {
             actions: <Widget>[
               InkWell(
                   customBorder: new CircleBorder(),
-                  onTap: () {
-                    Navigator.push(context,MaterialPageRoute(builder: (context) => CreatePriceRule()));
+                  onTap: ()async {
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    prefs.setBool('editStatus', false);
+                    prefs.setBool('createStatus', true);
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CreatePriceRule(),
+                      ),
+                    ).then((value) {
+                      getPriceList();
+                    });
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
@@ -301,8 +313,19 @@ class _PriceRuleList extends State<PriceRuleList> {
                                 itemCount: priceListModel?.data?.response?.length,
                                 itemBuilder: (context, index) {
                                   return InkWell(
-                                      onTap: (){
-                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateShippingRule()));
+                                      onTap: ()async{
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CreatePriceRule(priceListModel: priceListModel,index:index),
+                                          ),
+                                        ).then((value) {
+                                          getPriceList();
+                                        });
                                       },
 
                                       child: AnimationConfiguration.staggeredList(

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 
 
@@ -29,15 +30,22 @@ class _ShowItemsScreen extends State<ShowItemsScreen>{
   String fromDate = 'From Date';
   String toDate = 'To Date';
   var depositDate;
- ItemListModel? itemListModel;
+  ItemListModel? itemListModel;
   String strToken='';
   String strUserID='';
   @override
   void initState() {
+
     super.initState();
     getStringValuesSF();
 
+
   }
+
+
+
+
+
 
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
@@ -71,12 +79,15 @@ class _ShowItemsScreen extends State<ShowItemsScreen>{
   }
 
 
+
+
+
   Future<void> getItemsList() async {
-    print(strLoginId);
 
-    Dio dio = Dio();
-
-    Response response = await dio.post(BaseURL.getItems+'sid='+strToken+'&user_id=demo%40gmail.com&doctype=Item&fields=["item_name","name","opening_stock","naming_series","item_group","is_stock_item","stock_uom"]');
+    APIService service=APIService();
+    var params=["item_name","name","opening_stock","naming_series","item_group","is_stock_item","stock_uom"];
+    String forname='Item';
+    Response response= await service.getData(strToken, strUserID,forname,params);
     try {
       itemListModel = ItemListModel.fromJson(response.data);
       //Navigator.pop(context);
@@ -98,6 +109,7 @@ class _ShowItemsScreen extends State<ShowItemsScreen>{
       print(e.response?.headers);
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +152,15 @@ class _ShowItemsScreen extends State<ShowItemsScreen>{
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setBool('editStatus', false);
                   prefs.setBool('createStatus', true);
-                  Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen()));
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CreateItemScreen(),
+                    ),
+                  ).then((value) {
+                    getItemsList();
+                  });
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -307,7 +327,15 @@ class _ShowItemsScreen extends State<ShowItemsScreen>{
                                         SharedPreferences prefs = await SharedPreferences.getInstance();
                                         prefs.setBool('editStatus', true);
                                         prefs.setBool('createStatus', false);
-                                        Navigator.push(context,MaterialPageRoute(builder: (context) => CreateItemScreen(itemListModel: itemListModel,index:index,)));
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CreateItemScreen(itemListModel: itemListModel,index:index),
+                                          ),
+                                        ).then((value) {
+                                          getItemsList();
+                                        });
                                       },
 
                                       child: AnimationConfiguration.staggeredList(
