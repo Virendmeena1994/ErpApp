@@ -1,5 +1,6 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
@@ -11,144 +12,86 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'models/ItemGroupModel.dart';
 
 class AddProductBundleItem extends StatefulWidget {
-  const AddProductBundleItem({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemData = [];
+  final int? index;
+   AddProductBundleItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
-  _AddProductBundleItem createState() => _AddProductBundleItem();
+  _AddProductBundleItem createState() => _AddProductBundleItem(this.itemData, this.index);
 }
 
 class _AddProductBundleItem extends State<AddProductBundleItem> {
-  String initialValue = 'Item';
-  String userTypeId = '99';
 
-  bool checkTerms = false;
-  bool _isLoading = true;
-
-  String strLoginId = "";
-  String strLoginUserType = "";
-
-
+  List<Map<String, dynamic>> itemData = [];
+  int? index;
+  _AddProductBundleItem(this.itemData, this.index);
+  late var itemName = TextEditingController();
+  late var description = TextEditingController();
+  late var quantity = TextEditingController();
+  late var uom = TextEditingController();
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  String initialValue = '99';
+  String userTypeId = 'Item Code';
   var itemListName = [
-    'Item',
+    '99',
   ];
 
   var itemListId = [
-    '99',
+    'Item Code',
   ];
+  ItemGroupModel? itemGroupModel;
 
 
 
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
   }
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
-    setState(() {
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    itemNumber = index?.toInt() ?? 0;
 
-      departmentController = TextEditingController(text: "User");
-
-    });
-  }*/
-
-  /*Future<void> AddSystemUser() async {
+    getItemCode();
+    setState(() {});
+  }
 
 
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  Future<void> getItemCode() async {
     Dio dio = Dio();
     Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemCode + 'sid=' + strToken,
     );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
+          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
+            itemListName.add(itemGroupModel?.data?.response?[i].label ?? '');
+            itemListId.add(itemGroupModel?.data?.response?[i].value ?? '');
           }
-          _isLoading = false;
         });
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() {});
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
-  }*/
+  }
 
 
   @override
@@ -198,53 +141,62 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialValue,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: itemListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialValue = newValue ?? '';
 
-                                    for (int i = 0;
-                                    i < itemListName.length;
-                                    i++) {
-                                      if (initialValue == itemListName[i]) {
-                                        userTypeId = itemListId[i];
-                                      }
-                                    }
-                                    print(initialValue);
-                                    print(userTypeId);
-                                  });
-                                },
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: itemListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  userTypeId = value.toString();
+                                  for(int i=0;i<itemListId.length;i++){
+                                    if(userTypeId==itemListId[i]){
+                                      initialValue=itemListName[i];
+                                    }
+                                  }
+
+                                  print(initialValue);
+                                  print(userTypeId);
+
+                                  setState(() {
+                                    itemName.text=initialValue;
+                                  });
+                                });
+                              },
+                              selectedItem: userTypeId,
                             ),
                           ),
+                          const SizedBox(height: 20.0),
 
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              readOnly: true,
+                              controller: itemName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Item Name'),
+                            ),
+                          ),
                           const SizedBox(height: 20.0),
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: quantity,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -257,6 +209,7 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: description,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -287,7 +240,27 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
-                                onPressed: () {},
+                                onPressed: () {
+
+                                  for (int i = 0; i < itemData.length; i++) {
+                                    if(i==index){
+                                      (itemData[i]['new_item_code']=userTypeId);
+                                      (itemData[i]['item_name']=itemName.text);
+                                      (itemData[i]['description']=description.text);
+                                      (itemData[i]['qty']=quantity.text);
+                                      (itemData[i]['uom']=quantity.text);
+                                     // (itemData[i]['warehouse']='Finished Goods - QMA');
+                                      // (itemData[i]['uom']=uom.text);
+                                     // (itemData[i]['uom']='Nos');
+                                      // (itemData[i]['stock_uom']=stockUom.text);
+                                    //  (itemData[i]['stock_uom']='Nos');
+                                     // (itemData[i]['conversion_factor']=conversionFactor.text);
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
+
+                                },
                               ),
                             ),
                           ),

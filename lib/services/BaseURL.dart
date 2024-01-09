@@ -5,6 +5,7 @@ class BaseURL {
   static var token = 'SalesAppFd454fF45tadfl464ak4wkjprjwesd33';
   static var userlogin = "$_baseUrl/login";
   static var getItems = "$_baseUrl/erp_mobile_api.hook.api.get_doctype_list_data?";
+  static var getItemsIds = "$_baseUrl/erp_mobile_api.hook.api.get_id_details?";
   static var getPriceList = "$_baseUrl/erp_mobile_api.hook.api.get_doctype_list_data?";
   static var getItemGroup = "$_baseUrl/erp_mobile_api.hook.api.get_item_group_dropdown?";
   static var getItemCode = "$_baseUrl/erp_mobile_api.hook.api.get_item_dropdown?";
@@ -33,6 +34,8 @@ class BaseURL {
   static var updateItemAlternate = "$_baseUrl/erp_mobile_api.hook.item_alternative.update_item_alternative";
   static var createProductsBundle = "$_baseUrl/erp_mobile_api.hook.product_bundle.create_product_bundle";
   static var updateProductsBundle = "$_baseUrl/erp_mobile_api.hook.product_bundle.update_product_bundle";
+  static var createMaterialReq = "$_baseUrl/erp_mobile_api.hook.material_request.create_material_request";
+  static var updateMaterialReq = "$_baseUrl/erp_mobile_api.hook.material_request.update_material_request";
 
 
 

@@ -51,15 +51,17 @@ class Data {
 class Responses {
   String? name;
   String? itemCode;
+  String? item_name;
   String? manufacturer;
   String? manufacturerPartNo;
 
   Responses(
-      {this.name, this.itemCode, this.manufacturer, this.manufacturerPartNo});
+      {this.name, this.itemCode,this.item_name, this.manufacturer, this.manufacturerPartNo});
 
   Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     itemCode = json['item_code'];
+    item_name = json['item_name'];
     manufacturer = json['manufacturer'];
     manufacturerPartNo = json['manufacturer_part_no'];
   }
@@ -68,6 +70,7 @@ class Responses {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
     data['item_code'] = this.itemCode;
+    data['item_name'] = this.item_name;
     data['manufacturer'] = this.manufacturer;
     data['manufacturer_part_no'] = this.manufacturerPartNo;
     return data;

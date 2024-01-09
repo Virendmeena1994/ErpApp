@@ -11,6 +11,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'models/ItemGroupModel.dart';
 import 'models/PriceListModel.dart';
 
 class CreateItemPriceScreen extends StatefulWidget {
@@ -29,7 +30,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
   int? index;
   _CreateItemPriceScreen(this.itemPriceListModel,this.index);
 
-  late var itemCode = TextEditingController();
+  late var itemName = TextEditingController();
   late var priceList = TextEditingController();
   late var rate = TextEditingController();
 
@@ -37,17 +38,17 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
   String strUserID='';
   PriceListModel? priceListModel;
 
-  String initialValue = 'Select Currency';
-  String userTypeId = '99';
+  String initialValue = '99';
+  String userTypeId = 'Item Code';
 
   String initialUnit = 'Select Price';
   String unitId = '99';
   var itemListName = [
-    'Select Currency',
+    '99',
   ];
 
   var itemListId = [
-    '99',
+    'Item Code',
   ];
 
   var unitListName = [
@@ -63,7 +64,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
   bool strEditStatus=false;
   bool strCreateStatus=false;
   var itemNumber;
-
+  ItemGroupModel? itemGroupModel;
 
   @override
   void initState() {
@@ -94,7 +95,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "user_id": strUserID,
       "data":
       {
-        "item_code": itemCode.text,
+        "item_code": userTypeId,
         "price_list": initialUnit,
         "price_list_rate": 100.0,
         "company": "QSS Mobile App"
@@ -108,6 +109,12 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
     Response response = await dio.post(
       BaseURL.createItemPrice,
       data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 
@@ -117,15 +124,17 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Price List Created',
+          msg: 'Item Price Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
-        itemCode.text = "";
-        priceList.text = "";
-        rate.text = "";
+        Navigator.of(context).pop();
       } else {
-
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
     }
     on DioError catch (e) {
@@ -149,11 +158,12 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
     if(strEditStatus==true){
 
       itemNumber = index?.toInt() ?? 0;
-      itemCode.text = itemPriceListModel?.data?.response?[itemNumber].itemCode??"";
+      itemName.text = itemPriceListModel?.data?.response?[itemNumber].itemName??"";
+      userTypeId = itemPriceListModel?.data?.response?[itemNumber].itemCode??"";
       initialUnit = itemPriceListModel?.data?.response?[itemNumber].priceList??"";
       //  openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
     }
-
+    getItemCode();
     getPriceList();
   }
 
@@ -319,6 +329,40 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       print(e.response?.headers);
     }
   }
+
+  Future<void> getItemCode() async {
+
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemCode+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -370,16 +414,58 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                         child: Column(children: [
 
                           Container(
+
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: itemListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  userTypeId = value.toString();
+                                  for(int i=0;i<itemListId.length;i++){
+                                    if(userTypeId==itemListId[i]){
+                                      initialValue=itemListName[i];
+                                    }
+                                  }
+
+                                  print(initialValue);
+                                  print(userTypeId);
+
+                                  setState(() {
+                                    itemName.text=initialValue;
+                                  });
+                                });
+                              },
+                              selectedItem: userTypeId,
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
+                          Container(
                             height: 50,
                             child: TextField(
-                              controller: itemCode,
+                              readOnly: true,
+                              controller: itemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
                                   ),
-                                  labelText: 'Item Code'),
+                                  labelText: 'Item Name'),
                             ),
                           ),
+
                           const SizedBox(height: 20.0),
                           Container(
 

@@ -24,7 +24,21 @@ class APIService{
       return e.response!;
     }
   }
+  Future<Response> getDataItem(String strToken,String strUserName,String formName, String itemName) async {
 
+    // print(params);
+    // print(BaseURL.getItems+'sid='+strToken+'&user_id='+strUserName+'&doctype='+formName+'&fields='+params+'&page_size=1000&order_by=name desc');
+    Dio dio = Dio();
+
+    Response response = await dio.post(BaseURL.getItemsIds+'sid='+strToken+'&user_id='+strUserName+'&doctype='+formName+'&name='+itemName);
+    try {
+      return response;
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      return e.response!;
+    }
+  }
   Future<Response> deleteData(String strToken,String strUserName,String formName,String itemName) async {
 
     var body =  {

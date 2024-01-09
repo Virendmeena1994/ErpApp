@@ -35,8 +35,8 @@ class _CreateProductBundle extends State<CreateProductBundle> {
   int? index;
   _CreateProductBundle(this.priceListModel,this.index);
 
-  String initialValue = 'Parent Item';
-  String userTypeId = '99';
+  String initialValue = '99';
+  String userTypeId = 'Parent Item';
 
   bool checkTerms = false;
   bool _isLoading = true;
@@ -47,13 +47,13 @@ class _CreateProductBundle extends State<CreateProductBundle> {
 
 
   var itemListName = [
-    'Parent Item',
+    '00',
   ];
 
   var itemListId = [
-    '99',
+    'Parent Item',
   ];
-
+  late var itemName = TextEditingController();
   late var description = TextEditingController();
   bool strEditStatus=false;
   bool strCreateStatus=false;
@@ -62,30 +62,75 @@ class _CreateProductBundle extends State<CreateProductBundle> {
   String strUserID='';
   ItemGroupModel? itemGroupModel;
   List<DataRow> _rowList = [];
+  List<Map<String, dynamic>> itemData = [];
   void _addRow() {
     // Built in Flutter Method.
     setState(() {
-      _rowList.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('002'))),
-        DataCell(Center(child: Text('6'))),
-        DataCell(Center(child: Text('Keyboard'))),
-        DataCell(Center(child: Text('Nos'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddProductBundleItem()));
-            },
-            Center(child: Text('Edit'))),
-      ]));
+
+      itemData.add({
+        "new_item_code": "",
+        "qty": "",
+        "name": "",
+        "description": "",
+        "uom": "",
+      });
+
+      _rowList.clear();
+      setState(() {
+        for (int i = 0; i < itemData.length; i++) {
+          _rowList.add(DataRow(cells: <DataCell>[
+            DataCell(Center(child: Text(i.toString()))), //s sno
+            DataCell(Center(child: Text(itemData[i]['new_item_code']))),
+            DataCell(Center(child: Text(itemData[i]['qty']))),
+            DataCell(Center(child: Text(itemData[i]['description']))),
+            DataCell(Center(child: Text(itemData[i]['uom']))),
+            DataCell(showEditIcon: true, onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      AddProductBundleItem(itemData: itemData, index: i),
+                ),
+              ).then((value) {
+                setState(() {
+                  updateList(i);
+                });
+              });
+            }, Center(child: Text('Edit'))),
+          ]));
+        }
+        print(_rowList.length);
+      });
+
     });
   }
-  void _removeRow() {
-    // Built in Flutter Method.
+  updateList(int position) {
+    print(itemData);
+
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.removeAt(2);
+      _rowList.clear();
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['new_item_code']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
+          DataCell(Center(child: Text(itemData[i]['description']))),
+          DataCell(Center(child: Text(itemData[i]['uom']))),
+          DataCell(showEditIcon: true, onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddProductBundleItem(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
     });
   }
   @override
@@ -105,7 +150,8 @@ class _CreateProductBundle extends State<CreateProductBundle> {
 
       itemNumber = index?.toInt() ?? 0;
       description.text = priceListModel?.data?.response?[itemNumber].description??"";
-      initialValue = priceListModel?.data?.response?[itemNumber].newItemCode??"";
+      userTypeId = priceListModel?.data?.response?[itemNumber].newItemCode??"";
+     // itemName = priceListModel?.data?.response?[itemNumber].name.toString();
       print(priceListModel?.data?.response?[itemNumber].newItemCode??"");
     }
     getItemCode();
@@ -118,7 +164,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemCode+'sid='+strToken,
+      BaseURL.getItemCode+'sid='+strToken+'&filters=[["is_stock_item", "=", 0]]',
     );
     try{
       var resData = response.data['data'];
@@ -171,7 +217,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        "new_item_code": initialValue,
+        "new_item_code": userTypeId,
         "description": description.text,
         "company": "QSS Mobile App",
         "items": [
@@ -408,7 +454,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
-                              items: itemListName,
+                              items: itemListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
@@ -419,17 +465,31 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                               ),
                               onChanged: (value) {
                                 setState(() {
-                                  initialValue = value.toString();
-
-                                  for(int i=0;i<itemListName.length;i++){
-                                    if(initialValue==itemListName[i]){
-                                      userTypeId=itemListId[i];
-                                      initialValue=userTypeId;
+                                  userTypeId = value.toString();
+                                  for(int i=0;i<itemListId.length;i++){
+                                    if(userTypeId==itemListId[i]){
+                                      initialValue=itemListName[i];
+                                      itemName.text=initialValue;
                                     }
                                   }
                                 });
                               },
-                              selectedItem: initialValue,
+                              // selectedItem: initialValue=userTypeId,
+                              selectedItem: userTypeId,
+                            ),
+                          ),
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              readOnly: true,
+                              controller: itemName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Item Name'),
                             ),
                           ),
 
@@ -453,7 +513,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                               ),
                             ],
                           ),
-                         /* const SizedBox(height: 20.0),
+                        const SizedBox(height: 20.0),
                           Card(
                             elevation: 1,
                             //color: Colors.greenAccent[100],
@@ -604,7 +664,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
-                          ),*/
+                          ),
 
                           const SizedBox(height: 20.0),
                           Visibility(

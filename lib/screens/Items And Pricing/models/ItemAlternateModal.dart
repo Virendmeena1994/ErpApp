@@ -52,6 +52,7 @@ class Responses {
   String? name;
   String? itemCode;
   String? itemName;
+  int? two_way;
   String? alternativeItemCode;
   String? alternativeItemName;
 
@@ -59,6 +60,7 @@ class Responses {
       {this.name,
         this.itemCode,
         this.itemName,
+        this.two_way,
         this.alternativeItemCode,
         this.alternativeItemName});
 
@@ -66,6 +68,7 @@ class Responses {
     name = json['name'];
     itemCode = json['item_code'];
     itemName = json['item_name'];
+    two_way = json['two_way'];
     alternativeItemCode = json['alternative_item_code'];
     alternativeItemName = json['alternative_item_name'];
   }
@@ -75,6 +78,7 @@ class Responses {
     data['name'] = this.name;
     data['item_code'] = this.itemCode;
     data['item_name'] = this.itemName;
+    data['two_way'] = this.two_way;
     data['alternative_item_code'] = this.alternativeItemCode;
     data['alternative_item_name'] = this.alternativeItemName;
     return data;

@@ -87,6 +87,8 @@ class _CreateShippingRule extends State<CreateShippingRule> {
   final account_tatus = ["Fixed", "Net Total","Net Weight"];
   late var ruleName = TextEditingController();
   late var shippingAmount = TextEditingController();
+  bool strShipAmount=true;
+  bool strShipCondition=false;
 
   String strBuy='0';
   String strSell='0';
@@ -99,12 +101,34 @@ class _CreateShippingRule extends State<CreateShippingRule> {
   CountryModel? countryModel;
   CostCenterModel? costCenterModel;
   ShippingAccountModel? shippingAccountModel;
-
+  List<DataRow> _rowListCondition = [];
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
 
+  }
+
+
+
+  void _addRowCondition() {
+    // Built in Flutter Method.
+    setState(() {
+      // This call to setState tells the Flutter framework that something has
+      // changed in this State, which causes it to rerun the build method below.
+      _rowListCondition.add(DataRow(cells: <DataCell>[
+        DataCell(Center(child: Text('1'))),
+        DataCell(Center(child: Text('3'))),
+        DataCell(Center(child: Text('6'))),
+        DataCell(Center(child: Text('300'))),
+        DataCell(
+            showEditIcon: true,
+            onTap: (){
+             // Navigator.push(context,MaterialPageRoute(builder: (context) => AddAdditionalCost()));
+            },
+            Center(child: Text('Edit'))),
+      ]));
+    });
   }
 
   getStringValuesSF() async {
@@ -668,6 +692,17 @@ class _CreateShippingRule extends State<CreateShippingRule> {
                             horizontalAlignment: MainAxisAlignment.spaceBetween,
                             onChanged: (value) => setState(() {
                               accountRadio = value ?? '';
+                              if(accountRadio=='Fixed'){
+
+                                strShipAmount=true;
+                                strShipCondition=false;
+
+                              }
+                              else{
+                                strShipAmount=false;
+                                strShipCondition=true;
+
+                              }
                             }),
                             items: account_tatus,
                             textStyle: const TextStyle(
@@ -680,21 +715,180 @@ class _CreateShippingRule extends State<CreateShippingRule> {
                           ),
                           const SizedBox(height: 10.0),
 
-                          Container(
-                            height: 50,
-                            child: TextField(
-                              controller: shippingAmount,
-                              keyboardType: TextInputType.phone,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: appColor)
-                                  ),
-                                  labelText: 'Shipping Amount'),
+                          Visibility(
+                            visible: strShipAmount,
+                            child: Container(
+                              height: 50,
+                              child: TextField(
+                                controller: shippingAmount,
+                                keyboardType: TextInputType.phone,
+                                decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                        borderSide: BorderSide(color: appColor)
+                                    ),
+                                    labelText: 'Shipping Amount'),
+                              ),
                             ),
                           ),
 
                           const SizedBox(height: 20.0),
 
+
+
+                          Visibility(
+                            visible: strShipCondition,
+                            child: Card(
+                              elevation: 1,
+                              //color: Colors.greenAccent[100],
+                              child: SizedBox(
+                                width: MediaQuery.of(context).size.width,
+                                // height: 500,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(10.0),
+                                  child: Column(
+                                    children: [
+                                      //SizedBox
+                                      const Align(
+                                        alignment: Alignment.topLeft,
+                                        child: Text(
+                                          'Shipping Rule Conditions',
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                          ), //Textstyle
+                                        ),
+                                      ), //Text
+                                      const SizedBox(
+                                        height: 10,
+                                      ), //SizedBox
+                                      SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          child: DataTable(
+                                              showCheckboxColumn: false,
+                                              sortAscending: true,
+                                              border: const TableBorder(
+                                                top:  BorderSide(width: 1,color: Colors.grey),
+                                                left:  BorderSide(width: 1,color: Colors.grey),
+                                                right:  BorderSide(width: 1,color: Colors.grey),
+                                                bottom:  BorderSide(width: 1,color: Colors.grey),
+                                                verticalInside:  BorderSide(width: 1,color: Colors.grey),
+
+                                              ),
+                                              columns: [
+                                                DataColumn(
+                                                  label: Text('No'),
+                                                ),
+                                                DataColumn(
+                                                  label: Text('From Value'),
+                                                ),
+
+                                                DataColumn(
+                                                  label: Text('To Value'),
+                                                ),
+                                                DataColumn(
+                                                  label: Container(
+                                                    child: Text('Amount'),
+                                                  ),
+                                                ),
+
+                                                DataColumn(
+                                                  label: IconButton(
+                                                    iconSize: 20,
+                                                    icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                    onPressed: () {
+                                                      // ...
+                                                    },
+                                                  ),
+                                                ),
+                                              ],
+                                              rows: _rowListCondition)
+                                      ),//Text
+                                      const SizedBox(
+                                        height: 10,
+                                      ),
+
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.only(top: 30),
+                                            child: Container(
+                                              // Your Button
+                                              height: 40,
+                                              width: 100,
+                                              child: ElevatedButton(
+                                                child: const Text(
+                                                  'Add',
+                                                  style: TextStyle(
+                                                    fontSize: 15,
+                                                    color: Colors.white,
+                                                    fontFamily: 'OpenSans',
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                style: ElevatedButton.styleFrom(
+                                                  // primary: Colors.purple,
+                                                  primary: Colors.grey,
+                                                  shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(25)),
+                                                ),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    _addRowCondition();
+                                                  });
+
+                                                },
+                                              ),
+                                            ),
+                                          ),
+
+                                          SizedBox(
+                                            width: 20,
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.only(top: 30),
+                                            child: Container(
+                                              // Your Button
+                                              height: 40,
+                                              width: 110,
+                                              child: ElevatedButton(
+                                                child: const Text(
+                                                  'Remove',
+                                                  style: TextStyle(
+                                                    fontSize: 15,
+                                                    color: Colors.white,
+                                                    fontFamily: 'OpenSans',
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                style: ElevatedButton.styleFrom(
+                                                  // primary: Colors.purple,
+                                                  primary: Colors.grey,
+                                                  shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(25)),
+                                                ),
+                                                onPressed: () {
+
+                                                  setState(() {
+                                                    _rowListCondition.removeLast();
+                                                  });
+
+                                                },
+                                              ),
+                                            ),
+                                          ),
+
+                                        ],
+                                      )//SizedBox
+
+                                    ],
+                                  ), //Column
+                                ), //Padding
+                              ), //SizedBox
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
                           Visibility(
                             visible: strCreateStatus,
                             child: Padding(

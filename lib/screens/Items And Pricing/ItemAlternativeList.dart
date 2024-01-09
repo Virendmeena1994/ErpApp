@@ -51,7 +51,7 @@ class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
   Future<void> getPriceList() async {
 
     APIService service=APIService();
-    var params=["name", "item_code","item_name","alternative_item_code","alternative_item_name"];
+    var params=["name", "item_code","item_name","alternative_item_code","alternative_item_name","two_way"];
     String forname='Item Alternative';
     Response response= await service.getData(strToken, strUserID,forname,params);
     try {

@@ -11,22 +11,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateMaterialRequest extends StatefulWidget {
   final MaterialRequestModel? itemListModel;
   final int? index;
-  const CreateMaterialRequest({Key? key,@required this.itemListModel,@required this.index}) : super(key: key);
+
+  const CreateMaterialRequest(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateMaterialRequest createState() => _CreateMaterialRequest(this.itemListModel,this.index);
+  _CreateMaterialRequest createState() =>
+      _CreateMaterialRequest(this.itemListModel, this.index);
 }
 
 class _CreateMaterialRequest extends State<CreateMaterialRequest> {
   MaterialRequestModel? itemListModel;
   int? index;
-  _CreateMaterialRequest(this.itemListModel,this.index);
+
+  _CreateMaterialRequest(this.itemListModel, this.index);
 
   String initialValue = 'Select Series';
   String userTypeId = '99';
@@ -79,169 +85,115 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Transaction Date';
-  String strToken='';
-  String strUserID='';
-  bool strEditStatus=false;
-  bool strCreateStatus=false;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
   var itemNumber;
+  MaterialRequestAddItemModel? updateItemModel;
+  List<Map<String, dynamic>> itemData = [];
 
-  MaterialRequestAddItemModel? addModel;
-  List<Map<String,String>> itemData = [];
-  List<DataRow> _rowList = [
+  List<DataRow> _rowList = [];
 
-  ];
   void _addRow() {
 
-    itemData.add({ "item_code": "",
-      "item_name": "",
-      "required_by": "",
-      "description": "",
-      "quantity": "",
-      "warehouse": "",
-      "uom": "",
-      "stock_uom": "",
-      "conversion_factor": ""});
-
-    var user = {};
-    user["responses"] = itemData;
 
 
-    print(jsonEncode(user));
-    Map<String, dynamic> map = jsonDecode(jsonEncode(user));
-    addModel = MaterialRequestAddItemModel.fromJson(map);
-    _rowList.clear();
-    print(addModel!.responses!);
-    setState(() {
+      itemData.add({
+        "item_code": "",
+        "item_name": "",
+        "schedule_date": "",
+        "description": "",
+        "qty": "",
+        "warehouse": "",
+        "uom": "",
+        "stock_uom": "",
+        "conversion_factor": ""
+      });
+      _rowList.clear();
+      setState(() {
+        for (int i = 0; i < itemData.length; i++) {
+          _rowList.add(DataRow(cells: <DataCell>[
+            DataCell(Center(child: Text(i.toString()))), //s sno
+            DataCell(Center(child: Text(itemData[i]['item_code']))),
+            DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+            DataCell(Center(child: Text(itemData[i]['qty']))),
+            DataCell(Center(child: Text(itemData[i]['warehouse']))),
+            DataCell(Center(child: Text(itemData[i]['uom']))),
+            DataCell(showEditIcon: true, onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      AddItemMaterial(itemData: itemData, index: i),
+                ),
+              ).then((value) {
+                setState(() {
+                  updateList(i);
+                });
+              });
+            }, Center(child: Text('Edit'))),
+          ]));
+        }
+        print(_rowList.length);
+      });
+    }
 
-      for(int i=0;i<addModel!.responses!.length;i++){
-        _rowList.add(
-            DataRow(cells: <DataCell>[
-              DataCell(Center(child: Text(i.toString()))), //s sno
-              DataCell(Center(child: Text(addModel?.responses?[i].itemCode??''))),
-              DataCell(Center(child: Text(addModel?.responses?[i].requiredBy??''))),
-              DataCell(Center(child: Text(addModel?.responses?[i].quantity??''))),
-              DataCell(Center(child: Text(addModel?.responses?[i].warehouse??''))),
-              DataCell(Center(child: Text(addModel?.responses?[i].uom??''))),
-              DataCell(
-                  showEditIcon: true,
-                  onTap: (){
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => AddItemMaterial(addModel: addModel,index:i),
-                      ),
-                    ).then((value) {
-                      updateList();
-                    });
-                  },
-                  Center(child: Text('Edit'))),
-            ]));
-
-      }
-
-    });
-  }
 
 
   @override
   void initState() {
     super.initState();
-     getStringValuesSF();
+    getStringValuesSF();
   }
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
-    strEditStatus= prefs.getBool('editStatus')??false;
-    strCreateStatus= prefs.getBool('createStatus')??false;
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
 
-    if(strEditStatus==true){
-
+    if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      fromDate = itemListModel?.data?.response?[itemNumber].transactionDate??"";
-      initialUnit = itemListModel?.data?.response?[itemNumber].materialRequestType??"";
+      fromDate = itemListModel?.data?.response?[itemNumber].transactionDate ?? "";
+      initialUnit = itemListModel?.data?.response?[itemNumber].materialRequestType ?? "";
+      getItemId();
 
     }
 
-
-    itemData.add({ "item_code": "",
-      "item_name": "",
-      "required_by": "",
-      "description": "",
-      "quantity": "",
-      "warehouse": "",
-      "uom": "",
-      "stock_uom": "",
-      "conversion_factor": ""});
-    var user = {};
-    user["responses"] = itemData;
-
-
-    print(jsonEncode(user));
-    Map<String, dynamic> map = jsonDecode(jsonEncode(user));
-    addModel = MaterialRequestAddItemModel.fromJson(map);
-    for(int i=0;i<addModel!.responses!.length;i++){
-      _rowList.add(
-          DataRow(cells: <DataCell>[
-            DataCell(Center(child: Text(i.toString()))), //s sno
-            DataCell(Center(child: Text(addModel?.responses?[i].itemCode??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].requiredBy??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].quantity??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].warehouse??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].uom??''))),
-            DataCell(
-                showEditIcon: true,
-                onTap: (){
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => AddItemMaterial(addModel: addModel,index:i),
-                    ),
-                  ).then((value) {
-                    updateList();
-                  });
-                },
-                Center(child: Text('Edit'))),
-          ]));
-
-    }
-    setState(() {
-
-    });
+    setState(() {});
   }
 
-  updateList(){
+  updateList(int position) {
+    print(itemData);
 
-    for(int i=0;i<addModel!.responses!.length;i++){
-      _rowList.add(
-          DataRow(cells: <DataCell>[
-            DataCell(Center(child: Text(i.toString()))), //s sno
-            DataCell(Center(child: Text(addModel?.responses?[i].itemCode??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].requiredBy??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].quantity??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].warehouse??''))),
-            DataCell(Center(child: Text(addModel?.responses?[i].uom??''))),
-            DataCell(
-                showEditIcon: true,
-                onTap: (){
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => AddItemMaterial(addModel: addModel,index:i),
-                    ),
-                  ).then((value) {
-                    updateList();
-                  });
-                },
-                Center(child: Text('Edit'))),
-          ]));
-
-    }
     setState(() {
-
+      _rowList.clear();
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['item_code']))),
+          DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
+          DataCell(Center(child: Text(itemData[i]['warehouse']))),
+          DataCell(Center(child: Text(itemData[i]['uom']))),
+          DataCell(showEditIcon: true, onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddItemMaterial(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
     });
   }
 
@@ -254,16 +206,289 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
-        /* if (status == 1) {
-          fromDate = transactionDate.toString();
-        } else {
-          toDate = transactionDate.toString();
-        }*/
+
       });
     }
+  }
+
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Material Request';
+    Response response= await service.getDataItem(strToken, strUserID,forname,"MAT-MR-2023-00013");
+    try {
+      updateItemModel = MaterialRequestAddItemModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+      //  print(response.data);
+        print('Check Length');
+        print(updateItemModel?.data?.response?.items?.length);
+        if(updateItemModel?.data?.response?.items?.length!=0&&updateItemModel?.data?.response?.items?.length!=null){
+          _isLoading = false;
+          int num=updateItemModel?.data?.response?.items?.length??0;
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "item_code": updateItemModel?.data?.response?.items?[i].itemCode??'',
+              "item_name": updateItemModel?.data?.response?.items?[i].itemName??'',
+              "schedule_date": updateItemModel?.data?.response?.items?[i].scheduleDate??'',
+              "description": updateItemModel?.data?.response?.items?[i].description??'',
+              "qty": updateItemModel?.data?.response?.items?[i].qty??'',
+              "warehouse": updateItemModel?.data?.response?.items?[i].warehouse??'',
+              "uom": updateItemModel?.data?.response?.items?[i].uom??'',
+              "stock_uom": updateItemModel?.data?.response?.items?[i].stockUom??'',
+              "conversion_factor": updateItemModel?.data?.response?.items?[i].conversionFactor??''
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['item_code']))),
+                DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['warehouse']))),
+                DataCell(Center(child: Text(itemData[i]['uom']))),
+                DataCell(showEditIcon: true, onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddItemMaterial(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+  Future<void> createItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+
+
+
+
+
+  var  bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+       // "title": itemListModel?.data?.response?[itemNumber].title??"",
+        "title": "",
+        "material_request_type": initialUnit,
+        "transaction_date": fromDate,
+        "schedule_date": fromDate,
+        "company": "QSS Mobile App",
+        "items":itemData
+       /* "items": [
+          {
+            "item_code": "60",
+            "schedule_date": "2024-01-03",
+            "description": "loren epsum",
+            "qty": 12.0,
+            "stock_uom": "Nos",
+            "uom": "Nos",
+            "conversion_factor": 1.0
+          }
+        ]*/
+      }
+    };
+    print(BaseURL.createMaterialReq);
+    print(bodyCreate.toString());
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.createMaterialReq,
+        data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Material Request Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+
+  Future<void> deleteItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Material Request';
+    Response response= await service.deleteData(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Request Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Item Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+
+  Future<void> updateItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updateMaterialReq);
+
+    var body =  {
+      "sid": strToken,
+      "user_id":strUserID,
+      "data": {
+        "name": itemListModel?.data?.response?[itemNumber].name??"",
+        "item_code": initialValue,
+        "manufacturer": initialUnit,
+      //  "manufacturer_part_no": partNumber.text,
+        "company": "QSS Mobile App"
+      }
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.updateMaterialReq,
+        data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Request Updated',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
   }
 
   @override
@@ -312,7 +537,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                         padding: EdgeInsets.only(
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-                         /* Container(
+                          /* Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
@@ -357,22 +582,21 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                           ),
                           const SizedBox(height: 20.0),*/
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: unitListName,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
@@ -487,58 +711,64 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                       height: 10,
                                     ), //SizedBox
                                     SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: DataTable(
-                                        showCheckboxColumn: false,
-                                          sortAscending: true,
-                                          border: const TableBorder(
-                                            top:  BorderSide(width: 1,color: Colors.grey),
-                                            left:  BorderSide(width: 1,color: Colors.grey),
-                                            right:  BorderSide(width: 1,color: Colors.grey),
-                                            bottom:  BorderSide(width: 1,color: Colors.grey),
-                                            verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
-                                             ),
-                                          columns: [
-                                            DataColumn(
-                                              label: Text('No'),
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
-
-                                            DataColumn(
-                                              label: Container(
-                                                child: Text('Item Code'),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
                                               ),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Required'),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Quantity'),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Warehouse'),
-                                            ),
-                                            DataColumn(
-                                              label: Text('UOM'),
-                                            ),
-                                            DataColumn(
-                                              label: IconButton(
-                                                iconSize: 20,
-                                                icon: const Icon(Icons.settings,color: Colors.black26,),
-                                                onPressed: () {
-                                                  // ...
-                                                },
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Item Code'),
+                                                ),
                                               ),
-                                            ),
-                                          ],
-                                          rows: _rowList)
-                                    ),//Text
+                                              DataColumn(
+                                                label: Text('Required'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Quantity'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Warehouse'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('UOM'),
+                                              ),
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowList)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -560,13 +790,14 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -594,18 +825,17 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowList.removeLast();
                                                   print(_rowList.length);
-                                                  if(_rowList.length<1){
-                                                     addModel?.responses?.clear();                                                  }
-                                                     itemData.clear();
+                                                  if (_rowList.length < 1) {}
+                                                  itemData.clear();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -642,8 +872,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                           ),
                                         ),*/
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
@@ -671,10 +900,11 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                     // primary: Colors.purple,
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(25)),
+                                        borderRadius:
+                                            BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                   // createRule();
+                                     createItem();
                                   },
                                 ),
                               ),
@@ -705,19 +935,20 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                         // primary: Colors.purple,
                                         primary: appColor,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                        //  updateItem();
+                                          //  updateItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
-                                SizedBox(width: 20,),
+                                SizedBox(
+                                  width: 20,
+                                ),
                                 Padding(
                                   padding: EdgeInsets.only(top: 30),
                                   child: Container(
@@ -738,19 +969,17 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                         // primary: Colors.purple,
                                         primary: Colors.grey,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
-
                                         setState(() {
-                                        //  deleteItem();
+                                            deleteItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
                               ],
                             ),
                           )

@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:date_format/date_format.dart';
@@ -15,25 +14,26 @@ import '../../services/BaseURL.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 
 class AddItemMaterial extends StatefulWidget {
-  final MaterialRequestAddItemModel? addModel;
+  List<Map<String, dynamic>> itemData = [];
   final int? index;
-  const AddItemMaterial({Key? key,@required this.addModel,@required this.index}) : super(key: key);
+
+  AddItemMaterial({Key? key, required this.itemData, @required this.index})
+      : super(key: key);
 
   @override
-  _AddItemMaterial createState() => _AddItemMaterial(this.addModel,this.index);
+  _AddItemMaterial createState() => _AddItemMaterial(this.itemData, this.index);
 }
 
 class _AddItemMaterial extends State<AddItemMaterial> {
-
-
-
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Required By';
 
-  MaterialRequestAddItemModel? addModel;
+  List<Map<String, dynamic>> itemData = [];
   int? index;
-  _AddItemMaterial(this.addModel,this.index);
+
+  _AddItemMaterial(this.itemData, this.index);
+
   late var itemName = TextEditingController();
   late var description = TextEditingController();
   late var quantity = TextEditingController();
@@ -41,8 +41,8 @@ class _AddItemMaterial extends State<AddItemMaterial> {
   late var stockUom = TextEditingController();
   late var conversionFactor = TextEditingController();
   var itemNumber;
-  String strToken='';
-  String strUserID='';
+  String strToken = '';
+  String strUserID = '';
   String initialValue = 'Item Code';
   String userTypeId = '99';
   var itemListName = [
@@ -53,58 +53,49 @@ class _AddItemMaterial extends State<AddItemMaterial> {
     '99',
   ];
   ItemGroupModel? itemGroupModel;
+
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
-
   }
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
     itemNumber = index?.toInt() ?? 0;
 
     getItemCode();
-    setState(() {
-
-    });
+    setState(() {});
   }
 
   Future<void> getItemCode() async {
-
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemCode+'sid='+strToken,
+      BaseURL.getItemCode + 'sid=' + strToken,
     );
-    try{
+    try {
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
-            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
-            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
-
+          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
+            itemListName.add(itemGroupModel?.data?.response?[i].label ?? '');
+            itemListId.add(itemGroupModel?.data?.response?[i].value ?? '');
           }
-
         });
       } else {
-        setState(() {
-
-        });
+        setState(() {});
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -116,7 +107,8 @@ class _AddItemMaterial extends State<AddItemMaterial> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+       // transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
         /* if (status == 1) {
@@ -127,6 +119,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -136,7 +129,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -151,81 +144,80 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Edit Item',
+            title: Text(
+              'Edit Item',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 50),
+              Padding(
+                padding: EdgeInsets.only(top: 50),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 10.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
-
                                   decoration: BoxDecoration(
                                       color: Colors.white,
-
-                                      borderRadius: BorderRadius.all(Radius.circular(3))
-                                  ),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(3))),
                                   margin: EdgeInsets.symmetric(horizontal: 0),
                                   child: DropdownSearch<String>(
                                     items: itemListName,
                                     popupProps: PopupProps.menu(
                                       showSearchBox: true,
                                     ),
-                                    dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
-                                    dropdownDecoratorProps: DropDownDecoratorProps(
-                                      textAlignVertical: TextAlignVertical.center,
-
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
                                     ),
                                     onChanged: (value) {
                                       setState(() {
                                         initialValue = value.toString();
-                                        for(int i=0;i<itemListName.length;i++){
-                                          if(initialValue==itemListName[i]){
-                                            userTypeId=itemListId[i];
+                                        for (int i = 0;
+                                            i < itemListName.length;
+                                            i++) {
+                                          if (initialValue == itemListName[i]) {
+                                            userTypeId = itemListId[i];
                                           }
                                         }
                                       });
                                     },
-                                    selectedItem: initialValue=userTypeId,
+                                    selectedItem: initialValue = userTypeId,
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              Expanded(
+                                  child: Container(
                                 height: 50,
                                 child: TextField(
                                   controller: itemName,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
+                                          borderSide:
+                                              BorderSide(color: kBlackColor)),
                                       labelText: 'Item Name'),
                                 ),
                               ))
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
@@ -241,7 +233,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                     color: Colors.white,
                                     border: Border.all(color: Colors.black38),
                                     borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
+                                        BorderRadius.all(Radius.circular(3))),
                                 margin: EdgeInsets.symmetric(horizontal: 0),
                                 child: TextField(
                                   enabled: false,
@@ -256,29 +248,27 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                           color: kBlackColor),
                                       border: OutlineInputBorder(
                                           borderSide:
-                                          BorderSide(color: appColor)),
+                                              BorderSide(color: appColor)),
                                       labelText: fromDate),
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           Container(
                             height: 50,
                             child: TextField(
                               controller: description,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Description'),
                             ),
                           ),
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -287,32 +277,30 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                     controller: quantity,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Quantity'),
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              Expanded(
+                                  child: Container(
                                 height: 50,
                                 child: TextField(
                                   controller: uom,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
+                                          borderSide:
+                                              BorderSide(color: kBlackColor)),
                                       labelText: 'UOM'),
                                 ),
                               ))
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -321,21 +309,22 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                     controller: stockUom,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Stock UOM'),
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              Expanded(
+                                  child: Container(
                                 height: 50,
                                 child: TextField(
                                   controller: conversionFactor,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
+                                          borderSide:
+                                              BorderSide(color: kBlackColor)),
                                       labelText: 'Conversion Factor'),
                                 ),
                               ))
@@ -365,39 +354,29 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
-                                  MaterialRequestAddItemModel? addModel;
 
-                                  List<Map<String,String>> itemData = [];
-                                  itemData.add({ "item_code": initialValue,
-                                    "item_name": itemName.text,
-                                    "required_by": fromDate,
-                                    "description": description.text,
-                                    "quantity": quantity.text,
-                                    "warehouse": "N/A",
-                                    "uom": uom.text,
-                                    "stock_uom": stockUom.text,
-                                    "conversion_factor": conversionFactor.text});
-
-                                  var user = {};
-                                  user["responses"] = itemData;
-                                  print(jsonEncode(user));
+                                  for (int i = 0; i < itemData.length; i++) {
+                                     if(i==index){
+                                       (itemData[i]['item_code']=initialValue);
+                                       (itemData[i]['item_name']=itemName.text);
+                                       (itemData[i]['schedule_date']=fromDate);
+                                       (itemData[i]['description']=description.text);
+                                       (itemData[i]['qty']=quantity.text);
+                                       (itemData[i]['warehouse']='Finished Goods - QMA');
+                                      // (itemData[i]['uom']=uom.text);
+                                       (itemData[i]['uom']='Nos');
+                                      // (itemData[i]['stock_uom']=stockUom.text);
+                                       (itemData[i]['stock_uom']='Nos');
+                                       (itemData[i]['conversion_factor']=conversionFactor.text);
+                                     }
+                                  }
 
                                   Navigator.pop(context);
-
-                               /* Map<String, dynamic> map = jsonDecode(jsonEncode(user));
-                                  for(int i=0;i<addModel.responses.length;i++){
-                                    if(i==index){
-                                      addModel = MaterialRequestAddItemModel.fromJson(map);
-                                      print('contains');
-                                    }
-                                  }*/
-
                                 },
                               ),
                             ),
                           ),
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

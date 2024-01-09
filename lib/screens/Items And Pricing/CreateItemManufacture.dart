@@ -31,11 +31,11 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
   _CreateItemManufacture(this.priceListModel,this.index);
 
 
-  String initialValue = 'Item Code';
-  String userTypeId = '99';
+  String initialValue = '99';
+  String userTypeId = 'Item Code';
 
-  String initialUnit = 'Manufacturer';
-  String unitId = '99';
+  String initialUnit = '99';
+  String unitId = 'Manufacturer';
   bool checkTerms=false;
   bool _isLoading=true;
 
@@ -46,23 +46,24 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
 
 
   var itemListName = [
-    'Item Code',
-  ];
-
-  var itemListId = [
     '99',
   ];
 
+  var itemListId = [
+    'Item Code',
+  ];
+
   var unitListName = [
-    'Manufacturer',
+    '99',
 
   ];
 
   var unitListId = [
-    '99',
+    'Manufacturer',
   ];
 
   late var partNumber = TextEditingController();
+  late var itemName = TextEditingController();
   bool strEditStatus=false;
   bool strCreateStatus=false;
   var itemNumber;
@@ -87,7 +88,8 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
     if(strEditStatus==true){
 
       itemNumber = index?.toInt() ?? 0;
-      initialValue = priceListModel?.data?.response?[itemNumber].itemCode??"";
+      userTypeId = priceListModel?.data?.response?[itemNumber].itemCode??"";
+      itemName.text = priceListModel?.data?.response?[itemNumber].item_name??"";
       initialUnit = priceListModel?.data?.response?[itemNumber].manufacturer??"";
       partNumber.text = priceListModel?.data?.response?[itemNumber].manufacturerPartNo??"";
     }
@@ -190,7 +192,7 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        "item_code": initialValue,
+        "item_code": userTypeId,
        // "manufacturer": initialUnit,
         "manufacturer": 'ss',
         "manufacturer_part_no": partNumber.text,
@@ -311,7 +313,7 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
       "user_id":strUserID,
       "data": {
         "name": priceListModel?.data?.response?[itemNumber].name??"",
-        "item_code": initialValue,
+        "item_code": userTypeId,
         "manufacturer": initialUnit,
         "manufacturer_part_no": partNumber.text,
         "company": "QSS Mobile App"
@@ -416,7 +418,7 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
-                              items: itemListName,
+                              items: itemListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
@@ -427,18 +429,40 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                               ),
                               onChanged: (value) {
                                 setState(() {
-                                  initialValue = value.toString();
-                                  for(int i=0;i<itemListName.length;i++){
-                                    if(initialValue==itemListName[i]){
-                                      userTypeId=itemListId[i];
+                                  userTypeId = value.toString();
+                                  for(int i=0;i<itemListId.length;i++){
+                                    if(userTypeId==itemListId[i]){
+                                      initialValue=itemListName[i];
                                     }
                                   }
+
+                                  print(initialValue);
+                                  print(userTypeId);
+
+                                  setState(() {
+                                    itemName.text=initialValue;
+                                  });
                                 });
                               },
-                              selectedItem: initialValue=userTypeId,
+                              selectedItem: userTypeId,
                             ),
                           ),
                           const SizedBox(height: 20.0),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              readOnly: true,
+                              controller: itemName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Item Name'),
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
                           Container(
 
                             decoration: BoxDecoration(

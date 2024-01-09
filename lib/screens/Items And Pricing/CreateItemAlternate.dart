@@ -30,29 +30,30 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
   ItemAlternateModel? priceListModel;
   int? index;
   _CreateItemAlternate(this.priceListModel,this.index);
-  late var itemCode = TextEditingController();
-  late var alternateItemCode = TextEditingController();
+  late var itemName = TextEditingController();
+  late var alternateItemName = TextEditingController();
   bool strEditStatus=false;
   bool strCreateStatus=false;
   var itemNumber;
   String strToken='';
   String strUserID='';
+  int? strMaintainStock;
 
-  String initialValue = 'Item Name';
-  String userTypeId = '99';
+  String initialValue = '99';
+  String userTypeId = 'Item Code';
 
-  String initialUnit = 'Alternate Item Name';
-  String unitId = '99';
+  String initialUnit = '99';
+  String unitId = 'Alternate Item Code';
   var itemListName = [
-    'Item Name',
-  ];
-
-  var itemListId = [
     '99',
   ];
 
+  var itemListId = [
+    'Item Code',
+  ];
+
   var unitListName = [
-    'Alternate Item Name',
+    'Alternate Item Code',
 
   ];
 
@@ -61,7 +62,7 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
   ];
 
   ItemGroupModel? itemGroupModel;
-
+  bool checkTerms=false;
 
   @override
   void initState() {
@@ -81,10 +82,16 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
     if(strEditStatus==true){
 
       itemNumber = index?.toInt() ?? 0;
-      initialValue = priceListModel?.data?.response?[itemNumber].itemName??"";
-      initialUnit = priceListModel?.data?.response?[itemNumber].alternativeItemName??"";
-      itemCode.text = priceListModel?.data?.response?[itemNumber].itemCode??"";
-      alternateItemCode.text = priceListModel?.data?.response?[itemNumber].alternativeItemCode??"";
+      userTypeId = priceListModel?.data?.response?[itemNumber].itemCode??"";
+      unitId = priceListModel?.data?.response?[itemNumber].alternativeItemCode??"";
+      itemName.text = priceListModel?.data?.response?[itemNumber].itemName??"";
+      alternateItemName.text = priceListModel?.data?.response?[itemNumber].alternativeItemName??"";
+      if(priceListModel?.data?.response?[itemNumber].two_way==0){
+        checkTerms=false;
+      }
+      else{
+        checkTerms=true;
+      }
     }
 
     getItemCode();
@@ -185,10 +192,10 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
       "user_id": strUserID,
       "data":{
      //   "item_code": itemCode.text,
-        "item_code": 'STO-ITEM-2023-00015',
-        "alternative_item_code": alternateItemCode.text,
+        "item_code": userTypeId,
+        "alternative_item_code": unitId,
         "company": "QSS Mobile App",
-        "two_way": 0
+        "two_way": strMaintainStock
       }
     };
     print(BaseURL.createItemAlternate);
@@ -254,10 +261,11 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
       "user_id":strUserID,
       "data": {
         "name": priceListModel?.data?.response?[itemNumber].name??"",
-        "item_code": itemCode.text,
-        "alternative_item_code": alternateItemCode.text,
+        "item_code": userTypeId,
+        "alternative_item_code": unitId,
         "company": "QSS Mobile App",
-        "two_way": 0
+        "two_way": strMaintainStock
+
       }
     };
     print(body);
@@ -375,7 +383,7 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Create Item Alternate',
+            title:  Text('Create Item Alternative',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -410,7 +418,7 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
-                              items: itemListName,
+                              items: itemListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
@@ -421,17 +429,17 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
                               ),
                               onChanged: (value) {
                                 setState(() {
-                                  initialValue = value.toString();
-                                 for(int i=0;i<itemListName.length;i++){
-                                    if(initialValue==itemListName[i]){
-                                      userTypeId=itemListId[i];
-                                      itemCode.text=userTypeId;
+                                  userTypeId = value.toString();
+                                 for(int i=0;i<itemListId.length;i++){
+                                    if(userTypeId==itemListId[i]){
+                                      initialValue=itemListName[i];
+                                      itemName.text=initialValue;
                                     }
                                   }
                                 });
                               },
                              // selectedItem: initialValue=userTypeId,
-                              selectedItem: initialValue,
+                              selectedItem: userTypeId,
                             ),
                           ),
 
@@ -439,12 +447,13 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
                           Container(
                             height: 50,
                             child: TextField(
-                              controller: itemCode,
+                              readOnly: true,
+                              controller: itemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
                                   ),
-                                  labelText: 'Item Code'),
+                                  labelText: 'Item Name'),
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -457,7 +466,7 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
-                              items: unitListName,
+                              items: unitListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
@@ -469,31 +478,64 @@ class _CreateItemAlternate extends State<CreateItemAlternate> {
                               onChanged: (value) {
                                 setState(() {
 
-                                  initialUnit = value.toString();
-                                  for(int i=0;i<unitListName.length;i++){
-                                    if(initialUnit==unitListName[i]){
-                                      unitId=unitListId[i];
-                                      alternateItemCode.text=unitId;
+                                  unitId = value.toString();
+                                  for(int i=0;i<unitListId.length;i++){
+                                    if(unitId==unitListId[i]){
+                                      initialUnit=unitListName[i];
+                                      alternateItemName.text=initialUnit;
                                     }
                                   }
                                 });
                               },
-                              selectedItem: initialUnit,
+                              selectedItem: unitId,
                             ),
                           ),
                           const SizedBox(height: 20.0),
                           Container(
                             height: 50,
                             child: TextField(
-                              controller: alternateItemCode,
+                              readOnly: true,
+                              controller: alternateItemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
                                   ),
-                                  labelText: 'Alternate Item Code'),
+                                  labelText: 'Alternate Item Name'),
                             ),
                           ),
                           const SizedBox(height: 20.0),
+
+
+                          Padding(
+                              padding: const EdgeInsets.only(right: 0),
+                              child: CheckboxListTile(
+                                checkColor:Colors.white,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  "Is Two Way",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.black,
+                                    fontFamily: 'Roboto',
+                                    fontWeight: FontWeight.w300,
+                                  ),
+                                ),
+                                value: checkTerms,
+                                onChanged: (newValue) {
+                                  setState(() {
+                                    checkTerms = newValue ?? true;
+                                    if(checkTerms==true){
+                                      strMaintainStock=1;
+                                    }
+                                    else{
+                                      strMaintainStock=0;
+                                    }
+                                  });
+                                },
+                                controlAffinity: ListTileControlAffinity
+                                    .leading, //  <-- leading Checkbox
+                              )
+                          ),
 
                           Visibility(
                             visible: strCreateStatus,

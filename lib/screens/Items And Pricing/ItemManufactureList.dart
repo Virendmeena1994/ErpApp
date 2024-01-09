@@ -81,7 +81,7 @@ class _ItemManufactureList extends State<ItemManufactureList> {
   Future<void> getPriceList() async {
 
     APIService service=APIService();
-    var params=["name","item_code","manufacturer","manufacturer_part_no"];
+    var params=["name","item_code","manufacturer","manufacturer_part_no","item_name"];
     String forname='Item Manufacturer';
     Response response= await service.getData(strToken, strUserID,forname,params);
     try {

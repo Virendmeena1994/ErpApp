@@ -318,6 +318,12 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
     Response response = await dio.post(
       BaseURL.createPriceList,
       data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 

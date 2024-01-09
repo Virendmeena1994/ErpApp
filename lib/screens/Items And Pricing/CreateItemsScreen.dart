@@ -44,9 +44,9 @@ class _CreateItemScreen extends State<CreateItemScreen> {
   ItemUnit? itemUnit;
 
   late var itemName = TextEditingController();
-  late var openingStock = TextEditingController();
-  late var valRate = TextEditingController(text: "0");
-
+  TextEditingController openingStock = TextEditingController(text: 0.toString());
+  TextEditingController valRate = TextEditingController(text: 0.toString());
+  bool? valuationRate=false;
 
 
 
@@ -77,12 +77,11 @@ class _CreateItemScreen extends State<CreateItemScreen> {
   @override
   void initState() {
     super.initState();
-
     getStringValuesSF();
-
-
-
   }
+
+
+
 
 
   getStringValuesSF() async {
@@ -286,10 +285,18 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
     };
 
+    print(body);
+
     Dio dio = Dio();
     Response response = await dio.post(
       BaseURL.createItem,
       data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 
@@ -305,7 +312,11 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         );
         Navigator.of(context).pop();
       } else {
-
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
     }
     on DioError catch (e) {
@@ -513,6 +524,25 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                       borderSide: BorderSide(color: appColor)
                                   ),
                                   labelText: 'Opening Stock'),
+                                onChanged:(val){
+                                  setState((){});
+                                  var myInt = int.parse(val);
+                                  assert(myInt is int);
+                                  print(myInt); // 12345
+                                 /* if(myInt<1){
+
+                                    setState(() {
+                                      strEditStatus=true;
+                                    });
+
+                                  }
+                                  else{
+                                    setState(() {
+                                      strEditStatus=false;
+                                    });
+
+                                  }*/
+                                }
                             ),
                           ),
 
