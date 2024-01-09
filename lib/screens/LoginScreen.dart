@@ -25,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    print("check validation");
   }
 
   loginAPI(String email, String password) async {
