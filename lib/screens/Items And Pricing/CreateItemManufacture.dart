@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -18,32 +17,32 @@ import '../../services/BaseURL.dart';
 class CreateItemManufacture extends StatefulWidget {
   final ItemManufactureModel? priceListModel;
   final int? index;
-  const CreateItemManufacture({Key? key,@required this.priceListModel,@required this.index}) : super(key: key);
+  const CreateItemManufacture(
+      {Key? key, @required this.priceListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateItemManufacture createState() => _CreateItemManufacture(this.priceListModel,this.index);
+  _CreateItemManufacture createState() =>
+      _CreateItemManufacture(this.priceListModel, this.index);
 }
 
 class _CreateItemManufacture extends State<CreateItemManufacture> {
-
   ItemManufactureModel? priceListModel;
   int? index;
-  _CreateItemManufacture(this.priceListModel,this.index);
-
+  _CreateItemManufacture(this.priceListModel, this.index);
 
   String initialValue = '99';
   String userTypeId = 'Item Code';
 
   String initialUnit = '99';
   String unitId = 'Manufacturer';
-  bool checkTerms=false;
-  bool _isLoading=true;
+  bool checkTerms = false;
+  bool _isLoading = true;
 
-  String strLoginId="";
-  String strLoginUserType="";
+  String strLoginId = "";
+  String strLoginUserType = "";
   ItemGroupModel? itemGroupModel;
   ItemUnit? itemUnit;
-
 
   var itemListName = [
     '99',
@@ -55,7 +54,6 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
 
   var unitListName = [
     '99',
-
   ];
 
   var unitListId = [
@@ -64,61 +62,57 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
 
   late var partNumber = TextEditingController();
   late var itemName = TextEditingController();
-  bool strEditStatus=false;
-  bool strCreateStatus=false;
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
   var itemNumber;
-  String strToken='';
-  String strUserID='';
+  String strToken = '';
+  String strUserID = '';
   var bodyCreate;
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
-
   }
-
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
-    strEditStatus= prefs.getBool('editStatus')??false;
-    strCreateStatus= prefs.getBool('createStatus')??false;
-    if(strEditStatus==true){
-
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+    if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      userTypeId = priceListModel?.data?.response?[itemNumber].itemCode??"";
-      itemName.text = priceListModel?.data?.response?[itemNumber].item_name??"";
-      initialUnit = priceListModel?.data?.response?[itemNumber].manufacturer??"";
-      partNumber.text = priceListModel?.data?.response?[itemNumber].manufacturerPartNo??"";
+      userTypeId = priceListModel?.data?.response?[itemNumber].itemCode ?? "";
+      itemName.text =
+          priceListModel?.data?.response?[itemNumber].item_name ?? "";
+      initialUnit =
+          priceListModel?.data?.response?[itemNumber].manufacturer ?? "";
+      partNumber.text =
+          priceListModel?.data?.response?[itemNumber].manufacturerPartNo ?? "";
     }
 
     getItemCode();
     getManufacturer();
-    setState(() {
-
-    });
+    setState(() {});
   }
 
   Future<void> getManufacturer() async {
-
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getManufacturer+'sid='+strToken,
+      BaseURL.getManufacturer + 'sid=' + strToken,
     );
-    try{
+    try {
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemUnit = ItemUnit.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemUnit!.data!.response!.length;i++){
-            unitListName.add(itemUnit?.data?.response?[i].label??'');
-            unitListId.add(itemUnit?.data?.response?[i].value??'');
-
+          for (var i = 0; i < itemUnit!.data!.response!.length; i++) {
+            unitListName.add(itemUnit?.data?.response?[i].label ?? '');
+            unitListId.add(itemUnit?.data?.response?[i].value ?? '');
           }
           _isLoading = false;
         });
@@ -127,31 +121,28 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
           _isLoading = false;
         });
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
-  Future<void> getItemCode() async {
 
+  Future<void> getItemCode() async {
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemCode+'sid='+strToken,
+      BaseURL.getItemCode + 'sid=' + strToken,
     );
-    try{
+    try {
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
-            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
-            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
-
+          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
+            itemListName.add(itemGroupModel?.data?.response?[i].label ?? '');
+            itemListId.add(itemGroupModel?.data?.response?[i].value ?? '');
           }
           _isLoading = false;
         });
@@ -160,16 +151,13 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
           _isLoading = false;
         });
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
   Future<void> createItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -182,18 +170,12 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
           );
         });
 
-
-
-
-
-
-    bodyCreate =  {
-
+    bodyCreate = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":{
+      "data": {
         "item_code": userTypeId,
-       // "manufacturer": initialUnit,
+        // "manufacturer": initialUnit,
         "manufacturer": 'ss',
         "manufacturer_part_no": partNumber.text,
         "company": "QSS Mobile App"
@@ -203,18 +185,15 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
     print(bodyCreate.toString());
 
     Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.createItemManufacturer,
-        data:jsonEncode(bodyCreate),
+    Response response = await dio.post(BaseURL.createItemManufacturer,
+        data: jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
-
+        ));
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -233,17 +212,13 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   Future<void> deleteItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -256,10 +231,11 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
           );
         });
 
-    APIService service=APIService();
-    String forname='Item Manufacturer';
-    Response response= await service.deleteData(strToken, strUserID,forname,priceListModel?.data?.response?[itemNumber].name??"");
-    try{
+    APIService service = APIService();
+    String forname = 'Item Manufacturer';
+    Response response = await service.deleteData(strToken, strUserID, forname,
+        priceListModel?.data?.response?[itemNumber].name ?? "");
+    try {
       var resData = response.data['data'];
       print(resData);
       var strStatus = resData['status'];
@@ -275,25 +251,19 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
         );
         Navigator.of(context).pop();
       } else {
-
-
         Fluttertoast.showToast(
           msg: "Cannot Delete Because Item Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       Navigator.pop(context);
       print(e.message);
     }
-
   }
 
   Future<void> updateItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -308,11 +278,11 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
 
     print(BaseURL.updateItemManufacturer);
 
-    var body =  {
+    var body = {
       "sid": strToken,
-      "user_id":strUserID,
+      "user_id": strUserID,
       "data": {
-        "name": priceListModel?.data?.response?[itemNumber].name??"",
+        "name": priceListModel?.data?.response?[itemNumber].name ?? "",
         "item_code": userTypeId,
         "manufacturer": initialUnit,
         "manufacturer_part_no": partNumber.text,
@@ -322,18 +292,15 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
     print(body);
 
     Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.updateItemManufacturer,
-        data:jsonEncode(body),
+    Response response = await dio.post(BaseURL.updateItemManufacturer,
+        data: jsonEncode(body),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
-
+        ));
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -352,13 +319,12 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -368,7 +334,7 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -383,56 +349,51 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Item Manufacturer',
+            title: Text(
+              'Item Manufacturer',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 0),
+              Padding(
+                padding: EdgeInsets.only(top: 0),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 20.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: itemListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
                                   userTypeId = value.toString();
-                                  for(int i=0;i<itemListId.length;i++){
-                                    if(userTypeId==itemListId[i]){
-                                      initialValue=itemListName[i];
+                                  for (int i = 0; i < itemListId.length; i++) {
+                                    if (userTypeId == itemListId[i]) {
+                                      initialValue = itemListName[i];
                                     }
                                   }
 
@@ -440,7 +401,7 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                                   print(userTypeId);
 
                                   setState(() {
-                                    itemName.text=initialValue;
+                                    itemName.text = initialValue;
                                   });
                                 });
                               },
@@ -448,7 +409,6 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           Container(
                             height: 50,
                             child: TextField(
@@ -456,30 +416,28 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                               controller: itemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Item Name'),
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: unitListName,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
@@ -496,17 +454,12 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                               controller: partNumber,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Manufacturer Part Number'),
                             ),
                           ),
-
-
                           const SizedBox(height: 10.0),
-
-
-
                           Visibility(
                             visible: strCreateStatus,
                             child: Padding(
@@ -529,7 +482,8 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                                     // primary: Colors.purple,
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(25)),
+                                        borderRadius:
+                                            BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
                                     createItem();
@@ -563,19 +517,20 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                                         // primary: Colors.purple,
                                         primary: appColor,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {
                                           updateItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
-                                SizedBox(width: 20,),
+                                SizedBox(
+                                  width: 20,
+                                ),
                                 Padding(
                                   padding: EdgeInsets.only(top: 30),
                                   child: Container(
@@ -596,24 +551,21 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
                                         // primary: Colors.purple,
                                         primary: Colors.grey,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
-
                                         setState(() {
                                           deleteItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
                               ],
                             ),
                           )
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

@@ -17,13 +17,11 @@ import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import 'models/PriceRuleModel.dart';
 
-
 class PriceRuleList extends StatefulWidget {
   const PriceRuleList({Key? key}) : super(key: key);
 
   @override
-  _PriceRuleList createState() =>
-      _PriceRuleList();
+  _PriceRuleList createState() => _PriceRuleList();
 }
 
 class _PriceRuleList extends State<PriceRuleList> {
@@ -36,13 +34,12 @@ class _PriceRuleList extends State<PriceRuleList> {
   String toDate = 'To Date';
   var depositDate;
   PricingRuleModel? priceListModel;
-  String strToken='';
-  String strUserID='';
+  String strToken = '';
+  String strUserID = '';
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
-
   }
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -68,42 +65,48 @@ class _PriceRuleList extends State<PriceRuleList> {
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
     print(strToken);
     print(strUserID);
     getPriceList();
-
   }
-  Future<void> getPriceList() async {
 
-    APIService service=APIService();
-    var params=["naming_series","title","apply_on","price_or_product_discount","free_item_rate","name","currency","selling","buying"];
-    String forname='Pricing Rule';
-    Response response= await service.getData(strToken, strUserID,forname,params);
+  Future<void> getPriceList() async {
+    APIService service = APIService();
+    var params = [
+      "naming_series",
+      "title",
+      "apply_on",
+      "price_or_product_discount",
+      "free_item_rate",
+      "name",
+      "currency",
+      "selling",
+      "buying"
+    ];
+    String forname = 'Pricing Rule';
+    Response response =
+        await service.getData(strToken, strUserID, forname, params);
     try {
       priceListModel = PricingRuleModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(priceListModel?.data?.response?.length);
-        if(priceListModel?.data?.response?.length!=0&&priceListModel?.data?.response?.length!=null){
+        if (priceListModel?.data?.response?.length != 0 &&
+            priceListModel?.data?.response?.length != null) {
           _isLoading = false;
           itemNotFound = true;
-        }
-        else{
+        } else {
           _isLoading = false;
           itemNotFound = false;
         }
-
       });
-
     } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +133,7 @@ class _PriceRuleList extends State<PriceRuleList> {
                   ),
                 )),
             title: Text(
-              'Price Rule',
+              'Pricing Rule',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -140,8 +143,9 @@ class _PriceRuleList extends State<PriceRuleList> {
             actions: <Widget>[
               InkWell(
                   customBorder: new CircleBorder(),
-                  onTap: ()async {
-                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                  onTap: () async {
+                    SharedPreferences prefs =
+                        await SharedPreferences.getInstance();
                     prefs.setBool('editStatus', false);
                     prefs.setBool('createStatus', true);
 
@@ -157,255 +161,282 @@ class _PriceRuleList extends State<PriceRuleList> {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Icon(Icons.add),
-                  )
-              )
-            ]
-        ),
-        body: _isLoading?
-        const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children:  [
-            Center(
-              child: CircularProgressIndicator(
-                backgroundColor: Colors.grey,
-                valueColor: AlwaysStoppedAnimation(Colors.red),
-                strokeWidth: 3,
-              ),
-            ),
-            SizedBox(height: 20),
-            Text('Loading',
-                style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight:
-                    FontWeight.bold,
-                    fontFamily:
-                    'Poppins-Semibold')),
-          ],
-        ) : itemNotFound==true?
-
-        AnimationLimiter(
-          child: Padding(
-            padding: EdgeInsets.only(top: 0),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
+                  ))
+            ]),
+        body: _isLoading
+            ? const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 0, left: 0, right: 0),
-                    child: Container(
-                      height: MediaQuery.of(context).size.height,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                            topRight: Radius.circular(0.0),
-                            topLeft: Radius.circular(0.0),
-                            bottomRight: Radius.circular(0.0),
-                            bottomLeft: Radius.circular(0.0)),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                            top: 20.0,
-                            left: 20.0,
-                            right: 20.0,
-                            bottom: 20.0),
-                        child: Column(children: [
-                          SizedBox(height: 10.0),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              GestureDetector(
-                                onTap: () {
-                                  _selectDate(context, 1);
-                                },
-                                child: Padding(
-                                    padding: EdgeInsets.only(right: 10),
-                                    child: Container(
-                                      height: 50,
-                                      width: 160,
-                                      child:  TextField(
-                                        enabled: false,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                          fontFamily: 'OpenSans',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        decoration: InputDecoration(
-                                            prefixIcon: Icon(
-                                                Icons.date_range,
-                                                color: appColor),
-                                            border: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: appColor)),
-                                            labelText: fromDate),
-                                      ),
-                                    )),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  _selectDate(context, 2);
-                                },
-                                child: Padding(
-                                    padding: EdgeInsets.only(right: 10),
-                                    child: Container(
-                                      height: 50,
-                                      width: 160,
-                                      child:  TextField(
-                                        enabled: false,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                          fontFamily: 'OpenSans',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        decoration: InputDecoration(
-                                            prefixIcon: Icon(
-                                                Icons.date_range,
-                                                color: appColor),
-                                            border: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: appColor)),
-                                            labelText: toDate),
-                                      ),
-                                    )),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 10.0),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                                top: 30, left: 20, right: 20),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Search',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                  Center(
+                    child: CircularProgressIndicator(
+                      backgroundColor: Colors.grey,
+                      valueColor: AlwaysStoppedAnimation(Colors.red),
+                      strokeWidth: 3,
+                    ),
+                  ),
+                  SizedBox(height: 20),
+                  Text('Loading',
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins-Semibold')),
+                ],
+              )
+            : itemNotFound == true
+                ? AnimationLimiter(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 0),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                  top: 0, left: 0, right: 0),
+                              child: Container(
+                                height: MediaQuery.of(context).size.height,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(0.0),
+                                      topLeft: Radius.circular(0.0),
+                                      bottomRight: Radius.circular(0.0),
+                                      bottomLeft: Radius.circular(0.0)),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                      BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {
-                                  // getRechargeList();
-                                },
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 30.0),
-                          Expanded(
-                              child: ListView.builder(
-                                scrollDirection: Axis.vertical,
-                                shrinkWrap: true,
-                                physics: const BouncingScrollPhysics(),
-                                itemCount: priceListModel?.data?.response?.length,
-                                itemBuilder: (context, index) {
-                                  return InkWell(
-                                      onTap: ()async{
-                                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                                        prefs.setBool('editStatus', true);
-                                        prefs.setBool('createStatus', false);
-
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => CreatePriceRule(priceListModel: priceListModel,index:index),
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                      top: 20.0,
+                                      left: 20.0,
+                                      right: 20.0,
+                                      bottom: 20.0),
+                                  child: Column(children: [
+                                    SizedBox(height: 10.0),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: <Widget>[
+                                        GestureDetector(
+                                          onTap: () {
+                                            _selectDate(context, 1);
+                                          },
+                                          child: Padding(
+                                              padding:
+                                                  EdgeInsets.only(right: 10),
+                                              child: Container(
+                                                height: 50,
+                                                width: 160,
+                                                child: TextField(
+                                                  enabled: false,
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.black,
+                                                    fontFamily: 'OpenSans',
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                  decoration: InputDecoration(
+                                                      prefixIcon: Icon(
+                                                          Icons.date_range,
+                                                          color: appColor),
+                                                      border: OutlineInputBorder(
+                                                          borderSide: BorderSide(
+                                                              color: appColor)),
+                                                      labelText: fromDate),
+                                                ),
+                                              )),
+                                        ),
+                                        GestureDetector(
+                                          onTap: () {
+                                            _selectDate(context, 2);
+                                          },
+                                          child: Padding(
+                                              padding:
+                                                  EdgeInsets.only(right: 10),
+                                              child: Container(
+                                                height: 50,
+                                                width: 160,
+                                                child: TextField(
+                                                  enabled: false,
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.black,
+                                                    fontFamily: 'OpenSans',
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                  decoration: InputDecoration(
+                                                      prefixIcon: Icon(
+                                                          Icons.date_range,
+                                                          color: appColor),
+                                                      border: OutlineInputBorder(
+                                                          borderSide: BorderSide(
+                                                              color: appColor)),
+                                                      labelText: toDate),
+                                                ),
+                                              )),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 10.0),
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                          top: 30, left: 20, right: 20),
+                                      child: Container(
+                                        // Your Button
+                                        width: double.infinity,
+                                        height: 45,
+                                        child: ElevatedButton(
+                                          child: const Text(
+                                            'Search',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Colors.white,
+                                              fontFamily: 'OpenSans',
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
-                                        ).then((value) {
-                                          getPriceList();
-                                        });
-                                      },
+                                          style: ElevatedButton.styleFrom(
+                                            // primary: Colors.purple,
+                                            primary: kBlackColor,
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(25)),
+                                          ),
+                                          onPressed: () {
+                                            // getRechargeList();
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 30.0),
+                                    Expanded(
+                                        child: ListView.builder(
+                                      scrollDirection: Axis.vertical,
+                                      shrinkWrap: true,
+                                      physics: const BouncingScrollPhysics(),
+                                      itemCount: priceListModel
+                                          ?.data?.response?.length,
+                                      itemBuilder: (context, index) {
+                                        return InkWell(
+                                            onTap: () async {
+                                              SharedPreferences prefs =
+                                                  await SharedPreferences
+                                                      .getInstance();
+                                              prefs.setBool('editStatus', true);
+                                              prefs.setBool(
+                                                  'createStatus', false);
 
-                                      child: AnimationConfiguration.staggeredList(
-                                        position: 4,
-                                        duration: const Duration(milliseconds: 300),
-                                        child: SlideAnimation(
-                                          verticalOffset: 44.0,
-                                          child: FadeInAnimation(
-                                            child: Container(
-                                              child: Card(
-                                                child: Padding(
-                                                  padding:
-                                                  const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
-                                                  child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: <Widget>[
-                                                      Container(
-                                                        height: 40,
-                                                        child: Padding(
-                                                          padding: EdgeInsets.only(right: 10),
-                                                          child: Align(
-                                                            alignment: Alignment.centerLeft,
-                                                            child: Text(priceListModel?.data?.response?[index].title??'',
-                                                              style:
-                                                              TextStyle(
-                                                                fontSize: 18,
-                                                                color: Colors.black,
-                                                                fontFamily: 'Roboto',
-                                                                fontWeight: FontWeight.w500,
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      CreatePriceRule(
+                                                          priceListModel:
+                                                              priceListModel,
+                                                          index: index),
+                                                ),
+                                              ).then((value) {
+                                                getPriceList();
+                                              });
+                                            },
+                                            child: AnimationConfiguration
+                                                .staggeredList(
+                                              position: 4,
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              child: SlideAnimation(
+                                                verticalOffset: 44.0,
+                                                child: FadeInAnimation(
+                                                  child: Container(
+                                                    child: Card(
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 10.0,
+                                                                bottom: 10,
+                                                                left: 10,
+                                                                right: 10),
+                                                        child: Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
+                                                          children: <Widget>[
+                                                            Container(
+                                                              height: 40,
+                                                              child: Padding(
+                                                                padding: EdgeInsets
+                                                                    .only(
+                                                                        right:
+                                                                            10),
+                                                                child: Align(
+                                                                  alignment:
+                                                                      Alignment
+                                                                          .centerLeft,
+                                                                  child: Text(
+                                                                    priceListModel
+                                                                            ?.data
+                                                                            ?.response?[index]
+                                                                            .title ??
+                                                                        '',
+                                                                    style:
+                                                                        TextStyle(
+                                                                      fontSize:
+                                                                          18,
+                                                                      color: Colors
+                                                                          .black,
+                                                                      fontFamily:
+                                                                          'Roboto',
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500,
+                                                                    ),
+                                                                  ),
+                                                                ),
                                                               ),
                                                             ),
-                                                          ),
+                                                            IconButton(
+                                                              icon: const Icon(
+                                                                  Icons
+                                                                      .arrow_forward_ios,
+                                                                  size: 18),
+                                                              onPressed: () {
+                                                                // ...
+                                                              },
+                                                            ),
+                                                          ],
                                                         ),
                                                       ),
-
-                                                      IconButton(
-                                                        icon: const Icon(Icons.arrow_forward_ios, size: 18),
-                                                        onPressed: () {
-                                                          // ...
-                                                        },
-                                                      ),
-                                                    ],
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                          ),
-                                        ),
-                                      )
-
-
-                                  );
-                                },
-                              )
-                          ),
-                          SizedBox(height: 40.0),
-                        ]
-
+                                            ));
+                                      },
+                                    )),
+                                    SizedBox(height: 40.0),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                  )
+                : Center(
+                    child: Padding(
+                        padding: EdgeInsets.only(
+                            left: 20, right: 20, top: 40, bottom: 40),
+                        child: Text(
+                          'Items not found',
+                          style: TextStyle(
+                              fontSize: 20,
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Poppins-Semibold'),
+                        )),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ):
-        Center(
-          child: Padding(
-              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
-              child: Text(
-                'Items not found',
-                style: TextStyle(
-                    fontSize: 20,
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins-Semibold'),
-              )),
-
-        ),
       ),
     );
   }
