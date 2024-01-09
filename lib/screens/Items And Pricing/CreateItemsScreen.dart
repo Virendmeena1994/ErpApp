@@ -319,11 +319,11 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         );
       }
     }
+
     on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   Future<void> getItemGroup() async {

@@ -9,6 +9,7 @@ import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart';
+import 'package:erp_next_app/screens/Stock%20Request/Models/ProductBundleItemModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -63,14 +64,17 @@ class _CreateProductBundle extends State<CreateProductBundle> {
   ItemGroupModel? itemGroupModel;
   List<DataRow> _rowList = [];
   List<Map<String, dynamic>> itemData = [];
+  ProductBundleItemModel? productBundleItemModel;
   void _addRow() {
     // Built in Flutter Method.
     setState(() {
 
+
+
       itemData.add({
-        "new_item_code": "",
+        "item_code": "",
         "qty": "",
-        "name": "",
+        "rate": "",
         "description": "",
         "uom": "",
       });
@@ -80,7 +84,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
         for (int i = 0; i < itemData.length; i++) {
           _rowList.add(DataRow(cells: <DataCell>[
             DataCell(Center(child: Text(i.toString()))), //s sno
-            DataCell(Center(child: Text(itemData[i]['new_item_code']))),
+            DataCell(Center(child: Text(itemData[i]['item_code']))),
             DataCell(Center(child: Text(itemData[i]['qty']))),
             DataCell(Center(child: Text(itemData[i]['description']))),
             DataCell(Center(child: Text(itemData[i]['uom']))),
@@ -112,7 +116,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
       for (int i = 0; i < itemData.length; i++) {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemData[i]['new_item_code']))),
+          DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['description']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
@@ -133,9 +137,11 @@ class _CreateProductBundle extends State<CreateProductBundle> {
       }
     });
   }
+
   @override
   void initState() {
     super.initState();
+
      getStringValuesSF();
   }
 
@@ -153,6 +159,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
       userTypeId = priceListModel?.data?.response?[itemNumber].newItemCode??"";
      // itemName = priceListModel?.data?.response?[itemNumber].name.toString();
       print(priceListModel?.data?.response?[itemNumber].newItemCode??"");
+      getItemId();
     }
     getItemCode();
     setState(() {
@@ -192,6 +199,75 @@ class _CreateProductBundle extends State<CreateProductBundle> {
     }
 
   }
+
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Product Bundle';
+    Response response= await service.getDataItem(strToken, strUserID,forname,priceListModel?.data?.response?[itemNumber].name??'');
+    try {
+      productBundleItemModel = ProductBundleItemModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(productBundleItemModel?.data?.response?.items?.length);
+        if(productBundleItemModel?.data?.response?.items?.length!=0&&productBundleItemModel?.data?.response?.items?.length!=null){
+          _isLoading = false;
+          int num=productBundleItemModel?.data?.response?.items?.length??0;
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "item_code": productBundleItemModel?.data?.response?.items?[i].itemCode??'',
+              "description": productBundleItemModel?.data?.response?.items?[i].description??'',
+              "qty": productBundleItemModel?.data?.response?.items?[i].qty.toString(),
+              "uom": productBundleItemModel?.data?.response?.items?[i].uom??'',
+              "rate": productBundleItemModel?.data?.response?.items?[i].rate.toString(),
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['item_code']))),
+                DataCell(Center(child: Text(itemData[i]['qty']))),
+                DataCell(Center(child: Text(itemData[i]['description']))),
+                DataCell(Center(child: Text(itemData[i]['uom']))),
+               // DataCell(Center(child: Text(itemData[i]['rate']))),
+                DataCell(showEditIcon: true, onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddItemMaterial(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+
   Future<void> createItem() async {
 
 
@@ -220,7 +296,8 @@ class _CreateProductBundle extends State<CreateProductBundle> {
         "new_item_code": userTypeId,
         "description": description.text,
         "company": "QSS Mobile App",
-        "items": [
+        "items":itemData
+       /* "items": [
           {
             "item_code": "STO-ITEM-2023-00027",
             "qty": 1.0,
@@ -228,7 +305,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
             "rate": 0.0,
             "uom": "Nos"
           }
-        ]
+        ]*/
       }
     };
     print(BaseURL.createProductsBundle);
@@ -348,15 +425,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
         "new_item_code": initialValue,
         "description": description.text,
         "company": "QSS Mobile App",
-        "items": [
-          {
-            "item_code": "STO-ITEM-2023-00028",
-            "qty": 1.0,
-            "description": "Red Bottle",
-            "rate": 0.0,
-            "uom": "Nos"
-          }
-        ]
+        "items":itemData
       }
     };
     print(body);

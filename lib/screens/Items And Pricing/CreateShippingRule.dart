@@ -4,8 +4,10 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Accounts/CostCenterList.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/AddShippingCondition.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/CostCenterModel.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ShippingAccountModel.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ShippingConditionModel.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ShippingRuleModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +17,7 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Helpers/constant.dart';
+import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import 'models/CountryModel.dart';
 
@@ -101,7 +104,9 @@ class _CreateShippingRule extends State<CreateShippingRule> {
   CountryModel? countryModel;
   CostCenterModel? costCenterModel;
   ShippingAccountModel? shippingAccountModel;
+  ShippingConditionModel? shippingConditionModel;
   List<DataRow> _rowListCondition = [];
+  List<Map<String, dynamic>> itemData = [];
   @override
   void initState() {
     super.initState();
@@ -110,27 +115,73 @@ class _CreateShippingRule extends State<CreateShippingRule> {
   }
 
 
-
   void _addRowCondition() {
     // Built in Flutter Method.
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowListCondition.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(Center(child: Text('6'))),
-        DataCell(Center(child: Text('300'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-             // Navigator.push(context,MaterialPageRoute(builder: (context) => AddAdditionalCost()));
-            },
-            Center(child: Text('Edit'))),
-      ]));
+
+
+
+      itemData.add({
+        "from_value": "",
+        "to_value": "",
+        "shipping_amount": "",
+      });
+
+      _rowListCondition.clear();
+      setState(() {
+        for (int i = 0; i < itemData.length; i++) {
+          _rowListCondition.add(DataRow(cells: <DataCell>[
+            DataCell(Center(child: Text(i.toString()))), //s sno
+            DataCell(Center(child: Text(itemData[i]['from_value']))),
+            DataCell(Center(child: Text(itemData[i]['to_value']))),
+            DataCell(Center(child: Text(itemData[i]['shipping_amount']))),
+            DataCell(showEditIcon: true, onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      AddShippingCondition(itemData: itemData, index: i),
+                ),
+              ).then((value) {
+                setState(() {
+                  updateList(i);
+                });
+              });
+            }, Center(child: Text('Edit'))),
+          ]));
+        }
+      });
+
     });
   }
+  updateList(int position) {
+    print(itemData);
 
+    setState(() {
+      _rowListCondition.clear();
+      for (int i = 0; i < itemData.length; i++) {
+        _rowListCondition.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['from_value']))),
+          DataCell(Center(child: Text(itemData[i]['to_value']))),
+          DataCell(Center(child: Text(itemData[i]['shipping_amount']))),
+          DataCell(showEditIcon: true, onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddShippingCondition(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+    });
+  }
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
@@ -147,6 +198,22 @@ class _CreateShippingRule extends State<CreateShippingRule> {
       shippingAmount.text = priceListModel?.data?.response?[itemNumber].shippingAmount.toString()??"";
       _verticalGroupValue = priceListModel?.data?.response?[itemNumber].shippingRuleType??"";
       accountRadio = priceListModel?.data?.response?[itemNumber].calculateBasedOn??"";
+      print("Virend  "+accountRadio);
+
+      if(accountRadio=='Fixed'){
+
+        strShipAmount=true;
+        strShipCondition=false;
+
+      }
+      else{
+        strShipAmount=false;
+        strShipCondition=true;
+
+      }
+      if(accountRadio=="Net Weight"||accountRadio=="Net Total"){
+        getItemId();
+      }
 
     }
 
@@ -157,7 +224,68 @@ class _CreateShippingRule extends State<CreateShippingRule> {
 
     });
   }
+  Future<void> getItemId() async {
 
+    APIService service=APIService();
+    String forname='Shipping Rule';
+    Response response= await service.getDataItem(strToken, strUserID,forname,priceListModel?.data?.response?[itemNumber].name??'');
+    try {
+      shippingConditionModel = ShippingConditionModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(shippingConditionModel?.data?.response?.conditions?.length);
+        if(shippingConditionModel?.data?.response?.conditions?.length!=0&&shippingConditionModel?.data?.response?.conditions?.length!=null){
+          _isLoading = false;
+          int num=shippingConditionModel?.data?.response?.conditions?.length??0;
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "from_value": shippingConditionModel?.data?.response?.conditions?[i].fromValue.toString()??'',
+              "to_value": shippingConditionModel?.data?.response?.conditions?[i].toValue.toString()??'',
+              "shipping_amount": shippingConditionModel?.data?.response?.conditions?[i].shippingAmount.toString(),
+            });
+          }
+
+          _rowListCondition.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowListCondition.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['from_value']))),
+                DataCell(Center(child: Text(itemData[i]['to_value']))),
+                DataCell(Center(child: Text(itemData[i]['shipping_amount']))),
+                DataCell(showEditIcon: true, onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddShippingCondition(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowListCondition.length);
+          });
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
   Future<void> getCountry() async {
     print(BaseURL.getCountry);
     Dio dio = Dio();
@@ -279,8 +407,16 @@ class _CreateShippingRule extends State<CreateShippingRule> {
   }
 
   Future<void> createRule() async {
+    String strShipAmount="";
+    if(accountRadio=='Fixed'){
 
+       strShipAmount=shippingAmount.text;
 
+    }
+    else{
+      strShipAmount="0";
+
+    }
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -308,8 +444,9 @@ class _CreateShippingRule extends State<CreateShippingRule> {
         "account": initialAccount,
         "cost_center": initialValue,
         "calculate_based_on": accountRadio,
-        "shipping_amount": shippingAmount.text,
-        "conditions": [
+        "shipping_amount":strShipAmount,
+        "conditions": itemData
+       /* "conditions": [
           {
             "from_value": "1.0",
             "to_value": "100.0",
@@ -320,7 +457,7 @@ class _CreateShippingRule extends State<CreateShippingRule> {
             "to_value": "500.0",
             "shipping_amount": "200.0"
           }
-        ]
+        ]*/
       }
     };
     print(BaseURL.createShippingRule);
@@ -453,7 +590,16 @@ class _CreateShippingRule extends State<CreateShippingRule> {
         });
 
     print(BaseURL.updateShippingRule);
+    String strShipAmount="";
+    if(accountRadio=='Fixed'){
 
+      strShipAmount=shippingAmount.text;
+
+    }
+    else{
+      strShipAmount="0";
+
+    }
     var body =  {
       "sid": strToken,
       "user_id":strUserID,
@@ -466,19 +612,9 @@ class _CreateShippingRule extends State<CreateShippingRule> {
         "account": initialAccount,
         "cost_center": initialValue,
         "calculate_based_on": accountRadio,
-        "shipping_amount": shippingAmount.text,
-        /*"conditions": [
-          {
-            "from_value": 1.0,
-            "to_value": 100.0,
-            "shipping_amount": 10.0
-          },
-          {
-            "from_value": 101.0,
-            "to_value": 500.0,
-            "shipping_amount": 200.0
-          }
-        ]*/
+        "shipping_amount": strShipAmount,
+        "conditions": itemData
+
       }
 
     };

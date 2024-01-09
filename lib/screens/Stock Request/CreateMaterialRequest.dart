@@ -218,7 +218,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
 
     APIService service=APIService();
     String forname='Material Request';
-    Response response= await service.getDataItem(strToken, strUserID,forname,"MAT-MR-2023-00013");
+    Response response= await service.getDataItem(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??'');
     try {
       updateItemModel = MaterialRequestAddItemModel.fromJson(response.data);
       //Navigator.pop(context);

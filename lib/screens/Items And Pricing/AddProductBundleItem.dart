@@ -244,17 +244,11 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
 
                                   for (int i = 0; i < itemData.length; i++) {
                                     if(i==index){
-                                      (itemData[i]['new_item_code']=userTypeId);
-                                      (itemData[i]['item_name']=itemName.text);
+                                      (itemData[i]['item_code']=userTypeId);
+                                      (itemData[i]['rate']="0.0");
                                       (itemData[i]['description']=description.text);
                                       (itemData[i]['qty']=quantity.text);
-                                      (itemData[i]['uom']=quantity.text);
-                                     // (itemData[i]['warehouse']='Finished Goods - QMA');
-                                      // (itemData[i]['uom']=uom.text);
-                                     // (itemData[i]['uom']='Nos');
-                                      // (itemData[i]['stock_uom']=stockUom.text);
-                                    //  (itemData[i]['stock_uom']='Nos');
-                                     // (itemData[i]['conversion_factor']=conversionFactor.text);
+                                      (itemData[i]['uom']="Nos");
                                     }
                                   }
 
