@@ -132,7 +132,7 @@ class _ItemManufactureList extends State<ItemManufactureList> {
                   ),
                 )),
             title: Text(
-              'Item Manufacture',
+              'Item Manufacturer',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,

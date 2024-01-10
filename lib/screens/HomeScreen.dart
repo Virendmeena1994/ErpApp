@@ -156,7 +156,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 10,
                                                     ),
                                                     Container(
-                                                      child: Text('Items',
+                                                      child: Text('Item',
                                                         textAlign: TextAlign.center,
                                                         style: TextStyle(
                                                             fontSize: 15,
@@ -473,7 +473,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 10,
                                                     ),
                                                     Container(
-                                                      child: Text('Price Rule',
+                                                      child: Text('Pricing Rule',
                                                         textAlign: TextAlign.center,
                                                         style: TextStyle(
                                                             fontSize: 15,
