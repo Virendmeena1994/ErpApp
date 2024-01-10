@@ -3,6 +3,7 @@ import 'package:erp_next_app/screens/Accounts/CostCenterList.dart';
 import 'package:erp_next_app/screens/Accounts/CustomerGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/CustomerList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesOrderList.dart';
+import 'package:erp_next_app/screens/Accounts/SalesInvoiceList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
@@ -424,7 +425,7 @@ class _AccountScreen extends State<AccountScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: (){
-                                            Navigator.push(context,MaterialPageRoute(builder: (context) => UomConverionList()));
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => SalesInvoiceList()));
                                           },
                                           child: Material(
                                             elevation: 3,
