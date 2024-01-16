@@ -10,15 +10,26 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'Models/StockEntryListModel.dart';
 
 class CreateStockEntry extends StatefulWidget {
-  const CreateStockEntry({Key? key}) : super(key: key);
+  final StockEntryListModel? itemListModel;
+  final int? index;
+
+  const CreateStockEntry(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateStockEntry createState() => _CreateStockEntry();
+  _CreateStockEntry createState() =>
+      _CreateStockEntry(this.itemListModel, this.index);
 }
 
 class _CreateStockEntry extends State<CreateStockEntry> {
+  StockEntryListModel? itemListModel;
+  int? index;
+  _CreateStockEntry(this.itemListModel, this.index);
+
   String initialValue = 'Select Series';
   String userTypeId = '99';
 

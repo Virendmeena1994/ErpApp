@@ -9,15 +9,25 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import './Models/StockReconciliationListModel.dart';
 
 class CreateStockReconsile extends StatefulWidget {
-  const CreateStockReconsile({Key? key}) : super(key: key);
+  final StockReconciliationListModel? itemListModel;
+  final int? index;
+
+  const CreateStockReconsile(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateStockReconsile createState() => _CreateStockReconsile();
+  _CreateStockReconsile createState() =>
+      _CreateStockReconsile(this.itemListModel, this.index);
 }
 
 class _CreateStockReconsile extends State<CreateStockReconsile> {
+  StockReconciliationListModel? itemListModel;
+  int? index;
+  _CreateStockReconsile(this.itemListModel, this.index);
 
   String initialUnit = 'Select Purpose';
   String unitId = '99';
@@ -39,7 +49,6 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
     '99',
   ];
 
-
   var unitListName = [
     'Select Purpose',
   ];
@@ -51,10 +60,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
   var transactionDate;
   String fromDate = 'Posting Date';
 
-
-  List<DataRow> _rowList = [
-
-  ];
+  List<DataRow> _rowList = [];
   void _addRow() {
     // Built in Flutter Method.
     setState(() {
@@ -66,12 +72,10 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
         DataCell(Center(child: Text('Dell'))),
         DataCell(Center(child: Text('3'))),
         DataCell(Center(child: Text('2'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddStockReconsileItem()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => AddStockReconsileItem()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
@@ -84,6 +88,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
       _rowList.removeAt(2);
     });
   }
+
   @override
   void initState() {
     super.initState();
@@ -267,7 +272,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                 color: Colors.white,
                                 border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
@@ -291,8 +296,8 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                     initialComp = newValue ?? '';
 
                                     for (int i = 0;
-                                    i < compListName.length;
-                                    i++) {
+                                        i < compListName.length;
+                                        i++) {
                                       if (initialComp == compListName[i]) {
                                         compId = compListId[i];
                                       }
@@ -349,7 +354,6 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           GestureDetector(
                             onTap: () {
                               _selectDate(context, 1);
@@ -410,55 +414,61 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                       height: 10,
                                     ), //SizedBox
                                     SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: DataTable(
-                                        showCheckboxColumn: false,
-                                          sortAscending: true,
-                                          border: const TableBorder(
-                                            top:  BorderSide(width: 1,color: Colors.grey),
-                                            left:  BorderSide(width: 1,color: Colors.grey),
-                                            right:  BorderSide(width: 1,color: Colors.grey),
-                                            bottom:  BorderSide(width: 1,color: Colors.grey),
-                                            verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
-                                             ),
-                                          columns: [
-                                            DataColumn(
-                                              label: Text('No'),
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
-
-                                            DataColumn(
-                                              label: Container(
-                                                child: Text('Item Code'),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
                                               ),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Warehouse'),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Quantity'),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Rate'),
-                                            ),
-                                            DataColumn(
-                                              label: IconButton(
-                                                iconSize: 20,
-                                                icon: const Icon(Icons.settings,color: Colors.black26,),
-                                                onPressed: () {
-                                                  // ...
-                                                },
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Item Code'),
+                                                ),
                                               ),
-                                            ),
-                                          ],
-                                          rows: _rowList)
-                                    ),//Text
+                                              DataColumn(
+                                                label: Text('Warehouse'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Quantity'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Rate'),
+                                              ),
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowList)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -480,13 +490,14 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -511,14 +522,14 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowList.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -543,20 +554,20 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
-                                                 // _addRow();
+                                                  // _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding

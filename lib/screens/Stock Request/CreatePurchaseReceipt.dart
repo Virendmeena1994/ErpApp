@@ -14,15 +14,27 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import './Models/PurchaseReceiptListModel.dart';
 
 class CreatePurchaseReceipt extends StatefulWidget {
-  const CreatePurchaseReceipt({Key? key}) : super(key: key);
+  final PurchaseReceiptListModel? itemListModel;
+    final int? index;
+
+  const CreatePurchaseReceipt(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
+
 
   @override
-  _CreatePurchaseReceipt createState() => _CreatePurchaseReceipt();
+  _CreatePurchaseReceipt createState() => _CreatePurchaseReceipt(this.itemListModel,this.index);
 }
 
 class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
+  PurchaseReceiptListModel? itemListModel;
+  int? index;
+  _CreatePurchaseReceipt(this.itemListModel,this.index);
+  
+
   String initialValue = 'Select Series';
   String userTypeId = '99';
 

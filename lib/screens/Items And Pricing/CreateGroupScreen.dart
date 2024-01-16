@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,69 +13,65 @@ import '../../Helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import 'package:http/http.dart' as http;
 
-
 class CreateGroupScreen extends StatefulWidget {
   final ItemGroupDetail? itemGroupModel;
   final int? index;
-  const CreateGroupScreen({Key? key,@required this.itemGroupModel,@required this.index}) : super(key: key);
+  const CreateGroupScreen(
+      {Key? key, @required this.itemGroupModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateGroupScreen createState() => _CreateGroupScreen(this.itemGroupModel,this.index);
+  _CreateGroupScreen createState() =>
+      _CreateGroupScreen(this.itemGroupModel, this.index);
 }
 
 class _CreateGroupScreen extends State<CreateGroupScreen> {
   ItemGroupDetail? itemGroupModel;
   int? index;
-  _CreateGroupScreen(this.itemGroupModel,this.index);
+  _CreateGroupScreen(this.itemGroupModel, this.index);
 
   late var groupName = TextEditingController();
   late var websiteName = TextEditingController();
   late var description = TextEditingController();
 
-  String strToken='';
-  String strUserID='';
-  bool strEditStatus=false;
-  bool strCreateStatus=false;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
   var itemNumber;
   @override
   void initState() {
     super.initState();
-   getStringValuesSF();
-
+    getStringValuesSF();
   }
-
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
-    strEditStatus= prefs.getBool('editStatus')??false;
-    strCreateStatus= prefs.getBool('createStatus')??false;
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
 
-    if(strEditStatus==true){
-
+    if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      groupName.text = itemGroupModel?.data?.response?[itemNumber].itemGroupName??"";
-      websiteName.text = itemGroupModel?.data?.response?[itemNumber].websiteTitle??"";
-      description.text = itemGroupModel?.data?.response?[itemNumber].description??"";
+      groupName.text =
+          itemGroupModel?.data?.response?[itemNumber].itemGroupName ?? "";
+      websiteName.text =
+          itemGroupModel?.data?.response?[itemNumber].websiteTitle ?? "";
+      description.text =
+          itemGroupModel?.data?.response?[itemNumber].description ?? "";
     }
-
 
     print(strEditStatus);
     print(strCreateStatus);
     print(strToken);
     print(strUserID);
 
-
-    setState(() {
-
-    });
+    setState(() {});
   }
 
   Future<void> deleteItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -91,39 +86,26 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
 
     print(BaseURL.deleteItem);
 
-
-
-
-
-
-
-
-    var body =  {
+    var body = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":
-      {
-        "name": itemGroupModel?.data?.response?[itemNumber].itemGroupName??"",
+      "data": {
+        "name": itemGroupModel?.data?.response?[itemNumber].itemGroupName ?? "",
         "doctype": "Item Group",
       },
-
     };
     print(body);
 
-
-
     Dio dio = Dio();
-    Response response = await dio.delete(
-      BaseURL.deleteItem,
-      data:jsonEncode(body),
+    Response response = await dio.delete(BaseURL.deleteItem,
+        data: jsonEncode(body),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
+        ));
+    try {
       var resData = response.data['data'];
       print(resData);
       var strStatus = resData['status'];
@@ -139,26 +121,19 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
         );
         Navigator.of(context).pop();
       } else {
-
-
         Fluttertoast.showToast(
           msg: "Cannot Delete Item Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       Navigator.pop(context);
       print(e.message);
-
     }
-
-
   }
+
   Future<void> updateItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -173,27 +148,24 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
 
     print(BaseURL.updateGroup);
 
-    var body =  {
+    var body = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":
-      {
-        "name": itemGroupModel?.data?.response?[itemNumber].itemGroupName??"",
+      "data": {
+        "name": itemGroupModel?.data?.response?[itemNumber].itemGroupName ?? "",
         "company": "QSS Mobile App",
         "website_title": websiteName.text,
         "description": description.text
       },
-
     };
     print(body);
 
     Dio dio = Dio();
     Response response = await dio.post(
       BaseURL.updateGroup,
-      data:jsonEncode(body),
+      data: jsonEncode(body),
     );
-    try{
-
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -205,19 +177,14 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
           gravity: ToastGravity.BOTTOM,
         );
         Navigator.of(context).pop();
-      } else {
-
-      }
-    }
-    on DioError catch (e) {
+      } else {}
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
   Future<void> createGroup() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -232,45 +199,39 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
 
     print(BaseURL.createGroup);
 
-    var body =  {
+    var body = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":
-      {
+      "data": {
         "item_group_name": groupName.text,
         "company": "QSS Mobile App",
       },
-
     };
 
     Dio dio = Dio();
     Response response = await dio.post(
       BaseURL.createGroup,
-      data:jsonEncode(body),
+      data: jsonEncode(body),
     );
-    try{
-
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Group Created',
+          msg: 'Item Group Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
         Navigator.of(context).pop();
-      } else {
-
-      }
-    }
-    on DioError catch (e) {
+      } else {}
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -280,7 +241,7 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -295,72 +256,41 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Create Group',
+            title: Text(
+              'Create Item Group',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 50),
+              Padding(
+                padding: EdgeInsets.only(top: 50),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 20.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-
                           Container(
                             height: 50,
                             child: TextField(
                               controller: groupName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
-                                  labelText: 'Group Name'),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
+                                  labelText: 'Item Group Name'),
                             ),
                           ),
-
+                          
                           const SizedBox(height: 20.0),
-                          Container(
-                            height: 50,
-                            child: TextField(
-                              controller: websiteName,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
-                                  labelText: 'Website Name'),
-                            ),
-                          ),
-
-
-                          const SizedBox(height: 20.0),
-                          Container(
-                            height: 100,
-                            child: TextField(
-                              controller: description,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
-                                  labelText: 'Description'),
-                            ),
-                          ),
-                          const SizedBox(height: 20.0),
-
                           Visibility(
                             visible: strCreateStatus,
                             child: Padding(
@@ -383,16 +313,16 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
                                     // primary: Colors.purple,
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(25)),
+                                        borderRadius:
+                                            BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                                 createGroup();
+                                    createGroup();
                                   },
                                 ),
                               ),
                             ),
                           ),
-
                           Visibility(
                             visible: strEditStatus,
                             child: Column(
@@ -418,19 +348,20 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
                                         // primary: Colors.purple,
                                         primary: appColor,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {
                                           updateItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
-                                SizedBox(width: 20,),
+                                SizedBox(
+                                  width: 20,
+                                ),
                                 Padding(
                                   padding: EdgeInsets.only(top: 30),
                                   child: Container(
@@ -451,24 +382,21 @@ class _CreateGroupScreen extends State<CreateGroupScreen> {
                                         // primary: Colors.purple,
                                         primary: Colors.grey,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
-
                                         setState(() {
                                           deleteItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
                               ],
                             ),
                           )
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

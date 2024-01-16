@@ -34,8 +34,8 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
   String initialValue = '99';
   String userTypeId = 'Item Code';
 
-  String initialUnit = '99';
-  String unitId = 'Manufacturer';
+  String initialUnit = 'Manufacturer';
+  String unitId = '99';
   bool checkTerms = false;
   bool _isLoading = true;
 
@@ -53,11 +53,11 @@ class _CreateItemManufacture extends State<CreateItemManufacture> {
   ];
 
   var unitListName = [
-    '99',
+    'Manufacturer',
   ];
 
   var unitListId = [
-    'Manufacturer',
+    '99',
   ];
 
   late var partNumber = TextEditingController();
