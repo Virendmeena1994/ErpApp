@@ -1,6 +1,6 @@
-
 import 'package:date_format/date_format.dart';
-import 'package:dio/dio.dart';
+
+import 'package:erp_next_app/screens/Settings/WarehouseList.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,6 +9,11 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import './Models/WarehouseModel.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'dart:convert';
+import 'package:dio/dio.dart' as dio; // Import Dio with alias 'dio'
+import 'package:erp_next_app/screens/Stock%20Request/Models/WarehouseModel.dart';
 
 class AddStockEntryMaterial extends StatefulWidget {
   const AddStockEntryMaterial({Key? key}) : super(key: key);
@@ -18,28 +23,105 @@ class AddStockEntryMaterial extends StatefulWidget {
 }
 
 class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
+  WarehouseModel? wareHouseList;
+  String sourceWarehouseValue = 'Source Warehouse';
+  String sourceWarehouseId = '99';
 
+  var sourceWarehouseList = [
+    'Source Warehouse',
+  ];
 
+  var sourceWarehouseItemId = [
+    '99',
+  ];
+  String targetWarehouseValue = 'Target Warehouse';
+  String targetWarehouseId = '99';
 
+  var targetWarehouseList = [
+    'Target Warehouse',
+  ];
+
+  var targetWarehouseItemId = [
+    '99',
+  ];
+  String uomValue = 'Item Unit';
+  String uomId = '99';
+
+  var uomList = [
+    'Item Unit',
+  ];
+
+  var uomItemId = [
+    '99',
+  ];
+  String itemCodeValue = 'Item Code';
+  String itemId = '99';
+
+  var itemCodeList = [
+    'Item Code List',
+  ];
+
+  var itemIdList = [
+    '99',
+  ];
+  String strToken = '';
+  String strUserID = '';
+  bool _isLoading = true;
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Required By';
 
   String accountRadio = "Is Finished";
 
-  final account_tatus = ["Is Finished", "Is Scrap","Is Process"];
+  final account_tatus = ["Is Finished", "Is Scrap", "Is Process"];
+
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    print(strToken);
+    print(strUserID);
+
+    getWarehouse();
+  }
+
+  Future<void> getWarehouse() async {
+    dio.Dio dioInstance = dio.Dio(); // Use 'dio' alias
+    dio.Response response = await dioInstance.get(
+      BaseURL.getWarehouse + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        wareHouseList = WarehouseModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < wareHouseList!.data!.response!.length; i++) {
+            sourceWarehouseList
+                .add(wareHouseList?.data?.response?[i].label ?? '');
+            sourceWarehouseItemId
+                .add(wareHouseList?.data?.response?[i].value ?? '');
+          }
+          // _isLoading = false;
+        });
+      } else {
+        setState(() {
+          // _isLoading = false;
+        });
+      }
+    } on dio.DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
-
+    getStringValuesSF();
   }
-
-
-
-
-
 
   /*Future<void> AddSystemUser() async {
 
@@ -98,7 +180,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
     }
 
   }*/
- /* Future<void> getRoles() async {
+  /* Future<void> getRoles() async {
     print(BaseURL.getRoleseGroup);
     Dio dio = Dio();
     Response response = await dio.get(
@@ -131,8 +213,6 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
 
   }*/
 
-
-
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
         context: context,
@@ -153,6 +233,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -162,7 +243,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -177,87 +258,179 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Stock Entry',
+            title: Text(
+              'Stock Entry',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 50),
+              Padding(
+                padding: EdgeInsets.only(top: 50),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 10.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
+                              // Expanded(
+                              //   child: Container(
+                              //     padding: EdgeInsets.symmetric(horizontal: 10),
+                              //     decoration: BoxDecoration(
+                              //         color: Colors.white,
+                              //         border: Border.all(color: Colors.black38),
+                              //         borderRadius:
+                              //             BorderRadius.all(Radius.circular(3))),
+                              //     child: DropdownButtonHideUnderline(
+                              //       child: DropdownButton(
+                              //         isExpanded: true,
+                              //         iconEnabledColor: Colors.white,
+                              //         style: TextStyle(
+                              //             color: Colors.black, fontSize: 16),
+                              //         dropdownColor: Colors.white,
+                              //         focusColor: Colors.black,
+                              //         value: sourceWarehouseValue,
+                              //         icon: Icon(
+                              //           Icons.keyboard_arrow_down,
+                              //           color: Colors.black,
+                              //         ),
+                              //         items: sourceWarehouseList
+                              //             .map((String warehouse) {
+                              //           return DropdownMenuItem(
+                              //               value: warehouse,
+                              //               child: Text(warehouse));
+                              //         }).toList(),
+                              //         onChanged: (String? newValue) {
+                              //           setState(() {
+                              //             sourceWarehouseValue = newValue ?? '';
+
+                              //             // Perform any additional logic here if needed
+                              //             for (int i = 0;
+                              //                 i < sourceWarehouseList.length;
+                              //                 i++) {
+                              //               if (sourceWarehouseValue ==
+                              //                   sourceWarehouseList[i]) {
+                              //                 sourceWarehouseId =
+                              //                     sourceWarehouseItemId[i];
+                              //               }
+                              //             }
+
+                              //             print(sourceWarehouseValue);
+                              //             print(sourceWarehouseId);
+                              //           });
+                              //         },
+                              //       ),
+                              //     ),
+                              //   ),
+                              // ),
                               Expanded(
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Source Warehouse'),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(3)),
+                                  ),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: sourceWarehouseList,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                        color: Colors.black),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        sourceWarehouseValue = value.toString();
+                                      });
+                                    },
+                                    selectedItem: sourceWarehouseValue,
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'Target Warehouse'),
-                                ),
-                              ))
 
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.black38),
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(3)),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton(
+                                      isExpanded: true,
+                                      iconEnabledColor: Colors.white,
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16),
+                                      dropdownColor: Colors.white,
+                                      focusColor: Colors.black,
+                                      value: targetWarehouseValue,
+                                      icon: Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: Colors.black,
+                                      ),
+                                      items: targetWarehouseList
+                                          .map((String warehouse) {
+                                        return DropdownMenuItem(
+                                            value: warehouse,
+                                            child: Text(warehouse));
+                                      }).toList(),
+                                      onChanged: (String? newValue) {
+                                        setState(() {
+                                          targetWarehouseValue = newValue ?? '';
+
+                                          // Perform any additional logic here if needed
+                                          for (int i = 0;
+                                              i < targetWarehouseList.length;
+                                              i++) {
+                                            if (targetWarehouseValue ==
+                                                targetWarehouseList[i]) {
+                                              targetWarehouseId =
+                                                  targetWarehouseItemId[i];
+                                            }
+                                          }
+
+                                          print(targetWarehouseValue);
+                                          print(targetWarehouseId);
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Item Code'),
-                                  ),
-                                ),
-                              ),
                               SizedBox(width: 10),
-                              Expanded(child:  Column(
+                              Expanded(
+                                  child: Column(
                                 children: [
                                   RadioGroup<String>.builder(
                                     direction: Axis.vertical,
                                     groupValue: accountRadio,
                                     activeColor: Colors.black,
-                                    horizontalAlignment: MainAxisAlignment.spaceBetween,
+                                    horizontalAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     onChanged: (value) => setState(() {
                                       accountRadio = value ?? '';
                                     }),
@@ -273,15 +446,12 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                   const SizedBox(height: 10.0),
                                 ],
                               ))
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
-
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -289,31 +459,65 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Quantity'),
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
+                              Expanded(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.black38),
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(3)),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton(
+                                      isExpanded: true,
+                                      iconEnabledColor: Colors.white,
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16),
+                                      dropdownColor: Colors.white,
+                                      focusColor: Colors.black,
+                                      value: uomValue,
+                                      icon: Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: Colors.black,
                                       ),
-                                      labelText: 'UOM'),
-                                ),
-                              ))
+                                      items: uomList.map((String uom) {
+                                        return DropdownMenuItem(
+                                            value: uom, child: Text(uom));
+                                      }).toList(),
+                                      onChanged: (String? newValue) {
+                                        setState(() {
+                                          uomValue = newValue ?? '';
 
+                                          // Perform any additional logic here if needed
+                                          for (int i = 0;
+                                              i < uomList.length;
+                                              i++) {
+                                            if (uomValue == uomList[i]) {
+                                              uomId = uomItemId[i];
+                                            }
+                                          }
+
+                                          print(uomValue);
+                                          print(uomId);
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              )
                             ],
                           ),
                           const SizedBox(height: 20.0),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -321,20 +525,21 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Stock UOM'),
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              Expanded(
+                                  child: Container(
                                 height: 50,
                                 child: TextField(
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
+                                          borderSide:
+                                              BorderSide(color: kBlackColor)),
                                       labelText: 'Conversion Factor'),
                                 ),
                               ))
@@ -363,14 +568,11 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
-                                onPressed: () {
-
-                                },
+                                onPressed: () {},
                               ),
                             ),
                           ),
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

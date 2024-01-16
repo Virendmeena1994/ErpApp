@@ -6,6 +6,7 @@ import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart';
+import 'package:erp_next_app/screens/Stock%20Request/DeliveryNoteList.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -13,15 +14,26 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'Models/DeliveryNoteListModel.dart';
 
 class CreateDeliveryNote extends StatefulWidget {
-  const CreateDeliveryNote({Key? key}) : super(key: key);
+  // const CreateDeliveryNote({Key? key}) : super(key: key);
+    final DeliveryNoteListModel? itemListModel;
+    final int? index;
+
+  const CreateDeliveryNote(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateDeliveryNote createState() => _CreateDeliveryNote();
+  _CreateDeliveryNote createState() => _CreateDeliveryNote(this.itemListModel,this.index);
 }
 
 class _CreateDeliveryNote extends State<CreateDeliveryNote> {
+  DeliveryNoteListModel? itemListModel;
+  int? index;
+  _CreateDeliveryNote(this.itemListModel,this.index);
+  
   String initialValue = 'Select Series';
   String userTypeId = '99';
 

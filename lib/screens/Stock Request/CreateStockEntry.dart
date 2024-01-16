@@ -61,7 +61,6 @@ class _CreateStockEntry extends State<CreateStockEntry> {
   var transactionDate;
   String fromDate = 'Transaction Date';
 
-
   List<DataRow> _rowList = [];
   List<DataRow> _rowListCost = [];
   void _addRow() {
@@ -76,15 +75,14 @@ class _CreateStockEntry extends State<CreateStockEntry> {
         DataCell(Center(child: Text('3'))),
         DataCell(Center(child: Text('5'))),
         DataCell(Center(child: Text('3'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddStockEntryMaterial()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => AddStockEntryMaterial()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
+
   void _addRowAddional() {
     // Built in Flutter Method.
     setState(() {
@@ -95,12 +93,10 @@ class _CreateStockEntry extends State<CreateStockEntry> {
         DataCell(Center(child: Text('00222'))),
         DataCell(Center(child: Text('Xyz'))),
         DataCell(Center(child: Text('300'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddAdditionalCost()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => AddAdditionalCost()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
@@ -108,9 +104,7 @@ class _CreateStockEntry extends State<CreateStockEntry> {
   @override
   void initState() {
     super.initState();
-
   }
-
 
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
@@ -371,59 +365,64 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                       height: 10,
                                     ), //SizedBox
                                     SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: DataTable(
-                                        showCheckboxColumn: false,
-                                          sortAscending: true,
-                                          border: const TableBorder(
-                                            top:  BorderSide(width: 1,color: Colors.grey),
-                                            left:  BorderSide(width: 1,color: Colors.grey),
-                                            right:  BorderSide(width: 1,color: Colors.grey),
-                                            bottom:  BorderSide(width: 1,color: Colors.grey),
-                                            verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
-                                             ),
-                                          columns: [
-                                            DataColumn(
-                                              label: Text('No'),
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
-                                            DataColumn(
-                                              label: Text('Source Warehouse'),
-                                            ),
-
-                                            DataColumn(
-                                              label: Text('Target Warehouse'),
-                                            ),
-                                            DataColumn(
-                                              label: Container(
-                                                child: Text('Item Code'),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
                                               ),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Quantity'),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Basic Rate'),
-                                            ),
-
-                                            DataColumn(
-                                              label: IconButton(
-                                                iconSize: 20,
-                                                icon: const Icon(Icons.settings,color: Colors.black26,),
-                                                onPressed: () {
-                                                  // ...
-                                                },
+                                              DataColumn(
+                                                label: Text('Source Warehouse'),
                                               ),
-                                            ),
-                                          ],
-                                          rows: _rowList)
-                                    ),//Text
+                                              DataColumn(
+                                                label: Text('Target Warehouse'),
+                                              ),
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Item Code'),
+                                                ),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Quantity'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Basic Rate'),
+                                              ),
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowList)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -445,13 +444,14 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -476,14 +476,14 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowList.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -508,26 +508,25 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
-                                                 // _addRow();
+                                                  // _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
                           ),
-
                           const SizedBox(height: 20.0),
                           Card(
                             elevation: 1,
@@ -560,12 +559,16 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -574,7 +577,6 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                               DataColumn(
                                                 label: Text('Expense Account'),
                                               ),
-
                                               DataColumn(
                                                 label: Text('Description'),
                                               ),
@@ -583,25 +585,27 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                                   child: Text('Amount'),
                                                 ),
                                               ),
-
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowListCost)
-                                    ),//Text
+                                            rows: _rowListCost)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -623,18 +627,18 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRowAddional();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                         SizedBox(
                                           width: 20,
                                         ),
@@ -658,22 +662,20 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowListCost.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
