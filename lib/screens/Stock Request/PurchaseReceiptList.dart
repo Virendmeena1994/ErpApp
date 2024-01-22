@@ -79,7 +79,7 @@ class _PurchaseReceiptList extends State<PurchaseReceiptList> {
 
   Future<void> getItemsList() async {
     APIService service = APIService();
-    var params = ["name", "title"];
+    var params = ["name","docstatus","company","naming_series","supplier","currency","price_list_currency","total_qty","total","posting_time","posting_date","title"];
     String forname = 'Purchase Receipt';
     dio.Response response =
         await service.getData(strToken, strUserID, forname, params);

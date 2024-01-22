@@ -78,7 +78,15 @@ class _PickList extends State<PickList> {
 
   Future<void> getItemsList() async {
     APIService service = APIService();
-    var params = ["name"];
+    var params = [
+      "name",
+      "docstatus",
+      "company",
+      "naming_series",
+      "purpose",
+      "parent_warehouse",
+      "work_order"
+    ];
     String forname = 'Pick List'; // Update the API endpoint for Pick List
     dio.Response response =
         await service.getData(strToken, strUserID, forname, params);

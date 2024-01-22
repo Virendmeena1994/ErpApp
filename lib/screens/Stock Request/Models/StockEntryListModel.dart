@@ -1,4 +1,4 @@
-class StockEntryListModel {
+ class StockEntryListModel {
   Data? data;
 
   StockEntryListModel({this.data});
@@ -50,19 +50,37 @@ class Data {
 
 class Response {
   String? name;
-  String? stock_entry_type;
+  int? docstatus;
+  String? stockEntryType;
+  String? company;
+  String? namingSeries;
+  String? postingDate;
 
-  Response({this.name,this.stock_entry_type});
+  Response(
+      {this.name,
+      this.docstatus,
+      this.stockEntryType,
+      this.company,
+      this.namingSeries,
+      this.postingDate});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    stock_entry_type = json['stock_entry_type'];
+    docstatus = json['docstatus'];
+    stockEntryType = json['stock_entry_type'];
+    company = json['company'];
+    namingSeries = json['naming_series'];
+    postingDate = json['posting_date'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
-    data['stock_entry_type'] = this.stock_entry_type;
+    data['docstatus'] = this.docstatus;
+    data['stock_entry_type'] = this.stockEntryType;
+    data['company'] = this.company;
+    data['naming_series'] = this.namingSeries;
+    data['posting_date'] = this.postingDate;
     return data;
   }
 }

@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:erp_next_app/Helpers/constant.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/CreateItemsScreen.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
- import 'package:erp_next_app/screens/Stock%20Request/CreateDeliverytrip.dart';
+import 'package:erp_next_app/screens/Stock%20Request/CreateDeliverytrip.dart';
 import 'package:erp_next_app/screens/Stock%20Request/CreateMaterialRequest.dart';
 import 'package:erp_next_app/screens/Stock%20Request/CreatePickList.dart';
 import 'package:erp_next_app/screens/Stock%20Request/CreateStockEntry.dart';
@@ -18,89 +18,103 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../helpers/APIService.dart';
 
 class DeliveryTripList extends StatefulWidget {
-  
-
   @override
   _DeliveryTripList createState() => _DeliveryTripList();
 }
 
 class _DeliveryTripList extends State<DeliveryTripList> {
-   String strLoginId = "";
-String strLoginUserType = "";
-bool historyFound = true;
-bool historyshow = false;
-DateTime selectedDate = DateTime.now();
-String fromDate = 'From Date';
-String toDate = 'To Date';
-var depositDate;
-bool _isLoading = true;
-bool itemNotFound = false;
-DeliveryTripListModel? itemListModel; // Update the model class based on your API response
-String strToken = '';
-String strUserID = '';
+  String strLoginId = "";
+  String strLoginUserType = "";
+  bool historyFound = true;
+  bool historyshow = false;
+  DateTime selectedDate = DateTime.now();
+  String fromDate = 'From Date';
+  String toDate = 'To Date';
+  var depositDate;
+  bool _isLoading = true;
+  bool itemNotFound = false;
+  DeliveryTripListModel?
+      itemListModel; // Update the model class based on your API response
+  String strToken = '';
+  String strUserID = '';
 
-@override
-void initState() {
-  super.initState();
-  getStringValuesSF();
-}
-
-Future<void> _selectDate(BuildContext context, int status) async {
-  final DateTime? picked = await showDatePicker(
-    context: context,
-    initialDate: selectedDate,
-    firstDate: DateTime(2015, 8),
-    lastDate: DateTime(2101),
-  );
-  if (picked != null && picked != selectedDate) {
-    setState(() {
-      selectedDate = picked;
-      depositDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
-      print(depositDate.toString());
-      if (status == 1) {
-        fromDate = depositDate.toString();
-      } else {
-        toDate = depositDate.toString();
-      }
-    });
+  @override
+  void initState() {
+    super.initState();
+    getStringValuesSF();
   }
-}
 
-getStringValuesSF() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  // Return String
-  strToken = prefs.getString('userToken') ?? '';
-  strUserID = prefs.getString('strUserID') ?? '';
-  print(strToken);
-  print(strUserID);
-  getItemsList();
-}
-
-Future<void> getItemsList() async {
-  APIService service = APIService();
-  var params = ["name", "driver_name"];
-  String forname = 'Delivery Trip'; // Update the API endpoint for Delivery Trip
-  dio.Response response = await service.getData(strToken, strUserID, forname, params);
-
-  try {
-    itemListModel = DeliveryTripListModel.fromJson(response.data); // Update the model class
-    // Navigator.pop(context);
-    setState(() {
-      print(itemListModel?.data?.response?.length);
-      if (itemListModel?.data?.response?.length != 0 &&
-          itemListModel?.data?.response?.length != null) {
-        _isLoading = false;
-        itemNotFound = true;
-      } else {
-        _isLoading = false;
-        itemNotFound = false;
-      }
-    });
-  } on dio.DioError catch (e) {
-    print(e.response?.data);
-    print(e.response?.headers);
+  Future<void> _selectDate(BuildContext context, int status) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2015, 8),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != selectedDate) {
+      setState(() {
+        selectedDate = picked;
+        depositDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        print(depositDate.toString());
+        if (status == 1) {
+          fromDate = depositDate.toString();
+        } else {
+          toDate = depositDate.toString();
+        }
+      });
+    }
   }
-}
+
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    // Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    print(strToken);
+    print(strUserID);
+    getItemsList();
+  }
+
+  Future<void> getItemsList() async {
+    APIService service = APIService();
+    var params = [
+      "name",
+      "docstatus",
+      "company",
+      "naming_series",
+      "driver",
+      "driver_name",
+      "driver_address",
+      "vehicle",
+      "status",
+      "departure_time",
+      "total_distance"
+    ];
+    String forname =
+        'Delivery Trip'; // Update the API endpoint for Delivery Trip
+    dio.Response response =
+        await service.getData(strToken, strUserID, forname, params);
+
+    try {
+      itemListModel = DeliveryTripListModel.fromJson(
+          response.data); // Update the model class
+      // Navigator.pop(context);
+      setState(() {
+        print(itemListModel?.data?.response?.length);
+        if (itemListModel?.data?.response?.length != 0 &&
+            itemListModel?.data?.response?.length != null) {
+          _isLoading = false;
+          itemNotFound = true;
+        } else {
+          _isLoading = false;
+          itemNotFound = false;
+        }
+      });
+    } on dio.DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
 // Add the UI build method based on your specific requirements
 
@@ -201,7 +215,7 @@ Future<void> getItemsList() async {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>  CreateDeliverytrip(),
+                    builder: (context) => CreateDeliverytrip(),
                   ),
                 ).then((value) {
                   getItemsList();
@@ -404,7 +418,7 @@ Future<void> getItemsList() async {
                                                   context,
                                                   MaterialPageRoute(
                                                     builder: (context) =>
-                                                         CreateDeliverytrip(
+                                                        CreateDeliverytrip(
                                                       itemListModel:
                                                           itemListModel,
                                                       index: index,
@@ -446,7 +460,7 @@ Future<void> getItemsList() async {
                                                                           ?.data
                                                                           ?.response?[
                                                                               index]
-                                                                          .driver_name ??
+                                                                          .driverName ??
                                                                       '',
                                                                   maxLines: 1,
                                                                   overflow:

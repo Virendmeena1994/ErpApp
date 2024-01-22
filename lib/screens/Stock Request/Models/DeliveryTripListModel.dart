@@ -1,4 +1,4 @@
-class DeliveryTripListModel {
+ class DeliveryTripListModel {
   Data? data;
 
   DeliveryTripListModel({this.data});
@@ -50,19 +50,57 @@ class Data {
 
 class Response {
   String? name;
-  String? driver_name;
+  int? docstatus;
+  String? company;
+  String? namingSeries;
+  String? driver;
+  String? driverName;
+  String? driverAddress;
+  String? vehicle;
+  String? status;
+  String? departureTime;
+  double? totalDistance;
 
-  Response({this.name,driver_name});
+  Response(
+      {this.name,
+      this.docstatus,
+      this.company,
+      this.namingSeries,
+      this.driver,
+      this.driverName,
+      this.driverAddress,
+      this.vehicle,
+      this.status,
+      this.departureTime,
+      this.totalDistance});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    driver_name = json['driver_name'];
+    docstatus = json['docstatus'];
+    company = json['company'];
+    namingSeries = json['naming_series'];
+    driver = json['driver'];
+    driverName = json['driver_name'];
+    driverAddress = json['driver_address'];
+    vehicle = json['vehicle'];
+    status = json['status'];
+    departureTime = json['departure_time'];
+    totalDistance = json['total_distance']?.toDouble();;
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
-    data['driver_name'] = this.driver_name;
+    data['docstatus'] = this.docstatus;
+    data['company'] = this.company;
+    data['naming_series'] = this.namingSeries;
+    data['driver'] = this.driver;
+    data['driver_name'] = this.driverName;
+    data['driver_address'] = this.driverAddress;
+    data['vehicle'] = this.vehicle;
+    data['status'] = this.status;
+    data['departure_time'] = this.departureTime;
+    data['total_distance'] = this.totalDistance;
     return data;
   }
 }

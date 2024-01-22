@@ -78,7 +78,19 @@ class _DeliveryNoteList extends State<DeliveryNoteList> {
 
   Future<void> getItemsList() async {
     APIService service = APIService();
-    var params = ["name", "title"];
+    var params = [
+      "name",
+      "title",
+      "docstatus",
+      "company",
+      "naming_series",
+      "customer",
+      "posting_date",
+      "currency",
+      "total_qty",
+      "total",
+      "price_list_currency"
+    ];
     String forname = 'Delivery Note';
     dio.Response response =
         await service.getData(strToken, strUserID, forname, params);

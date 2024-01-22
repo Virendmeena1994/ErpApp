@@ -1,4 +1,4 @@
-class PickListModel {
+ class PickListModel {
   Data? data;
 
   PickListModel({this.data});
@@ -50,16 +50,41 @@ class Data {
 
 class Response {
   String? name;
+  int? docstatus;
+  String? company;
+  String? namingSeries;
+  String? purpose;
+  String? parentWarehouse;
+  Null? workOrder;
 
-  Response({this.name});
+  Response(
+      {this.name,
+      this.docstatus,
+      this.company,
+      this.namingSeries,
+      this.purpose,
+      this.parentWarehouse,
+      this.workOrder});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];
+    docstatus = json['docstatus'];
+    company = json['company'];
+    namingSeries = json['naming_series'];
+    purpose = json['purpose'];
+    parentWarehouse = json['parent_warehouse'];
+    workOrder = json['work_order'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
+    data['docstatus'] = this.docstatus;
+    data['company'] = this.company;
+    data['naming_series'] = this.namingSeries;
+    data['purpose'] = this.purpose;
+    data['parent_warehouse'] = this.parentWarehouse;
+    data['work_order'] = this.workOrder;
     return data;
   }
 }

@@ -74,7 +74,14 @@ class _ShowStockEntry extends State<ShowStockEntry> {
 
   Future<void> getItemsList() async {
     APIService service = APIService();
-    var params = ["name", "stock_entry_type"];
+    var params = [
+      "name",
+      "stock_entry_type",
+      "docstatus",
+      "company",
+      "naming_series",
+      "posting_date"
+    ];
     String forname = 'Stock Entry';
     dio.Response response =
         await service.getData(strToken, strUserID, forname, params);
@@ -442,7 +449,7 @@ class _ShowStockEntry extends State<ShowStockEntry> {
                                                                           ?.data
                                                                           ?.response?[
                                                                               index]
-                                                                          .stock_entry_type ??
+                                                                          .stockEntryType ??
                                                                       '',
                                                                   maxLines: 1,
                                                                   overflow:

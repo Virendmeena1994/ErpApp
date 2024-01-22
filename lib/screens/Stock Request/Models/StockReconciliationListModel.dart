@@ -1,9 +1,9 @@
-class  StockReconciliationListModel {
+ class StockReconciliationListModel {
   Data? data;
 
-   StockReconciliationListModel({this.data});
+  StockReconciliationListModel({this.data});
 
-   StockReconciliationListModel.fromJson(Map<String, dynamic> json) {
+  StockReconciliationListModel.fromJson(Map<String, dynamic> json) {
     data = json['data'] != null ? new Data.fromJson(json['data']) : null;
   }
 
@@ -50,16 +50,37 @@ class Data {
 
 class Response {
   String? name;
+  int? docstatus;
+  String? company;
+  String? namingSeries;
+  String? purpose;
+  String? postingDate;
 
-  Response({this.name});
+  Response(
+      {this.name,
+      this.docstatus,
+      this.company,
+      this.namingSeries,
+      this.purpose,
+      this.postingDate});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];
+    docstatus = json['docstatus'];
+    company = json['company'];
+    namingSeries = json['naming_series'];
+    purpose = json['purpose'];
+    postingDate = json['posting_date'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
+    data['docstatus'] = this.docstatus;
+    data['company'] = this.company;
+    data['naming_series'] = this.namingSeries;
+    data['purpose'] = this.purpose;
+    data['posting_date'] = this.postingDate;
     return data;
   }
 }
