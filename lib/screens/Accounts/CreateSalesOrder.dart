@@ -98,7 +98,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         DataCell(
             showEditIcon: true,
             onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
+             // Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
             },
             Center(child: Text('Edit'))),
       ]));
@@ -119,7 +119,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         DataCell(
             showEditIcon: true,
             onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteCharges()));
+            //  Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteCharges()));
             },
             Center(child: Text('Edit'))),
       ]));

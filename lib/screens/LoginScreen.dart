@@ -17,8 +17,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  late var userEmailController = TextEditingController();
-  late var passwordController = TextEditingController();
+  late var userEmailController = TextEditingController(text: 'administrator');
+  late var passwordController = TextEditingController(text: 'qerp@123');
   Color darkBlue = Color.fromARGB(255, 18, 32, 47);
   bool checkTerms = false;
   bool _isPasswordVisible = false;

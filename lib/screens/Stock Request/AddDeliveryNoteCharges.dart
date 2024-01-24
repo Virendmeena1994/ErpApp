@@ -10,118 +10,59 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class AddDeliveryNoteCharges extends StatefulWidget {
-  const AddDeliveryNoteCharges({Key? key}) : super(key: key);
+
+  List<Map<String, dynamic>> itemDataCost = [];
+  final int? index;
+
+   AddDeliveryNoteCharges({Key? key,required this.itemDataCost, @required this.index}) : super(key: key);
 
   @override
-  _AddDeliveryNoteCharges createState() => _AddDeliveryNoteCharges();
+  _AddDeliveryNoteCharges createState() => _AddDeliveryNoteCharges(this.itemDataCost, this.index);
 }
 
 class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
+  List<Map<String, dynamic>> itemDataCost = [];
+  int? index;
+  _AddDeliveryNoteCharges(this.itemDataCost, this.index);
 
+  late var type = TextEditingController();
+  late var description = TextEditingController();
+  late var accountHead = TextEditingController(text: 'INR');
+
+
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
+    if(strEditAddOn==true){
 
+      description.text=itemDataCost[itemNumber]['description'];
+      type.text=itemDataCost[itemNumber]['type'];
+      accountHead.text=itemDataCost[itemNumber]['account_head'];
 
-
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
 
-  }*/
-
-
-
+    // getItemCode();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +121,7 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: type,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -192,6 +134,7 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
                               Expanded(child:  Container(
                                 height: 50,
                                 child: TextField(
+                                  controller: accountHead,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide: BorderSide(color: kBlackColor)
@@ -206,6 +149,7 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
                           Container(
                             height: 100,
                             child: TextField(
+                              controller: description,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -237,6 +181,22 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+
+                                  for (int i = 0; i < itemDataCost.length; i++) {
+                                    if(i==index){
+                                      (itemDataCost[i]['name']='');
+                                      (itemDataCost[i]['sales_person']='');
+                                      (itemDataCost[i]['account_currency']='INR');
+                                      (itemDataCost[i]['type']=type.text);
+                                      (itemDataCost[i]['account_head']=accountHead.text);
+                                      (itemDataCost[i]['description']=description.text);
+                                      (itemDataCost[i]['amount']='0');
+                                      (itemDataCost[i]['rate']='0');
+                                      (itemDataCost[i]['total']='0');
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
 
                                 },
                               ),

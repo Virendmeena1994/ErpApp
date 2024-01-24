@@ -30,6 +30,7 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
   bool itemNotFound = false;
   String strToken='';
   String strUserID='';
+  TextEditingController searchController = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -87,7 +88,45 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
   }
 
 
+  Future<void> getFilterGroup() async {
 
+    APIService service=APIService();
+    var params=["item_group_name","company","website_title","description"];
+    String forname='Item Group';
+    String strData=searchController.text;
+    var searchParams=["item_group_name","like", "$strData%"];
+    Response response= await service.getFilterData(strToken, strUserID,forname,params,searchParams);
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupDetail.fromJson(response.data);
+        setState(() {
+          setState(() {
+            print(itemGroupModel?.data?.response?.length);
+            if(itemGroupModel?.data?.response?.length!=0&&itemGroupModel?.data?.response?.length!=null){
+              _isLoading = false;
+              itemNotFound = true;
+            }
+            else{
+              _isLoading = false;
+              itemNotFound = false;
+            }
+
+          });
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +224,9 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+
+
+
                   Padding(
                     padding: const EdgeInsets.only(top: 0, left: 0, right: 0),
                     child: Container(
@@ -205,6 +247,39 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
                             bottom: 20.0),
                         child: Column(children: [
                           SizedBox(height: 10.0),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 5, right: 5, top: 5),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[350],
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: TextField(
+                                controller: searchController,
+                                onChanged: (value) {
+                                  getFilterGroup();
+                                },
+                                decoration: const InputDecoration(
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
+                                  isDense: true,
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontFamily: 'Mulish',
+                                      fontWeight: FontWeight.w700),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 20.0),
 
                           Expanded(
                               child: ListView.builder(
@@ -291,19 +366,56 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
             ),
           ),
         ):
-        Center(
-          child: Padding(
-              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
-              child: Text(
-                'Items not found',
-                style: TextStyle(
-                    fontSize: 20,
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins-Semibold'),
-              )),
+        Column(
+          children: [
+            SizedBox(height: 10.0),
+            Padding(
+              padding: const EdgeInsets.only(left:20, right: 20, top: 30),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[350],
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: TextField(
+                  controller: searchController,
+                  onChanged: (value) {
+                    getFilterGroup();
+                  },
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 22,
+                      color: Colors.black,
+                    ),
+                    isDense: true,
+                    hintText: 'Search',
+                    hintStyle: TextStyle(
+                        fontSize: 15,
+                        color: Colors.black,
+                        fontFamily: 'Mulish',
+                        fontWeight: FontWeight.w700),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Center(
+              child: Padding(
+                  padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+                  child: Text(
+                    'Items not found',
+                    style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins-Semibold'),
+                  )),
 
-        ),
+            ),
+          ],
+        )
       ),
     );
   }

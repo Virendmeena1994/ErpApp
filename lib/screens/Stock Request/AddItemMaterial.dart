@@ -43,16 +43,21 @@ class _AddItemMaterial extends State<AddItemMaterial> {
   var itemNumber;
   String strToken = '';
   String strUserID = '';
-  String initialValue = 'Item Code';
-  String userTypeId = '99';
-  var itemListName = [
-    'Item Code',
-  ];
 
-  var itemListId = [
+
+  String initialItem = '99';
+  String itemId = 'Item Code';
+
+  var itemCodeName = [
     '99',
   ];
+
+  var itemCodeListId = [
+    'Item Code',
+  ];
   ItemGroupModel? itemGroupModel;
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
 
   @override
   void initState() {
@@ -65,37 +70,55 @@ class _AddItemMaterial extends State<AddItemMaterial> {
     //Return String
     strToken = prefs.getString('userToken') ?? '';
     strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     itemNumber = index?.toInt() ?? 0;
+    if(strEditAddOn==true){
+      itemId=itemData[itemNumber]['item_code'];
+      itemName.text=itemData[itemNumber]['item_name'];
+      description.text=itemData[itemNumber]['description'];
+      fromDate=itemData[itemNumber]['schedule_date'];
+      quantity.text=itemData[itemNumber]['qty'].toString();
+      uom.text=itemData[itemNumber]['uom'];
+      stockUom.text=itemData[itemNumber]['stock_uom'];
+      conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
+    }
 
     getItemCode();
     setState(() {});
   }
 
   Future<void> getItemCode() async {
+
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemCode + 'sid=' + strToken,
+      BaseURL.getItemCode+'sid='+strToken,
     );
-    try {
+    try{
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
-            itemListName.add(itemGroupModel?.data?.response?[i].label ?? '');
-            itemListId.add(itemGroupModel?.data?.response?[i].value ?? '');
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemCodeName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemCodeListId.add(itemGroupModel?.data?.response?[i].value??'');
+
           }
+
         });
       } else {
-        setState(() {});
+        setState(() {
+        });
       }
-    } on DioError catch (e) {
+    }
+    on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
+
   }
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -166,59 +189,57 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                         padding: EdgeInsets.only(
                             top: 10.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius:
-                                          BorderRadius.all(Radius.circular(3))),
-                                  margin: EdgeInsets.symmetric(horizontal: 0),
-                                  child: DropdownSearch<String>(
-                                    items: itemListName,
-                                    popupProps: PopupProps.menu(
-                                      showSearchBox: true,
-                                    ),
-                                    dropdownButtonProps: DropdownButtonProps(
-                                      color: Colors.black,
-                                    ),
-                                    dropdownDecoratorProps:
-                                        DropDownDecoratorProps(
-                                      textAlignVertical:
-                                          TextAlignVertical.center,
-                                    ),
-                                    onChanged: (value) {
-                                      setState(() {
-                                        initialValue = value.toString();
-                                        for (int i = 0;
-                                            i < itemListName.length;
-                                            i++) {
-                                          if (initialValue == itemListName[i]) {
-                                            userTypeId = itemListId[i];
-                                          }
-                                        }
-                                      });
-                                    },
-                                    selectedItem: initialValue = userTypeId,
-                                  ),
-                                ),
+                          Container(
+
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: itemCodeListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                  child: Container(
-                                height: 50,
-                                child: TextField(
-                                  controller: itemName,
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor)),
-                                      labelText: 'Item Name'),
-                                ),
-                              ))
-                            ],
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  itemId = value.toString();
+                                  for(int i=0;i<itemCodeListId.length;i++){
+                                    if(itemId==itemCodeListId[i]){
+                                      initialItem=itemCodeName[i];
+                                    }
+                                  }
+
+                                  print(initialItem);
+                                  print(itemId);
+
+                                  setState(() {
+                                    itemName.text=initialItem;
+                                  });
+                                });
+                              },
+                              selectedItem: itemId,
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              readOnly: true,
+                              controller: itemName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Item Name'),
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           GestureDetector(
@@ -357,7 +378,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
 
                                   for (int i = 0; i < itemData.length; i++) {
                                      if(i==index){
-                                       (itemData[i]['item_code']=initialValue);
+                                       (itemData[i]['item_code']=itemId);
                                        (itemData[i]['item_name']=itemName.text);
                                        (itemData[i]['schedule_date']=fromDate);
                                        (itemData[i]['description']=description.text);
