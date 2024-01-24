@@ -33,7 +33,7 @@ class _ProductBundleList extends State<ProductBundleList> {
   bool _isLoading = true;
   bool itemNotFound = false;
   ProductBundleModel? priceListModel;
-
+  TextEditingController searchController = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -80,7 +80,35 @@ class _ProductBundleList extends State<ProductBundleList> {
       print(e.response?.headers);
     }
   }
+  Future<void> getFilterPriceList() async {
 
+    APIService service=APIService();
+    var params=["name", "new_item_code","description"];
+    String forname='Product Bundle';
+    String strData=searchController.text;
+    var searchParams=["new_item_code","like", "$strData%"];
+    Response response= await service.getFilterData(strToken, strUserID,forname,params,searchParams);
+    try {
+      priceListModel = ProductBundleModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        print(priceListModel?.data?.response?.length);
+        if(priceListModel?.data?.response?.length!=0&&priceListModel?.data?.response?.length!=null){
+          _isLoading = false;
+          itemNotFound = true;
+        }
+        else{
+          _isLoading = false;
+          itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -188,6 +216,39 @@ class _ProductBundleList extends State<ProductBundleList> {
                             right: 20.0,
                             bottom: 20.0),
                         child: Column(children: [
+                          SizedBox(height: 10.0),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 5, right: 5, top: 5),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[350],
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: TextField(
+                                controller: searchController,
+                                onChanged: (value) {
+                                  getFilterPriceList();
+                                },
+                                decoration: const InputDecoration(
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
+                                  isDense: true,
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontFamily: 'Mulish',
+                                      fontWeight: FontWeight.w700),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                           SizedBox(height: 20.0),
                           Expanded(
                               child: ListView.builder(
@@ -277,19 +338,56 @@ class _ProductBundleList extends State<ProductBundleList> {
             ),
           ),
         ):
-        Center(
-          child: Padding(
-              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
-              child: Text(
-                'Items not found',
-                style: TextStyle(
-                    fontSize: 20,
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins-Semibold'),
-              )),
+        Column(
+          children: [
+            SizedBox(height: 10.0),
+            Padding(
+              padding: const EdgeInsets.only(left:20, right: 20, top: 30),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[350],
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: TextField(
+                  controller: searchController,
+                  onChanged: (value) {
+                    getFilterPriceList();
+                  },
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 22,
+                      color: Colors.black,
+                    ),
+                    isDense: true,
+                    hintText: 'Search',
+                    hintStyle: TextStyle(
+                        fontSize: 15,
+                        color: Colors.black,
+                        fontFamily: 'Mulish',
+                        fontWeight: FontWeight.w700),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Center(
+              child: Padding(
+                  padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+                  child: Text(
+                    'Items not found',
+                    style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins-Semibold'),
+                  )),
 
-        ),),
+            ),
+          ],
+        )),
     );
   }
 }

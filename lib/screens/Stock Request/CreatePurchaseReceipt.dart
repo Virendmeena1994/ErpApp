@@ -96,7 +96,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
         DataCell(
             showEditIcon: true,
             onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
+              //Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
             },
             Center(child: Text('Edit'))),
       ]));

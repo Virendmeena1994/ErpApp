@@ -36,7 +36,7 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
   ItemPriceListModel? itemPriceListModel;
   String strToken='';
   String strUserID='';
-
+  TextEditingController searchController = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -44,25 +44,7 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
 
   }
 
-  Future<void> _selectDate(BuildContext context, int status) async {
-    final DateTime? picked = await showDatePicker(
-        context: context,
-        initialDate: selectedDate,
-        firstDate: DateTime(2015, 8),
-        lastDate: DateTime(2101));
-    if (picked != null && picked != selectedDate) {
-      setState(() {
-        selectedDate = picked;
-        depositDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
-        print(depositDate.toString());
-        if (status == 1) {
-          fromDate = depositDate.toString();
-        } else {
-          toDate = depositDate.toString();
-        }
-      });
-    }
-  }
+
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -87,6 +69,37 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
      var params=['name','item_code','item_name','price_list_rate','price_list'];
      String forname='Item Price';
      Response response= await service.getData(strToken, strUserID,forname,params);
+    try {
+      itemPriceListModel = ItemPriceListModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        print(itemPriceListModel?.data?.response?.length);
+        if(itemPriceListModel?.data?.response?.length!=0&&itemPriceListModel?.data?.response?.length!=null){
+          _isLoading = false;
+          itemNotFound = true;
+        }
+        else{
+          _isLoading = false;
+          itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+  Future<void> getFilterPriceList() async {
+
+    APIService service=APIService();
+    var params=['name','item_code','item_name','price_list_rate','price_list'];
+    String forname='Item Price';
+    String strData=searchController.text;
+    var searchParams=["item_name","like", "$strData%"];
+
+    Response response= await service.getFilterData(strToken, strUserID,forname,params,searchParams);
     try {
       itemPriceListModel = ItemPriceListModel.fromJson(response.data);
       //Navigator.pop(context);
@@ -220,99 +233,39 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
                             bottom: 20.0),
                         child: Column(children: [
                           SizedBox(height: 10.0),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              GestureDetector(
-                                onTap: () {
-                                  _selectDate(context, 1);
-                                },
-                                child: Padding(
-                                    padding: EdgeInsets.only(right: 10),
-                                    child: Container(
-                                      height: 50,
-                                      width: 160,
-                                      child:  TextField(
-                                        enabled: false,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                          fontFamily: 'OpenSans',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        decoration: InputDecoration(
-                                            prefixIcon: Icon(
-                                                Icons.date_range,
-                                                color: appColor),
-                                            border: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: appColor)),
-                                            labelText: fromDate),
-                                      ),
-                                    )),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  _selectDate(context, 2);
-                                },
-                                child: Padding(
-                                    padding: EdgeInsets.only(right: 10),
-                                    child: Container(
-                                      height: 50,
-                                      width: 160,
-                                      child:  TextField(
-                                        enabled: false,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                          fontFamily: 'OpenSans',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        decoration: InputDecoration(
-                                            prefixIcon: Icon(
-                                                Icons.date_range,
-                                                color: appColor),
-                                            border: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: appColor)),
-                                            labelText: toDate),
-                                      ),
-                                    )),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 10.0),
                           Padding(
-                            padding: const EdgeInsets.only(
-                                top: 30, left: 20, right: 20),
+                            padding: const EdgeInsets.only(left: 5, right: 5, top: 5),
                             child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Search',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[350],
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: TextField(
+                                controller: searchController,
+                                onChanged: (value) {
+                                  getFilterPriceList();
+                                },
+                                decoration: const InputDecoration(
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
+                                  isDense: true,
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontFamily: 'Mulish',
+                                      fontWeight: FontWeight.w700),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                      BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {
-                                  // getRechargeList();
-                                },
                               ),
                             ),
                           ),
-                          SizedBox(height: 30.0),
+                          SizedBox(height: 20.0),
                           Expanded(
                               child: ListView.builder(
                                 scrollDirection: Axis.vertical,
@@ -409,19 +362,56 @@ class _ItemPriceListScreen extends State<ItemPriceListScreen> {
             ),
           ),
         ):
-        Center(
-          child: Padding(
-              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
-              child: Text(
-                'Items not found',
-                style: TextStyle(
-                    fontSize: 20,
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins-Semibold'),
-              )),
+        Column(
+          children: [
+            SizedBox(height: 10.0),
+            Padding(
+              padding: const EdgeInsets.only(left:20, right: 20, top: 30),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[350],
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: TextField(
+                  controller: searchController,
+                  onChanged: (value) {
+                    getFilterPriceList();
+                  },
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 22,
+                      color: Colors.black,
+                    ),
+                    isDense: true,
+                    hintText: 'Search',
+                    hintStyle: TextStyle(
+                        fontSize: 15,
+                        color: Colors.black,
+                        fontFamily: 'Mulish',
+                        fontWeight: FontWeight.w700),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Center(
+              child: Padding(
+                  padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+                  child: Text(
+                    'Items not found',
+                    style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins-Semibold'),
+                  )),
 
-        ),
+            ),
+          ],
+        )
       ),
     );
   }

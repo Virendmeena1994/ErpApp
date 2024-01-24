@@ -78,7 +78,7 @@ class _ShowMaterialRequest
   Future<void> getItemsList() async {
 
     APIService service=APIService();
-    var params=["name","naming_series","title","material_request_type","transaction_date","schedule_date"];
+    var params=["name","naming_series","title","material_request_type","transaction_date","schedule_date","docstatus"];
     String forname='Material Request';
     Response response= await service.getData(strToken, strUserID,forname,params);
     try {
@@ -143,6 +143,9 @@ class _ShowMaterialRequest
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setBool('editStatus', false);
                   prefs.setBool('createStatus', true);
+                  prefs.setBool('submitStatus', false);
+                  prefs.setBool('cancelStatus', false);
+                  prefs.setBool('ammendStatus', false);
 
                   Navigator.push(
                     context,
@@ -211,99 +214,37 @@ class _ShowMaterialRequest
                             bottom: 20.0),
                         child: Column(children: [
                           SizedBox(height: 10.0),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              GestureDetector(
-                                onTap: () {
-                                  _selectDate(context, 1);
-                                },
-                                child: Padding(
-                                    padding: EdgeInsets.only(right: 10),
-                                    child: Container(
-                                      height: 50,
-                                      width: 160,
-                                      child:  TextField(
-                                        enabled: false,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                          fontFamily: 'OpenSans',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        decoration: InputDecoration(
-                                            prefixIcon: Icon(
-                                                Icons.date_range,
-                                                color: appColor),
-                                            border: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: appColor)),
-                                            labelText: fromDate),
-                                      ),
-                                    )),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  _selectDate(context, 2);
-                                },
-                                child: Padding(
-                                    padding: EdgeInsets.only(right: 10),
-                                    child: Container(
-                                      height: 50,
-                                      width: 160,
-                                      child:  TextField(
-                                        enabled: false,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                          fontFamily: 'OpenSans',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        decoration: InputDecoration(
-                                            prefixIcon: Icon(
-                                                Icons.date_range,
-                                                color: appColor),
-                                            border: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: appColor)),
-                                            labelText: toDate),
-                                      ),
-                                    )),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 10.0),
                           Padding(
-                            padding: const EdgeInsets.only(
-                                top: 30, left: 20, right: 20),
+                            padding: const EdgeInsets.only(left: 5, right: 5, top: 5),
                             child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Search',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[350],
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: TextField(
+
+                                decoration: const InputDecoration(
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
+                                  isDense: true,
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontFamily: 'Mulish',
+                                      fontWeight: FontWeight.w700),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                      BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {
-                                  // getRechargeList();
-                                },
                               ),
                             ),
                           ),
-                          SizedBox(height: 30.0),
+                          SizedBox(height: 20.0),
+
                           Expanded(
                               child: ListView.builder(
                                 scrollDirection: Axis.vertical,

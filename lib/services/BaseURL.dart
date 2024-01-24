@@ -9,9 +9,12 @@ class BaseURL {
   static var getPriceList = "$_baseUrl/erp_mobile_api.hook.api.get_doctype_list_data?";
   static var getItemGroup = "$_baseUrl/erp_mobile_api.hook.api.get_item_group_dropdown?";
   static var getItemCode = "$_baseUrl/erp_mobile_api.hook.api.get_item_dropdown?";
+  static var getEntryType = "$_baseUrl/erp_mobile_api.hook.api.get_stock_entry_type_dropdown?";
+  static var getWareHouse = "$_baseUrl/erp_mobile_api.hook.api.get_warehouse_dropdown?";
   static var getUnits = "$_baseUrl/erp_mobile_api.hook.api.get_uom_dropdown?";
    static var getWarehouse = "$_baseUrl/erp_mobile_api.hook.api.get_warehouse_dropdown?";
   static var getManufacturer = "$_baseUrl/erp_mobile_api.hook.api.get_manufacturer_dropdown?";
+  static var getCustomer = "$_baseUrl/erp_mobile_api.hook.api.get_customer_dropdown?";
   static var createItem = "$_baseUrl/erp_mobile_api.hook.item.create_item";
   static var createGroup = "$_baseUrl/erp_mobile_api.hook.item_group.create_item_group";
   static var createItemPrice = "$_baseUrl/erp_mobile_api.hook.item_price.create_item_price";
@@ -37,6 +40,13 @@ class BaseURL {
   static var updateProductsBundle = "$_baseUrl/erp_mobile_api.hook.product_bundle.update_product_bundle";
   static var createMaterialReq = "$_baseUrl/erp_mobile_api.hook.material_request.create_material_request";
   static var updateMaterialReq = "$_baseUrl/erp_mobile_api.hook.material_request.update_material_request";
+  static var createStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.create_stock_entry";
+  static var updateStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.update_stock_entry";
+  static var createDeliveryNote = "$_baseUrl/erp_mobile_api.hook.delivery_note.create_delivery_note";
+  static var updateDeliveryNote = "$_baseUrl/erp_mobile_api.hook.delivery_note.update_delivery_note";
+  static var submitDocument = "$_baseUrl/erp_mobile_api.hook.api.submit_doc";
+  static var cancelDocument = "$_baseUrl/erp_mobile_api.hook.api.cancel_doc";
+  static var ammendDocument = "$_baseUrl/erp_mobile_api.hook.api.cancel_doc";
 
 
 

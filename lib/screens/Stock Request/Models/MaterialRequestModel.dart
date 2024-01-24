@@ -55,6 +55,7 @@ class Responses {
   String? materialRequestType;
   String? transactionDate;
   String? scheduleDate;
+  int? docstatus;
 
   Responses(
       {this.name,
@@ -62,7 +63,9 @@ class Responses {
         this.title,
         this.materialRequestType,
         this.transactionDate,
-        this.scheduleDate});
+        this.scheduleDate,
+        this.docstatus,
+      });
 
   Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -71,6 +74,7 @@ class Responses {
     materialRequestType = json['material_request_type'];
     transactionDate = json['transaction_date'];
     scheduleDate = json['schedule_date'];
+    docstatus = json['docstatus'];
   }
 
   Map<String, dynamic> toJson() {
@@ -81,6 +85,7 @@ class Responses {
     data['material_request_type'] = this.materialRequestType;
     data['transaction_date'] = this.transactionDate;
     data['schedule_date'] = this.scheduleDate;
+    data['docstatus'] = this.docstatus;
     return data;
   }
 }
