@@ -1,6 +1,7 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
+import 'package:erp_next_app/screens/Accounts/models/SalesInvoiceListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
@@ -17,13 +18,24 @@ import '../../services/BaseURL.dart';
 import 'AddPaymentTerm.dart';
 
 class CreateSalesInvoice extends StatefulWidget {
-  const CreateSalesInvoice({Key? key}) : super(key: key);
+  final SalesInvoiceListModel? salesInvoiceList;
+  final int? index;
+
+  const CreateSalesInvoice(
+      {Key? key, @required this.salesInvoiceList, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateSalesInvoice createState() => _CreateSalesInvoice();
+  _CreateSalesInvoice createState() =>
+      _CreateSalesInvoice(this.salesInvoiceList, this.index);
 }
 
 class _CreateSalesInvoice extends State<CreateSalesInvoice> {
+  SalesInvoiceListModel? salesInvoiceList;
+  int? index;
+
+  _CreateSalesInvoice(this.salesInvoiceList, this.index);
+  
   String initialValue = 'Select Series';
   String userTypeId = '99';
 
@@ -128,7 +140,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
         DataCell(Center(child: Text('500'))),
         DataCell(showEditIcon: true, onTap: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
+              MaterialPageRoute(builder: (context) => AddPaymentTerm()));
         }, Center(child: Text('Edit'))),
       ]));
     });
@@ -150,7 +162,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
           Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => AddDeliveryNoteCharges()));
+                  builder: (context) =>  AddPaymentTerm()));
         }, Center(child: Text('Edit'))),
       ]));
     });

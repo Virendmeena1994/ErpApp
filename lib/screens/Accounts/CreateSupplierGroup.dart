@@ -1,5 +1,8 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Accounts/SupplierGroupList.dart';
+import 'package:erp_next_app/screens/Accounts/models/SupplierGroupListModel.dart';
+import 'package:erp_next_app/screens/Accounts/models/SupplierListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,14 +13,25 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateSupplierGroup extends StatefulWidget {
-  const CreateSupplierGroup({Key? key}) : super(key: key);
+  final SupplierGroupListModel? supplierGroupList;
+  final int? index;
+
+  const CreateSupplierGroup(
+      {Key? key, @required this.supplierGroupList, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateSupplierGroup createState() => _CreateSupplierGroup();
+  _CreateSupplierGroup createState() =>
+      _CreateSupplierGroup(this.supplierGroupList, this.index);
 }
 
 class _CreateSupplierGroup extends State<CreateSupplierGroup> {
 
+  SupplierGroupListModel? supplierGroupList;
+  int? index;
+
+  _CreateSupplierGroup(this.supplierGroupList, this.index);
+  
   String initialComp = 'Select Company';
   String compId = '99';
   String initialUnit = 'Parent Supplier Group';

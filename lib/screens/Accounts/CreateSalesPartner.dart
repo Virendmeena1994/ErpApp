@@ -2,6 +2,8 @@ import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTarget.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
+import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
+import 'package:erp_next_app/screens/Accounts/models/SalesPartnerListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
@@ -18,13 +20,24 @@ import '../../services/BaseURL.dart';
 import 'AddPaymentTerm.dart';
 
 class CreateSalesPartner extends StatefulWidget {
-  const CreateSalesPartner({Key? key}) : super(key: key);
+  final SalesPartnerListModel? salesPartnerList;
+  final int? index;
+
+  const CreateSalesPartner(
+      {Key? key, @required this.salesPartnerList, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateSalesPartner createState() => _CreateSalesPartner();
+  _CreateSalesPartner createState() =>
+      _CreateSalesPartner(this.salesPartnerList, this.index);
 }
 
 class _CreateSalesPartner extends State<CreateSalesPartner> {
+  SalesPartnerListModel? salesPartnerList;
+  int? index;
+
+  _CreateSalesPartner(this.salesPartnerList, this.index);
+
   String initialValue = 'Select Series';
   String userTypeId = '99';
 
@@ -92,19 +105,13 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
         DataCell(Center(child: Text('5'))),
         DataCell(Center(child: Text('3'))),
         DataCell(Center(child: Text('10'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddSalesTarget()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => AddSalesTarget()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
-
-
-
-
 
   @override
   void initState() {
@@ -216,7 +223,6 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
 
   }*/
 
-
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -263,10 +269,8 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                         padding: EdgeInsets.only(
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -274,8 +278,8 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Sales Partner Name'),
                                   ),
                                 ),
@@ -287,20 +291,17 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Commission Rate'),
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
-
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -308,8 +309,8 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Partner Type'),
                                   ),
                                 ),
@@ -321,13 +322,12 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Territory '),
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
@@ -362,12 +362,16 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -382,7 +386,6 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                               DataColumn(
                                                 label: Text('Quantity'),
                                               ),
-
                                               DataColumn(
                                                 label: Text('Amount'),
                                               ),
@@ -392,21 +395,24 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowList)
-                                    ),//Text
+                                            rows: _rowList)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -428,19 +434,21 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
-                                        SizedBox(width: 20,),
+                                        SizedBox(
+                                          width: 20,
+                                        ),
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
@@ -461,29 +469,26 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowList.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
                           ),
                           const SizedBox(height: 20.0),
-
                           Padding(
                             padding: EdgeInsets.only(top: 30),
                             child: Container(
