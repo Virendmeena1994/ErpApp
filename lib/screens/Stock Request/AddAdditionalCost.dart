@@ -11,148 +11,59 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class AddAdditionalCost extends StatefulWidget {
-  const AddAdditionalCost({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemDataCost = [];
+  final int? index;
+
+   AddAdditionalCost({Key? key,required this.itemDataCost, @required this.index}) : super(key: key);
 
   @override
-  _AddAdditionalCost createState() => _AddAdditionalCost();
+  _AddAdditionalCost createState() => _AddAdditionalCost(this.itemDataCost, this.index);
 }
 
 class _AddAdditionalCost extends State<AddAdditionalCost> {
 
+  List<Map<String, dynamic>> itemDataCost = [];
+  int? index;
+  _AddAdditionalCost(this.itemDataCost, this.index);
 
-
-  DateTime selectedDate = DateTime.now();
-  var transactionDate;
-  String fromDate = 'Required By';
-
-  String accountRadio = "Is Finished";
-
-  final account_tatus = ["Is Finished", "Is Scrap","Is Process"];
-
+  late var expenseAccount = TextEditingController(text: 'Direct Income - QMA');
+  late var description = TextEditingController();
+  late var amount = TextEditingController();
+  late var currency = TextEditingController(text: 'INR');
+  late var exchangeRate = TextEditingController();
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
-
-
-
-
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
+    if(strEditAddOn==true){
+      expenseAccount.text=itemDataCost[itemNumber]['expense_account'];
+      currency.text=itemDataCost[itemNumber]['account_currency'];
+      exchangeRate.text=itemDataCost[itemNumber]['exchange_rate'];
+      description.text=itemDataCost[itemNumber]['description'];
+      amount.text=itemDataCost[itemNumber]['amount'];
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
 
-  }*/
-
-
-
-  Future<void> _selectDate(BuildContext context, int status) async {
-    final DateTime? picked = await showDatePicker(
-        context: context,
-        initialDate: selectedDate,
-        firstDate: DateTime(2015, 8),
-        lastDate: DateTime(2101));
-    if (picked != null && picked != selectedDate) {
-      setState(() {
-        selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
-        print(transactionDate.toString());
-        fromDate = transactionDate.toString();
-        /* if (status == 1) {
-          fromDate = transactionDate.toString();
-        } else {
-          toDate = transactionDate.toString();
-        }*/
-      });
-    }
+   // getItemCode();
+    setState(() {});
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -202,37 +113,30 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                       Padding(
                         padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
                         child: Column(children: [
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Expense Account'),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: expenseAccount,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
                                   ),
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'Amount'),
-                                ),
-                              ))
-
-                            ],
+                                  labelText: 'Expense Account'),
+                            ),
                           ),
+                          SizedBox(height: 20),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: amount,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Amount'),
+                            ),
+                          ),
+
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -242,6 +146,8 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: currency,
+                                    readOnly: true,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -255,6 +161,7 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: exchangeRate,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -276,6 +183,7 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: description,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -312,6 +220,23 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                                 ),
                                 onPressed: () {
 
+
+                                  for (int i = 0; i < itemDataCost.length; i++) {
+                                    if(i==index){
+                                      (itemDataCost[i]['name']='');
+                                      (itemDataCost[i]['expense_account']=expenseAccount.text);
+                                      (itemDataCost[i]['account_currency']=currency.text);
+                                      (itemDataCost[i]['exchange_rate']=exchangeRate.text);
+                                      (itemDataCost[i]['description']=description.text);
+                                      (itemDataCost[i]['amount']=amount.text);
+                                      (itemDataCost[i]['base_amount']='');
+                                      (itemDataCost[i]['docstatus']=0);
+                                      (itemDataCost[i]['doctype']='');
+
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
                                 },
                               ),
                             ),

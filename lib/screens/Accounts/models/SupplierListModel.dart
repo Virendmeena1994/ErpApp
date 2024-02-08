@@ -50,16 +50,41 @@ class Data {
 
 class Response {
   String? name;
+  int? docstatus;
+  String? company;
+  String? namingSeries;
+  String? supplierName;
+  String? supplierGroup;
+  String? supplierType;
 
-  Response({this.name});
+  Response(
+      {this.name,
+      this.docstatus,
+      this.company,
+      this.namingSeries,
+      this.supplierName,
+      this.supplierGroup,
+      this.supplierType});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];
+    docstatus = json['docstatus'];
+    company = json['company'];
+    namingSeries = json['naming_series'];
+    supplierName = json['supplier_name'];
+    supplierGroup = json['supplier_group'];
+    supplierType = json['supplier_type'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
+    data['docstatus'] = this.docstatus;
+    data['company'] = this.company;
+    data['naming_series'] = this.namingSeries;
+    data['supplier_name'] = this.supplierName;
+    data['supplier_group'] = this.supplierGroup;
+    data['supplier_type'] = this.supplierType;
     return data;
   }
 }

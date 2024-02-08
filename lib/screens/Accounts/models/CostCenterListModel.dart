@@ -57,10 +57,10 @@ class Response {
 
   Response(
       {this.name,
-        this.docstatus,
-        this.company,
-        this.costCenterName,
-        this.parentCostCenter});
+      this.docstatus,
+      this.company,
+      this.costCenterName,
+      this.parentCostCenter});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];

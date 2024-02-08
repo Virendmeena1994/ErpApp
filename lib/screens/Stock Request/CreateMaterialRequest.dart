@@ -89,6 +89,9 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
   String strUserID = '';
   bool strEditStatus = false;
   bool strCreateStatus = false;
+  bool strSubmitStatus = false;
+  bool strCancelStatus = false;
+  bool strAmmendStatus = false;
   var itemNumber;
   MaterialRequestAddItemModel? updateItemModel;
   List<Map<String, dynamic>> itemData = [];
@@ -120,7 +123,11 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
             DataCell(Center(child: Text(itemData[i]['qty']))),
             DataCell(Center(child: Text(itemData[i]['warehouse']))),
             DataCell(Center(child: Text(itemData[i]['uom']))),
-            DataCell(showEditIcon: true, onTap: () {
+            DataCell(showEditIcon: true, onTap: () async {
+
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              prefs.setBool('editAddOn', false);
+              prefs.setBool('createAddOn', true);
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -148,17 +155,45 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
   }
 
   getStringValuesSF() async {
+
+
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
     strToken = prefs.getString('userToken') ?? '';
     strUserID = prefs.getString('strUserID') ?? '';
     strEditStatus = prefs.getBool('editStatus') ?? false;
     strCreateStatus = prefs.getBool('createStatus') ?? false;
+    strSubmitStatus=prefs.getBool('submitStatus') ?? false;
+    strCancelStatus=prefs.getBool('cancelStatus') ?? false;
+    strAmmendStatus=prefs.getBool('ammendStatus') ?? false;
 
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
       fromDate = itemListModel?.data?.response?[itemNumber].transactionDate ?? "";
       initialUnit = itemListModel?.data?.response?[itemNumber].materialRequestType ?? "";
+      int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
+
+      if(docStatus==2){
+        strSubmitStatus=false;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=true;
+      }
+      else if(docStatus==0){
+        strSubmitStatus=true;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      else{
+        strSubmitStatus=false;
+        strCancelStatus=true;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
       getItemId();
 
     }
@@ -179,7 +214,11 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['warehouse']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
-          DataCell(showEditIcon: true, onTap: () {
+          DataCell(showEditIcon: true, onTap: () async {
+
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -254,7 +293,11 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                 DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
                 DataCell(Center(child: Text(itemData[i]['warehouse']))),
                 DataCell(Center(child: Text(itemData[i]['uom']))),
-                DataCell(showEditIcon: true, onTap: () {
+                DataCell(showEditIcon: true, onTap: () async {
+
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -490,6 +533,157 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
     }
 
   }
+
+  Future<void> submitItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Material Request';
+    Response response= await service.submitDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Request Submitted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> cancelItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Material Request';
+    Response response= await service.cancelDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Request Cancelled',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> ammendItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Material Request';
+    Response response= await service.cancelDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Request Ammended',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -888,7 +1082,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                 height: 45,
                                 child: ElevatedButton(
                                   child: const Text(
-                                    'Create',
+                                    'Save',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,
@@ -982,7 +1176,104 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                 ),
                               ],
                             ),
-                          )
+                          ),
+                          Visibility(
+                            visible: strSubmitStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Submit',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                  submitItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strCancelStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                   cancelItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strAmmendStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Ammend',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                   //  ammendItem();
+                                     createItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
                         ]),
                       ),
                     ],

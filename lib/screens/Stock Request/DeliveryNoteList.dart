@@ -8,11 +8,17 @@ import 'package:erp_next_app/screens/Stock%20Request/CreateDeliverytrip.dart';
 import 'package:erp_next_app/screens/Stock%20Request/CreateMaterialRequest.dart';
 import 'package:erp_next_app/screens/Stock%20Request/CreatePickList.dart';
 import 'package:erp_next_app/screens/Stock%20Request/CreateStockEntry.dart';
+import 'package:erp_next_app/screens/Stock%20Request/Models/DeliveryNoteModal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/APIService.dart';
+import 'Models/DeliveryNoteModal.dart';
+import 'Models/DeliveryNoteModal.dart';
 
 
 
@@ -28,14 +34,16 @@ class _DeliveryNoteList
     extends State<DeliveryNoteList> {
   String strLoginId = "";
   String strLoginUserType = "";
-  bool historyFound = true;
-  bool historyshow = false;
+  bool _isLoading=true;
+  bool itemNotFound = false;
   DateTime selectedDate = DateTime.now();
   String fromDate = 'From Date';
   String toDate = 'To Date';
     var depositDate;
-  bool _isLoading=false;
- // MyWalletHIstoryModel? approveRejectModel;
+
+  String strToken='';
+  String strUserID='';
+  DeliveryNoteModal? itemListModel;
 
   @override
   void initState() {
@@ -66,54 +74,31 @@ class _DeliveryNoteList
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId = prefs.getString('loginUserId') ?? '';
-    strLoginUserType = prefs.getString('loginUserTypeId') ?? '';
-    print(strLoginId);
+    strToken= prefs.getString('userToken')??'';
+    strUserID= prefs.getString('strUserID')??'';
+    print(strToken);
+    print(strUserID);
+    getItemsList();
   }
 
+  Future<void> getItemsList() async {
 
-  /*Future<void> getRechargeList() async {
-    print(toDate);
-    print(fromDate);
-    print(strLoginId);
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-
-    print(BaseURL.getHistoryRecharge);
-    Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.getHistoryRecharge,
-        data: {
-          "Platform": "Android",
-          "PartyId": strLoginId,
-          "Type": "MyWalletRechargeHistory",
-          "ToDate": toDate,
-          "FromDate": fromDate
-        },
-        options: Options(headers: {
-          'Accept': 'application/json',
-          'LoginID': strLoginId
-        }));
+    APIService service=APIService();
+    var params=["name","naming_series","customer","company","posting_date","currency","selling_price_list","total_qty","total","docstatus"];
+    String forname='Delivery Note';
+    Response response= await service.getData(strToken, strUserID,forname,params);
     try {
-      approveRejectModel = MyWalletHIstoryModel.fromJson(response.data);
-      Navigator.pop(context);
+      itemListModel = DeliveryNoteModal.fromJson(response.data);
+      //Navigator.pop(context);
       setState(() {
-        print(approveRejectModel?.walletRechargeLst?.length);
-        if(approveRejectModel?.walletRechargeLst?.length!=0&&approveRejectModel?.walletRechargeLst?.length!=null){
-          historyFound = true;
+        print(itemListModel?.data?.response?.length);
+        if(itemListModel?.data?.response?.length!=0&&itemListModel?.data?.response?.length!=null){
+          _isLoading = false;
+          itemNotFound = true;
         }
         else{
-          historyFound = false;
+          _isLoading = false;
+          itemNotFound = false;
         }
 
       });
@@ -122,14 +107,14 @@ class _DeliveryNoteList
       print(e.response?.data);
       print(e.response?.headers);
     }
-  }*/
+  }
 
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
     return Scaffold(
       body: Scaffold(
-          appBar: AppBar(
+        appBar: AppBar(
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
@@ -156,169 +141,161 @@ class _DeliveryNoteList
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-              actions: <Widget>[
-             InkWell(
-                customBorder: new CircleBorder(),
-                onTap: () {
-                  Navigator.push(context,MaterialPageRoute(builder: (context) => CreateDeliveryNote()));
-                //  Navigator.push(context,MaterialPageRoute(builder: (context) => ContactsSearchPage()));
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Icon(Icons.add),
-                )
-      )
-  ]
-    ),
-          body: Stack(
-            children: <Widget>[
+            actions: <Widget>[
+              InkWell(
+                  customBorder: new CircleBorder(),
+                  onTap: () async {
 
-              Padding(
-                padding: EdgeInsets.only(top: 0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(top: 0, left: 0, right: 0),
-                        child: Container(
-                          height: MediaQuery.of(context).size.height,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(0.0),
-                                topLeft: Radius.circular(0.0),
-                                bottomRight: Radius.circular(0.0),
-                                bottomLeft: Radius.circular(0.0)),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                top: 20.0,
-                                left: 20.0,
-                                right: 20.0,
-                                bottom: 20.0),
-                            child: Column(children: [
-                              SizedBox(height: 10.0),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  GestureDetector(
-                                    onTap: () {
-                                      _selectDate(context, 1);
-                                    },
-                                    child: Padding(
-                                        padding: EdgeInsets.only(right: 10),
-                                        child: Container(
-                                          height: 50,
-                                          width: 160,
-                                          child:  TextField(
-                                            enabled: false,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.black,
-                                              fontFamily: 'OpenSans',
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                            decoration: InputDecoration(
-                                                prefixIcon: Icon(
-                                                    Icons.date_range,
-                                                    color: appColor),
-                                                border: OutlineInputBorder(
-                                                    borderSide: BorderSide(
-                                                        color: appColor)),
-                                                labelText: fromDate),
-                                          ),
-                                        )),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      _selectDate(context, 2);
-                                    },
-                                    child: Padding(
-                                        padding: EdgeInsets.only(right: 10),
-                                        child: Container(
-                                          height: 50,
-                                          width: 160,
-                                          child:  TextField(
-                                            enabled: false,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.black,
-                                              fontFamily: 'OpenSans',
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                            decoration: InputDecoration(
-                                                prefixIcon: Icon(
-                                                    Icons.date_range,
-                                                    color: appColor),
-                                                border: OutlineInputBorder(
-                                                    borderSide: BorderSide(
-                                                        color: appColor)),
-                                                labelText: toDate),
-                                          ),
-                                        )),
-                                  ),
-                                ],
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    prefs.setBool('editStatus', false);
+                    prefs.setBool('createStatus', true);
+                    prefs.setBool('submitStatus', false);
+                    prefs.setBool('cancelStatus', false);
+                    prefs.setBool('ammendStatus', false);
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CreateDeliveryNote(),
+                      ),
+                    ).then((value) {
+                      getItemsList();
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Icon(Icons.add),
+                  )
+              )
+            ]
+        ),
+        body: _isLoading?
+        const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children:  [
+            Center(
+              child: CircularProgressIndicator(
+                backgroundColor: Colors.grey,
+                valueColor: AlwaysStoppedAnimation(Colors.red),
+                strokeWidth: 3,
+              ),
+            ),
+            SizedBox(height: 20),
+            Text('Loading',
+                style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black,
+                    fontWeight:
+                    FontWeight.bold,
+                    fontFamily:
+                    'Poppins-Semibold')),
+          ],
+        ) : itemNotFound==true?
+
+        AnimationLimiter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 0, left: 0, right: 0),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                            topRight: Radius.circular(0.0),
+                            topLeft: Radius.circular(0.0),
+                            bottomRight: Radius.circular(0.0),
+                            bottomLeft: Radius.circular(0.0)),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                            top: 20.0,
+                            left: 20.0,
+                            right: 20.0,
+                            bottom: 20.0),
+                        child: Column(children: [
+                          SizedBox(height: 10.0),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 5, right: 5, top: 5),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey[350],
+                                borderRadius: BorderRadius.circular(10.0),
                               ),
-                              SizedBox(height: 10.0),
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    top: 30, left: 20, right: 20),
-                                child: Container(
-                                  // Your Button
-                                  width: double.infinity,
-                                  height: 45,
-                                  child: ElevatedButton(
-                                    child: const Text(
-                                      'Search',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.white,
-                                        fontFamily: 'OpenSans',
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      // primary: Colors.purple,
-                                      primary: kBlackColor,
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                          BorderRadius.circular(25)),
-                                    ),
-                                    onPressed: () {
-                                     // getRechargeList();
-                                    },
+                              child: TextField(
+
+                                decoration: const InputDecoration(
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
+                                  isDense: true,
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontFamily: 'Mulish',
+                                      fontWeight: FontWeight.w700),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 30.0),
+                            ),
+                          ),
+                          SizedBox(height: 20.0),
+                          Expanded(
+                              child: ListView.builder(
+                                scrollDirection: Axis.vertical,
+                                shrinkWrap: true,
+                                physics: const BouncingScrollPhysics(),
+                                itemCount: itemListModel?.data?.response?.length,
+                                itemBuilder: (context, index) {
+                                  return InkWell(
+                                      onTap: () async {
 
-                              Expanded(
-                                  child: ListView.builder(
-                                    scrollDirection: Axis.vertical,
-                                    shrinkWrap: true,
-                                    itemCount: 7,
-                                    itemBuilder: (context, index) {
-                                      return InkWell(
-                                        onTap: (){
-                                          Navigator.push(context,MaterialPageRoute(builder: (context) => CreateDeliveryNote()));
-                                        },
-                                        child: Container(
-                                          child: Card(
-                                            child: Padding(
-                                              padding:
-                                              const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: <Widget>[
-                                                  Container(
-                                                    height: 40,
-                                                    child: Padding(
-                                                      padding: EdgeInsets.only(right: 10),
-                                                      child: Align(
-                                                        alignment: Alignment.centerLeft,
-                                                        child: Text('Item Name',
+
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        prefs.setBool('editStatus', true);
+                                        prefs.setBool('createStatus', false);
+
+                                       Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CreateDeliveryNote(itemListModel: itemListModel,index:index),
+                                          ),
+                                        ).then((value) {
+                                          getItemsList();
+                                        });
+                                      },
+
+                                      child: AnimationConfiguration.staggeredList(
+                                        position: 4,
+                                        duration: const Duration(milliseconds: 300),
+                                        child: SlideAnimation(
+                                          verticalOffset: 44.0,
+                                          child: FadeInAnimation(
+                                            child: Container(
+                                              child: Card(
+                                                child: Padding(
+                                                  padding:
+                                                  const EdgeInsets.only(top: 10.0,bottom: 10,left: 10,right: 10),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: <Widget>[
+                                                      SizedBox(
+                                                        width:270.0,
+                                                        child: Text(
+                                                          itemListModel?.data?.response?[index].customer??'',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          softWrap: false,
                                                           style:
                                                           TextStyle(
                                                             fontSize: 18,
@@ -328,32 +305,53 @@ class _DeliveryNoteList
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
+
+                                                      IconButton(
+                                                        icon: const Icon(Icons.arrow_forward_ios, size: 16),
+                                                        onPressed: () {
+                                                          // ...
+                                                        },
+                                                      ),
+                                                    ],
                                                   ),
-                                                  IconButton(
-                                                    icon: const Icon(Icons.arrow_forward_ios, size: 20),
-                                                    onPressed: () {
-                                                      // ...
-                                                    },
-                                                  ),
-                                                ],
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
-                                      );
-                                    },
-                                  )),
-                            ]),
+                                      )
+
+
+                                  );
+                                },
+                              )
                           ),
+                          SizedBox(height: 40.0),
+                        ]
+
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              )
-            ],
-          )),
+                ],
+              ),
+            ),
+          ),
+        ):
+        Center(
+          child: Padding(
+              padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
+              child: Text(
+                'Items not found',
+                style: TextStyle(
+                    fontSize: 20,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Poppins-Semibold'),
+              )),
+
+        ),
+      ),
     );
   }
 }

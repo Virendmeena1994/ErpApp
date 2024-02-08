@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -17,28 +16,30 @@ class CreatePriceRule extends StatefulWidget {
   final PricingRuleModel? priceListModel;
   final int? index;
 
-  const CreatePriceRule({Key? key,@required this.priceListModel,@required this.index}) : super(key: key);
+  const CreatePriceRule(
+      {Key? key, @required this.priceListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreatePriceRule createState() => _CreatePriceRule(this.priceListModel,this.index);
+  _CreatePriceRule createState() =>
+      _CreatePriceRule(this.priceListModel, this.index);
 }
 
 class _CreatePriceRule extends State<CreatePriceRule> {
-   PricingRuleModel? priceListModel;
+  PricingRuleModel? priceListModel;
   int? index;
-  _CreatePriceRule(this.priceListModel,this.index);
+  _CreatePriceRule(this.priceListModel, this.index);
 
   String initialValue = 'Apply On';
   String userTypeId = '99';
 
   String initialUnit = 'Product';
   String unitId = '99';
-  bool checkTerms=false;
-  bool _isLoading=true;
+  bool checkTerms = false;
+  bool _isLoading = true;
 
-  String strLoginId="";
-  String strLoginUserType="";
-
+  String strLoginId = "";
+  String strLoginUserType = "";
 
   var itemListName = [
     'Apply On',
@@ -67,46 +68,38 @@ class _CreatePriceRule extends State<CreatePriceRule> {
   ];
 
   late var ruleName = TextEditingController();
-  bool strEditStatus=false;
-  bool strCreateStatus=false;
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
   var itemNumber;
-  String strToken='';
-  String strUserID='';
+  String strToken = '';
+  String strUserID = '';
   var bodyCreate;
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
-
   }
-
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
-    strEditStatus= prefs.getBool('editStatus')??false;
-    strCreateStatus= prefs.getBool('createStatus')??false;
-    if(strEditStatus==true){
-
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+    if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      initialValue = priceListModel?.data?.response?[itemNumber].applyOn??"";
-      initialUnit = priceListModel?.data?.response?[itemNumber].priceOrProductDiscount??"";
-      ruleName.text = priceListModel?.data?.response?[itemNumber].title??"";
+      initialValue = priceListModel?.data?.response?[itemNumber].applyOn ?? "";
+      initialUnit =
+          priceListModel?.data?.response?[itemNumber].priceOrProductDiscount ??
+              "";
+      ruleName.text = priceListModel?.data?.response?[itemNumber].title ?? "";
     }
 
-
-    setState(() {
-
-    });
+    setState(() {});
   }
 
-
-
   Future<void> createRule() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -119,99 +112,75 @@ class _CreatePriceRule extends State<CreatePriceRule> {
           );
         });
 
+    if (initialValue == 'Item Code') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "items": [
+            {"idx": 1, "item_code": "002", "uom": "Nos"}
+          ]
+        }
+      };
+    }
 
+    if (initialValue == 'Item Group') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "item_groups": [
+            {"idx": 1, "item_group": "All Item Groups"}
+          ]
+        }
+      };
+    }
 
-
-
-
-     if(initialValue=='Item Code'){
-
-       bodyCreate =  {
-
-         "sid": strToken,
-         "user_id": strUserID,
-         "data":{
-           "title": ruleName.text,
-           "disable": "0",
-           "apply_on": initialValue,
-           "price_or_product_discount": initialUnit,
-           "selling": 1,
-           "buying": 0,
-           "company": "QSS Mobile App",
-           "items": [
-             {
-               "idx": 1,
-               "item_code": "002",
-               "uom": "Nos"
-             }
-           ]
-         }
-       };
-
-     }
-
-     if(initialValue=='Item Group'){
-       bodyCreate =  {
-
-         "sid": strToken,
-         "user_id": strUserID,
-         "data":{
-           "title": ruleName.text,
-           "disable": "0",
-           "apply_on": initialValue,
-           "price_or_product_discount": initialUnit,
-           "selling": 1,
-           "buying": 0,
-           "company": "QSS Mobile App",
-           "item_groups": [
-             {
-               "idx": 1,
-               "item_group": "All Item Groups"
-             }
-           ]
-         }
-       };
-     }
-
-     if(initialValue=='Brand'){
-       bodyCreate =  {
-
-         "sid": strToken,
-         "user_id": strUserID,
-         "data":{
-           "title": ruleName.text,
-           "disable": "0",
-           "apply_on": initialValue,
-           "price_or_product_discount": initialUnit,
-           "selling": 1,
-           "buying": 0,
-           "company": "QSS Mobile App",
-           "brands": [
-             {
-               "idx": 1,
-               "brand": "sad"
-             }
-           ]
-
-         }
-       };
-     }
+    if (initialValue == 'Brand') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "brands": [
+            {"idx": 1, "brand": "sad"}
+          ]
+        }
+      };
+    }
     print(BaseURL.createPriceRule);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.createPriceRule,
-      data:jsonEncode(bodyCreate),
+    Response response = await dio.post(BaseURL.createPriceRule,
+        data: jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
-
+        ));
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -230,17 +199,13 @@ class _CreatePriceRule extends State<CreatePriceRule> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   Future<void> deleteItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -255,30 +220,26 @@ class _CreatePriceRule extends State<CreatePriceRule> {
 
     print(BaseURL.deleteItem);
 
-    var body =  {
+    var body = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":
-      {
-        "name": priceListModel?.data?.response?[itemNumber].name??"",
+      "data": {
+        "name": priceListModel?.data?.response?[itemNumber].name ?? "",
         "doctype": "Pricing Rule",
       },
-
     };
     print(body);
 
     Dio dio = Dio();
-    Response response = await dio.delete(
-        BaseURL.deleteItem,
-        data:jsonEncode(body),
+    Response response = await dio.delete(BaseURL.deleteItem,
+        data: jsonEncode(body),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
+        ));
+    try {
       var resData = response.data['data'];
       print(resData);
       var strStatus = resData['status'];
@@ -294,25 +255,19 @@ class _CreatePriceRule extends State<CreatePriceRule> {
         );
         Navigator.of(context).pop();
       } else {
-
-
         Fluttertoast.showToast(
           msg: "Cannot Delete Because Rule Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       Navigator.pop(context);
       print(e.message);
-
     }
   }
 
   Future<void> updateItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -327,37 +282,31 @@ class _CreatePriceRule extends State<CreatePriceRule> {
 
     print(BaseURL.updateShippingRule);
 
-    var body =  {
+    var body = {
       "sid": strToken,
-      "user_id":strUserID,
+      "user_id": strUserID,
       "data": {
-        "name": priceListModel?.data?.response?[itemNumber].name??"",
+        "name": priceListModel?.data?.response?[itemNumber].name ?? "",
         "title": ruleName.text,
         "apply_on": initialValue,
         "price_or_product_discount": initialUnit,
         "selling": 1,
         "buying": 0,
         "company": "QSS Mobile App"
-
-
       }
-
     };
     print(body);
 
     Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.updatePriceRule,
-      data:jsonEncode(body),
+    Response response = await dio.post(BaseURL.updatePriceRule,
+        data: jsonEncode(body),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
-
+        ));
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -376,13 +325,12 @@ class _CreatePriceRule extends State<CreatePriceRule> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -392,7 +340,7 @@ class _CreatePriceRule extends State<CreatePriceRule> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -407,74 +355,74 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Create Price Rule',
+            title: Text(
+              'Create Pricing Rule',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 0),
+              Padding(
+                padding: EdgeInsets.only(top: 0),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 20.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-
                           Container(
                             height: 50,
                             child: TextField(
                               controller: ruleName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Price Rule'),
                             ),
                           ),
-
-
                           const SizedBox(height: 10.0),
-
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color:Colors.black38),
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                border: Border.all(color: Colors.black38),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
                                 isExpanded: true,
                                 iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
+                                style: TextStyle(
+                                    color: Colors.black, fontSize: 16),
                                 dropdownColor: Colors.white,
                                 focusColor: Colors.black,
                                 value: initialValue,
-                                icon: Icon(Icons.keyboard_arrow_down,color: Colors.black,),
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: Colors.black,
+                                ),
                                 items: itemListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
+                                  return DropdownMenuItem(
+                                      value: items, child: Text(items));
                                 }).toList(),
                                 onChanged: (String? newValue) {
                                   setState(() {
-                                    initialValue = newValue??'';
+                                    initialValue = newValue ?? '';
 
-                                    for(int i=0;i<itemListName.length;i++){
-                                      if(initialValue==itemListName[i]){
-                                        userTypeId=itemListId[i];
+                                    for (int i = 0;
+                                        i < itemListName.length;
+                                        i++) {
+                                      if (initialValue == itemListName[i]) {
+                                        userTypeId = itemListId[i];
                                       }
                                     }
                                     print(initialValue);
@@ -484,35 +432,41 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color:Colors.black38),
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                border: Border.all(color: Colors.black38),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
                                 isExpanded: true,
                                 iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
+                                style: TextStyle(
+                                    color: Colors.black, fontSize: 16),
                                 dropdownColor: Colors.white,
                                 focusColor: Colors.black,
                                 value: initialUnit,
-                                icon: Icon(Icons.keyboard_arrow_down,color: Colors.black,),
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: Colors.black,
+                                ),
                                 items: unitListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
+                                  return DropdownMenuItem(
+                                      value: items, child: Text(items));
                                 }).toList(),
                                 onChanged: (String? newValue) {
                                   setState(() {
-                                    initialUnit = newValue??'';
+                                    initialUnit = newValue ?? '';
 
-                                    for(int i=0;i<unitListName.length;i++){
-                                      if(initialUnit==unitListName[i]){
-                                        unitId=unitListId[i];
+                                    for (int i = 0;
+                                        i < unitListName.length;
+                                        i++) {
+                                      if (initialUnit == unitListName[i]) {
+                                        unitId = unitListId[i];
                                       }
                                     }
                                     print(initialUnit);
@@ -523,7 +477,7 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-                         /* Container(
+                          /* Container(
                             height: 50,
                             child: TextField(
 
@@ -537,8 +491,6 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                           ),
                           const SizedBox(height: 20.0),
 */
-
-
 
                           Visibility(
                             visible: strCreateStatus,
@@ -562,7 +514,8 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                                     // primary: Colors.purple,
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(25)),
+                                        borderRadius:
+                                            BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
                                     createRule();
@@ -596,19 +549,20 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                                         // primary: Colors.purple,
                                         primary: appColor,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {
                                           updateItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
-                                SizedBox(width: 20,),
+                                SizedBox(
+                                  width: 20,
+                                ),
                                 Padding(
                                   padding: EdgeInsets.only(top: 30),
                                   child: Container(
@@ -629,24 +583,21 @@ class _CreatePriceRule extends State<CreatePriceRule> {
                                         // primary: Colors.purple,
                                         primary: Colors.grey,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
-
                                         setState(() {
                                           deleteItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
                               ],
                             ),
                           )
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

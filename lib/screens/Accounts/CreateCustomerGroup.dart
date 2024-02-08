@@ -1,5 +1,6 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Accounts/models/CustomerGroupListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,13 +11,25 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateCustomerGroup extends StatefulWidget {
-  const CreateCustomerGroup({Key? key}) : super(key: key);
+  final CustomerGroupListModel? customerGroupList;
+  final int? index;
+
+  const CreateCustomerGroup(
+      {Key? key, @required this.customerGroupList, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateCustomerGroup createState() => _CreateCustomerGroup();
+  _CreateCustomerGroup createState() =>
+      _CreateCustomerGroup(this.customerGroupList, this.index);
 }
 
 class _CreateCustomerGroup extends State<CreateCustomerGroup> {
+
+  CustomerGroupListModel? customerGroupList;
+  int? index;
+
+  _CreateCustomerGroup(this.customerGroupList, this.index);
+
 
   String initialComp = 'Select Company';
   String compId = '99';

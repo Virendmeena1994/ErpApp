@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -16,42 +15,48 @@ import 'models/ItemGroupModel.dart';
 import 'models/ItemListModel.dart';
 
 class CreateItemScreen extends StatefulWidget {
-   final ItemListModel? itemListModel;
-   final int? index;
-  const CreateItemScreen({Key? key,@required this.itemListModel,@required this.index}) : super(key: key);
+  final ItemListModel? itemListModel;
+  final int? index;
+
+  const CreateItemScreen(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateItemScreen createState() => _CreateItemScreen(this.itemListModel,this.index);
+  _CreateItemScreen createState() =>
+      _CreateItemScreen(this.itemListModel, this.index);
 }
 
 class _CreateItemScreen extends State<CreateItemScreen> {
   ItemListModel? itemListModel;
   int? index;
-  _CreateItemScreen(this.itemListModel,this.index);
-  String? initialValue='Select Group';
+
+  _CreateItemScreen(this.itemListModel, this.index);
+
+  String? initialValue = 'Select Group';
   String userTypeId = '99';
 
   String initialUnit = 'Select Unit';
   String unitId = '99';
-  bool checkTerms=false;
+  bool checkTerms = false;
   int? strMaintainStock;
-  bool _isLoading=true;
+  bool _isLoading = true;
+  bool strOpeningStatus = false;
 
-  String strLoginId="";
-  String strLoginUserType="";
+  String strLoginId = "";
+  String strLoginUserType = "";
 
   ItemGroupModel? itemGroupModel;
   ItemUnit? itemUnit;
 
   late var itemName = TextEditingController();
-  TextEditingController openingStock = TextEditingController(text: 0.toString());
-  TextEditingController valRate = TextEditingController(text: 0.toString());
-  bool? valuationRate=false;
-
-
+  var openingStock = TextEditingController();
+  var valRate = TextEditingController();
+  var valOpeningRate = TextEditingController();
+  bool? valuationRate = false;
 
   var itemListName = [
-  'Select Group',
+    'Select Group',
   ];
 
   var itemListId = [
@@ -66,62 +71,69 @@ class _CreateItemScreen extends State<CreateItemScreen> {
     '99',
   ];
 
-
-  String strToken='';
-  String strUserID='';
-  bool strEditStatus=false;
-  bool strCreateStatus=false;
+  late int? getOpeningval;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
   var itemNumber;
-
+  var jsonCreatebody;
 
   @override
   void initState() {
     super.initState();
     getStringValuesSF();
+    openingStock.addListener(() {
+      getOpeningval = int.tryParse(openingStock.text);
+      print('Virend Meena');
+      print(getOpeningval);
+
+      setState(() {
+        if (getOpeningval! < 1) {
+          strOpeningStatus = false;
+        } else {
+          strOpeningStatus = true;
+        }
+      });
+    });
   }
 
-
-
-
+  @override
+  void dispose() {
+    // Clean up the controller when the Widget is disposed
+    openingStock.dispose();
+    super.dispose();
+  }
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
-    strEditStatus= prefs.getBool('editStatus')??false;
-    strCreateStatus= prefs.getBool('createStatus')??false;
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
 
-    if(strEditStatus==true){
-
+    if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      itemName.text = itemListModel?.data?.response?[itemNumber].itemName??"";
-      initialValue = itemListModel?.data?.response?[itemNumber].itemGroup??"";
-      initialUnit = itemListModel?.data?.response?[itemNumber].stockUom??"";
-      if(itemListModel?.data?.response?[itemNumber].isStockItem==1){
-        checkTerms=true;
+      itemName.text = itemListModel?.data?.response?[itemNumber].itemName ?? "";
+      initialValue = itemListModel?.data?.response?[itemNumber].itemGroup ?? "";
+      initialUnit = itemListModel?.data?.response?[itemNumber].stockUom ?? "";
+      if (itemListModel?.data?.response?[itemNumber].isStockItem == 1) {
+        checkTerms = true;
+      } else {
+        checkTerms = false;
       }
-      else{
-        checkTerms=false;
-      }
-      initialUnit = itemListModel?.data?.response?[itemNumber].stockUom??"";
-      openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
+      initialUnit = itemListModel?.data?.response?[itemNumber].stockUom ?? "";
+      openingStock.text =
+          itemListModel?.data?.response?[itemNumber].openingStock.toString() ??
+              '0';
     }
 
     getItemGroup();
     getUnits();
-
-
-
-
   }
 
-
-
-
   Future<void> deleteItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -135,32 +147,28 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         });
 
     print(BaseURL.deleteItem);
-    print(itemListModel?.data?.response?[itemNumber].name??"");
+    print(itemListModel?.data?.response?[itemNumber].name ?? "");
 
-    var body =  {
+    var body = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":
-      {
-        "name": itemListModel?.data?.response?[itemNumber].name??"",
+      "data": {
+        "name": itemListModel?.data?.response?[itemNumber].name ?? "",
         "doctype": "Item",
       },
-
     };
     print(body);
 
     Dio dio = Dio();
-    Response response = await dio.delete(
-      BaseURL.deleteItem,
-      data:jsonEncode(body),
+    Response response = await dio.delete(BaseURL.deleteItem,
+        data: jsonEncode(body),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
+        ));
+    try {
       var resData = response.data['data'];
       print(resData);
       var strStatus = resData['status'];
@@ -176,24 +184,19 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         );
         Navigator.of(context).pop();
       } else {
-
-
         Fluttertoast.showToast(
           msg: "Cannot Delete Because Item Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       Navigator.pop(context);
       print(e.message);
-
     }
   }
+
   Future<void> updateItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -208,30 +211,27 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
     print(BaseURL.updateItem);
 
-    var body =  {
+    var body = {
       "sid": strToken,
-      "data":
-      {
-        "name": itemListModel?.data?.response?[itemNumber].name??"",
+      "data": {
+        "name": itemListModel?.data?.response?[itemNumber].name ?? "",
         "item_name": itemName.text,
         "item_group": initialValue,
         "stock_uom": initialUnit,
-       /* "is_stock_item": strMaintainStock,*/
+        /* "is_stock_item": strMaintainStock,*/
         "is_stock_item": 1,
         "opening_stock": openingStock.text,
         "company": "QSS Mobile App"
       },
-
     };
     print(body);
 
     Dio dio = Dio();
     Response response = await dio.post(
       BaseURL.updateItem,
-      data:jsonEncode(body),
+      data: jsonEncode(body),
     );
-    try{
-
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -243,20 +243,14 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           gravity: ToastGravity.BOTTOM,
         );
         Navigator.of(context).pop();
-      } else {
-
-      }
-    }
-    on DioError catch (e) {
+      } else {}
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   Future<void> createItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -271,35 +265,44 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
     print(BaseURL.createItem);
 
-    var body =  {
-      "sid": strToken,
-      "data":
-      {
-        "item_name": itemName.text,
-        "item_group": initialValue,
-        "stock_uom": initialUnit,
-        "company": "QSS Mobile App",
-        "valuation_rate": valRate.text,
-        "opening_stock": openingStock.text,
-      },
+    if (getOpeningval == 0) {
+      jsonCreatebody = {
+        "sid": strToken,
+        "data": {
+          "item_name": itemName.text,
+          "item_group": initialValue,
+          "stock_uom": initialUnit,
+          "company": "QSS Mobile App",
+          /* "valuation_rate": valRate.text,
+          "opening_stock": openingStock.text,*/
+        },
+      };
+    } else {
+      jsonCreatebody = {
+        "sid": strToken,
+        "data": {
+          "item_name": itemName.text,
+          "item_group": initialValue,
+          "stock_uom": initialUnit,
+          "company": "QSS Mobile App",
+          "valuation_rate": valOpeningRate.text,
+          "opening_stock": openingStock.text,
+        },
+      };
+    }
 
-    };
-
-    print(body);
+    print(jsonCreatebody);
 
     Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.createItem,
-      data:jsonEncode(body),
+    Response response = await dio.post(BaseURL.createItem,
+        data: jsonEncode(jsonCreatebody),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
-
+        ));
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -318,32 +321,28 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
   }
 
   Future<void> getItemGroup() async {
-
     Dio dio = Dio();
     Response response = await dio.get(
-     // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemGroup+'sid='+strToken,
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemGroup + 'sid=' + strToken,
     );
-    try{
+    try {
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
-            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
-            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
-
+          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
+            itemListName.add(itemGroupModel?.data?.response?[i].label ?? '');
+            itemListId.add(itemGroupModel?.data?.response?[i].value ?? '');
           }
           _isLoading = false;
         });
@@ -352,32 +351,28 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           _isLoading = false;
         });
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   Future<void> getUnits() async {
-
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getUnits+'sid='+strToken,
+      BaseURL.getUnits + 'sid=' + strToken,
     );
-    try{
+    try {
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemUnit = ItemUnit.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemUnit!.data!.response!.length;i++){
-            unitListName.add(itemUnit?.data?.response?[i].label??'');
-            unitListId.add(itemUnit?.data?.response?[i].value??'');
-
+          for (var i = 0; i < itemUnit!.data!.response!.length; i++) {
+            unitListName.add(itemUnit?.data?.response?[i].label ?? '');
+            unitListId.add(itemUnit?.data?.response?[i].value ?? '');
           }
           _isLoading = false;
         });
@@ -386,13 +381,12 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           _isLoading = false;
         });
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -402,7 +396,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -417,63 +411,56 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Create Item',
+            title: Text(
+              'Create Item',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 0),
+              Padding(
+                padding: EdgeInsets.only(top: 0),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 20.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-
                           Container(
                             height: 50,
                             child: TextField(
                               controller: itemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Item Name'),
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
-
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: itemListName,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
@@ -483,27 +470,23 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                               selectedItem: initialValue,
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
-
-
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: unitListName,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
@@ -517,38 +500,19 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                           Container(
                             height: 50,
                             child: TextField(
-                                   controller: openingStock,
-                              keyboardType: TextInputType.phone,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: appColor)
-                                  ),
-                                  labelText: 'Opening Stock'),
-                                onChanged:(val){
-                                  setState((){});
-                                  var myInt = int.parse(val);
-                                  assert(myInt is int);
-                                  print(myInt); // 12345
-                                 /* if(myInt<1){
-
-                                    setState(() {
-                                      strEditStatus=true;
-                                    });
-
-                                  }
-                                  else{
-                                    setState(() {
-                                      strEditStatus=false;
-                                    });
-
-                                  }*/
-                                }
-                            ),
+                                controller: openingStock,
+                                keyboardType: TextInputType.phone,
+                                decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                        borderSide:
+                                            BorderSide(color: appColor)),
+                                    labelText: 'Opening Stock'),
+                                onChanged: (val) {
+                                  setState(() {});
+                                }),
                           ),
 
-
-
-                          const SizedBox(height: 20.0),
+                          /* const SizedBox(height: 20.0),
                           Visibility(
                             visible: strCreateStatus,
                             child: Container(
@@ -563,12 +527,27 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                     labelText: 'Valuation Rate'),
                               ),
                             ),
+                          ),*/
+
+                          const SizedBox(height: 20.0),
+                          Visibility(
+                            visible: strOpeningStatus,
+                            child: Container(
+                              height: 50,
+                              child: TextField(
+                                controller: valOpeningRate,
+                                keyboardType: TextInputType.phone,
+                                decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                        borderSide:
+                                            BorderSide(color: appColor)),
+                                    labelText: 'Valuation Rate'),
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 20.0),
 
-
-
-                         /* Container(
+                          /* Container(
                             height: 50,
                             child: TextField(
 
@@ -583,35 +562,33 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                           const SizedBox(height: 10.0),*/
 
                           Padding(
-                            padding: const EdgeInsets.only(right: 0),
-                            child: CheckboxListTile(
-                              checkColor:Colors.white,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                "Maintain Stock",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                  fontFamily: 'Roboto',
-                                  fontWeight: FontWeight.w300,
+                              padding: const EdgeInsets.only(right: 0),
+                              child: CheckboxListTile(
+                                checkColor: Colors.white,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  "Maintain Stock",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.black,
+                                    fontFamily: 'Roboto',
+                                    fontWeight: FontWeight.w300,
+                                  ),
                                 ),
-                              ),
-                              value: checkTerms,
-                              onChanged: (newValue) {
-                                setState(() {
-                                  checkTerms = newValue ?? true;
-                                  if(checkTerms==true){
-                                    strMaintainStock=1;
-                                  }
-                                  else{
-                                    strMaintainStock=0;
-                                  }
-                                });
-                              },
-                              controlAffinity: ListTileControlAffinity
-                                  .leading, //  <-- leading Checkbox
-                            )
-                          ),
+                                value: checkTerms,
+                                onChanged: (newValue) {
+                                  setState(() {
+                                    checkTerms = newValue ?? true;
+                                    if (checkTerms == true) {
+                                      strMaintainStock = 1;
+                                    } else {
+                                      strMaintainStock = 0;
+                                    }
+                                  });
+                                },
+                                controlAffinity: ListTileControlAffinity
+                                    .leading, //  <-- leading Checkbox
+                              )),
                           Visibility(
                             visible: strCreateStatus,
                             child: Padding(
@@ -634,7 +611,8 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                     // primary: Colors.purple,
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10)),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
                                   ),
                                   onPressed: () {
                                     createItem();
@@ -668,19 +646,20 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                         // primary: Colors.purple,
                                         primary: appColor,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {
                                           updateItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
-                                SizedBox(width: 20,),
+                                SizedBox(
+                                  width: 20,
+                                ),
                                 Padding(
                                   padding: EdgeInsets.only(top: 30),
                                   child: Container(
@@ -701,24 +680,21 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                                         // primary: Colors.purple,
                                         primary: Colors.grey,
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
-
                                         setState(() {
                                           deleteItem();
                                         });
-
                                       },
                                     ),
                                   ),
                                 ),
-
                               ],
                             ),
                           )
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

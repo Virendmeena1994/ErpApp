@@ -1,5 +1,6 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Accounts/models/CostCenterListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,14 +11,26 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateCostCenter extends StatefulWidget {
-  const CreateCostCenter({Key? key}) : super(key: key);
+  final CostCenterListModel? costCenterListModel;
+  final int? index;
+
+  const CreateCostCenter(
+      {Key? key, @required this.costCenterListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateCostCenter createState() => _CreateCostCenter();
+  _CreateCostCenter createState() =>
+      _CreateCostCenter(this.costCenterListModel, this.index);
 }
 
 class _CreateCostCenter extends State<CreateCostCenter> {
 
+  CostCenterListModel? costCenterListModel;
+  int? index;
+
+  _CreateCostCenter(this.costCenterListModel, this.index);
+
+  
   String initialComp = 'Select Company';
   String compId = '99';
   String initialUnit = 'Parent Cost Center';

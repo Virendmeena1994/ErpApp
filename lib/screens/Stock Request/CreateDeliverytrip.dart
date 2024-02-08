@@ -12,18 +12,25 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import './Models/DeliveryTripListModel.dart';
 
 class CreateDeliverytrip extends StatefulWidget {
-  const CreateDeliverytrip({Key? key}) : super(key: key);
+  final DeliveryTripListModel? itemListModel;
+  final int? index;
 
-
+  const CreateDeliverytrip(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateDeliverytrip createState() => _CreateDeliverytrip();
+  _CreateDeliverytrip createState() =>
+      _CreateDeliverytrip(this.itemListModel, this.index);
 }
 
 class _CreateDeliverytrip extends State<CreateDeliverytrip> {
-
+  DeliveryTripListModel? itemListModel;
+  int? index;
+  _CreateDeliverytrip(this.itemListModel, this.index);
 
   String initialComp = 'Select Company';
   String compId = '99';
@@ -42,7 +49,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     '99',
   ];
 
-
   String initialDriver = 'Driver';
   String driverId = '99';
 
@@ -55,10 +61,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     '99',
     '98',
   ];
-
-
-
-
 
   String initialVehicle = 'Vehicle';
   String vehicleId = '99';
@@ -73,8 +75,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     '98',
   ];
 
-
-
   String initialAddress = 'Address';
   String addressId = '99';
 
@@ -87,9 +87,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     '99',
     '98',
   ];
-
-
-
 
   List<DataRow> _rowList = [];
   void _addRow() {
@@ -104,15 +101,16 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
         DataCell(Center(child: Text('3'))),
         DataCell(Center(child: Text('5'))),
         DataCell(Center(child: Text('3'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryTripLocation()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => AddDeliveryTripLocation()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
+
   void _removeRow() {
     // Built in Flutter Method.
     setState(() {
@@ -121,6 +119,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
       _rowList.removeAt(2);
     });
   }
+
   @override
   void initState() {
     super.initState();
@@ -231,7 +230,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
 
   }*/
 
-
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -284,29 +282,32 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                 color: Colors.white,
                                 border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
                                 isExpanded: true,
                                 iconEnabledColor: Colors.white,
-                                style: TextStyle(color: Colors.black, fontSize: 16),
+                                style: TextStyle(
+                                    color: Colors.black, fontSize: 16),
                                 dropdownColor: Colors.white,
                                 focusColor: Colors.black,
                                 value: initialComp,
-                                icon: Icon(Icons.keyboard_arrow_down,
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down,
                                   color: Colors.black,
                                 ),
                                 items: compListName.map((String items) {
-                                  return DropdownMenuItem(value: items, child: Text(items));
+                                  return DropdownMenuItem(
+                                      value: items, child: Text(items));
                                 }).toList(),
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     initialComp = newValue ?? '';
 
                                     for (int i = 0;
-                                    i < compListName.length;
-                                    i++) {
+                                        i < compListName.length;
+                                        i++) {
                                       if (initialComp == compListName[i]) {
                                         compId = compListId[i];
                                       }
@@ -319,7 +320,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           Card(
                             elevation: 1,
                             //color: Colors.greenAccent[100],
@@ -344,52 +344,78 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                     ), //Text
                                     const SizedBox(height: 20),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Expanded(
-                                          child:  Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 10),
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: 10),
                                             decoration: BoxDecoration(
                                                 color: Colors.white,
-                                                border: Border.all(color: Colors.black38),
-                                                borderRadius:
-                                                BorderRadius.all(Radius.circular(3))),
-                                            margin: EdgeInsets.symmetric(horizontal: 0),
+                                                border: Border.all(
+                                                    color: Colors.black38),
+                                                borderRadius: BorderRadius.all(
+                                                    Radius.circular(3))),
+                                            margin: EdgeInsets.symmetric(
+                                                horizontal: 0),
                                             child: DropdownButtonHideUnderline(
                                               child: DropdownButton(
                                                 isExpanded: true,
                                                 iconEnabledColor: Colors.white,
-                                                style: TextStyle(color: Colors.black, fontSize: 16),
+                                                style: TextStyle(
+                                                    color: Colors.black,
+                                                    fontSize: 16),
                                                 dropdownColor: Colors.white,
                                                 focusColor: Colors.black,
                                                 value: initialDriver,
-                                                icon: Icon(Icons.keyboard_arrow_down,
+                                                icon: Icon(
+                                                  Icons.keyboard_arrow_down,
                                                   color: Colors.black,
                                                 ),
-                                                items: driverListName.map((String items) {
-                                                  var backgroundColor = (items.contains('Add New Driver')) ? Colors.blue : Colors.black;
-                                                  return DropdownMenuItem(value: items, child: Text(items,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      color: backgroundColor,
-                                                    ),));
+                                                items: driverListName
+                                                    .map((String items) {
+                                                  var backgroundColor =
+                                                      (items.contains(
+                                                              'Add New Driver'))
+                                                          ? Colors.blue
+                                                          : Colors.black;
+                                                  return DropdownMenuItem(
+                                                      value: items,
+                                                      child: Text(
+                                                        items,
+                                                        style: TextStyle(
+                                                          fontSize: 16,
+                                                          color:
+                                                              backgroundColor,
+                                                        ),
+                                                      ));
                                                 }).toList(),
                                                 onChanged: (String? newValue) {
                                                   setState(() {
-                                                    initialDriver = newValue ?? '';
+                                                    initialDriver =
+                                                        newValue ?? '';
 
-                                                    for (int i = 0; i < driverListName.length; i++) {
-                                                      if (initialDriver == driverListName[i]) {
-                                                        driverId = driverListId[i];
+                                                    for (int i = 0;
+                                                        i <
+                                                            driverListName
+                                                                .length;
+                                                        i++) {
+                                                      if (initialDriver ==
+                                                          driverListName[i]) {
+                                                        driverId =
+                                                            driverListId[i];
                                                       }
                                                     }
                                                     print(initialDriver);
                                                     print(driverId);
-                                                    if(initialDriver=='Add New Driver'){
+                                                    if (initialDriver ==
+                                                        'Add New Driver') {
                                                       showDialog(
                                                           context: context,
-                                                          builder: (BuildContext context) => driverPopup);
+                                                          builder: (BuildContext
+                                                                  context) =>
+                                                              driverPopup);
                                                     }
                                                   });
                                                 },
@@ -399,48 +425,74 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                         ),
                                         SizedBox(width: 10),
                                         Expanded(
-                                          child:  Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 10),
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: 10),
                                             decoration: BoxDecoration(
                                                 color: Colors.white,
-                                                border: Border.all(color: Colors.black38),
-                                                borderRadius:
-                                                BorderRadius.all(Radius.circular(3))),
-                                            margin: EdgeInsets.symmetric(horizontal: 0),
+                                                border: Border.all(
+                                                    color: Colors.black38),
+                                                borderRadius: BorderRadius.all(
+                                                    Radius.circular(3))),
+                                            margin: EdgeInsets.symmetric(
+                                                horizontal: 0),
                                             child: DropdownButtonHideUnderline(
                                               child: DropdownButton(
                                                 isExpanded: true,
                                                 iconEnabledColor: Colors.white,
-                                                style: TextStyle(color: Colors.black, fontSize: 16),
+                                                style: TextStyle(
+                                                    color: Colors.black,
+                                                    fontSize: 16),
                                                 dropdownColor: Colors.white,
                                                 focusColor: Colors.black,
                                                 value: initialVehicle,
-                                                icon: Icon(Icons.keyboard_arrow_down,
+                                                icon: Icon(
+                                                  Icons.keyboard_arrow_down,
                                                   color: Colors.black,
                                                 ),
-                                                items: vehicleListName.map((String items) {
-                                                  var backgroundColor = (items.contains('Add New Vehicle')) ? Colors.blue : Colors.black;
-                                                  return DropdownMenuItem(value: items, child: Text(items,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      color: backgroundColor,
-                                                    ),));
+                                                items: vehicleListName
+                                                    .map((String items) {
+                                                  var backgroundColor =
+                                                      (items.contains(
+                                                              'Add New Vehicle'))
+                                                          ? Colors.blue
+                                                          : Colors.black;
+                                                  return DropdownMenuItem(
+                                                      value: items,
+                                                      child: Text(
+                                                        items,
+                                                        style: TextStyle(
+                                                          fontSize: 16,
+                                                          color:
+                                                              backgroundColor,
+                                                        ),
+                                                      ));
                                                 }).toList(),
                                                 onChanged: (String? newValue) {
                                                   setState(() {
-                                                    initialVehicle = newValue ?? '';
+                                                    initialVehicle =
+                                                        newValue ?? '';
 
-                                                    for (int i = 0; i < vehicleListName.length; i++) {
-                                                      if (initialVehicle == vehicleListName[i]) {
-                                                        vehicleId = vehicleListId[i];
+                                                    for (int i = 0;
+                                                        i <
+                                                            vehicleListName
+                                                                .length;
+                                                        i++) {
+                                                      if (initialVehicle ==
+                                                          vehicleListName[i]) {
+                                                        vehicleId =
+                                                            vehicleListId[i];
                                                       }
                                                     }
                                                     print(initialVehicle);
                                                     print(vehicleId);
-                                                    if(initialVehicle=='Add New Vehicle'){
+                                                    if (initialVehicle ==
+                                                        'Add New Vehicle') {
                                                       showDialog(
                                                           context: context,
-                                                          builder: (BuildContext context) => vehiclePopup);
+                                                          builder: (BuildContext
+                                                                  context) =>
+                                                              vehiclePopup);
                                                     }
                                                   });
                                                 },
@@ -448,13 +500,12 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                             ),
                                           ),
                                         ),
-
                                       ],
                                     ),
                                     const SizedBox(height: 20.0),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Expanded(
                                           child: Container(
@@ -462,8 +513,8 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                             child: TextField(
                                               decoration: InputDecoration(
                                                   border: OutlineInputBorder(
-                                                      borderSide: BorderSide(color: kBlackColor)
-                                                  ),
+                                                      borderSide: BorderSide(
+                                                          color: kBlackColor)),
                                                   labelText: 'Name'),
                                             ),
                                           ),
@@ -475,64 +526,89 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                             child: TextField(
                                               decoration: InputDecoration(
                                                   border: OutlineInputBorder(
-                                                      borderSide: BorderSide(color: kBlackColor)
-                                                  ),
+                                                      borderSide: BorderSide(
+                                                          color: kBlackColor)),
                                                   labelText: 'Departure Time'),
                                             ),
                                           ),
                                         ),
-
                                       ],
                                     ),
                                     const SizedBox(height: 20.0),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Expanded(
-                                          child:  Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 10),
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: 10),
                                             decoration: BoxDecoration(
                                                 color: Colors.white,
-                                                border: Border.all(color: Colors.black38),
-                                                borderRadius:
-                                                BorderRadius.all(Radius.circular(3))),
-                                            margin: EdgeInsets.symmetric(horizontal: 0),
+                                                border: Border.all(
+                                                    color: Colors.black38),
+                                                borderRadius: BorderRadius.all(
+                                                    Radius.circular(3))),
+                                            margin: EdgeInsets.symmetric(
+                                                horizontal: 0),
                                             child: DropdownButtonHideUnderline(
                                               child: DropdownButton(
                                                 isExpanded: true,
                                                 iconEnabledColor: Colors.white,
-                                                style: TextStyle(color: Colors.black, fontSize: 16),
+                                                style: TextStyle(
+                                                    color: Colors.black,
+                                                    fontSize: 16),
                                                 dropdownColor: Colors.white,
                                                 focusColor: Colors.black,
                                                 value: initialAddress,
-                                                icon: Icon(Icons.keyboard_arrow_down,
+                                                icon: Icon(
+                                                  Icons.keyboard_arrow_down,
                                                   color: Colors.black,
                                                 ),
-                                                items: addressListName.map((String items) {
-                                                  var backgroundColor = (items.contains('Add New Address')) ? Colors.blue : Colors.black;
-                                                  return DropdownMenuItem(value: items, child: Text(items,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      color: backgroundColor,
-                                                    ),));
+                                                items: addressListName
+                                                    .map((String items) {
+                                                  var backgroundColor =
+                                                      (items.contains(
+                                                              'Add New Address'))
+                                                          ? Colors.blue
+                                                          : Colors.black;
+                                                  return DropdownMenuItem(
+                                                      value: items,
+                                                      child: Text(
+                                                        items,
+                                                        style: TextStyle(
+                                                          fontSize: 16,
+                                                          color:
+                                                              backgroundColor,
+                                                        ),
+                                                      ));
                                                 }).toList(),
                                                 onChanged: (String? newValue) {
                                                   setState(() {
-                                                    initialAddress = newValue ?? '';
+                                                    initialAddress =
+                                                        newValue ?? '';
 
-                                                    for (int i = 0; i < addressListName.length; i++) {
-                                                      if (initialAddress == addressListName[i]) {
-                                                        addressId = addressListId[i];
+                                                    for (int i = 0;
+                                                        i <
+                                                            addressListName
+                                                                .length;
+                                                        i++) {
+                                                      if (initialAddress ==
+                                                          addressListName[i]) {
+                                                        addressId =
+                                                            addressListId[i];
                                                       }
                                                     }
                                                     print(initialAddress);
                                                     print(addressId);
-                                                    if(initialAddress=='Add New Address'){
+                                                    if (initialAddress ==
+                                                        'Add New Address') {
                                                       showDialog(
                                                           context: context,
-                                                          builder: (BuildContext context) => addressPopup);
+                                                          builder: (BuildContext
+                                                                  context) =>
+                                                              addressPopup);
                                                     }
                                                   });
                                                 },
@@ -547,27 +623,23 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                             child: TextField(
                                               decoration: InputDecoration(
                                                   border: OutlineInputBorder(
-                                                      borderSide: BorderSide(color: kBlackColor)
-                                                  ),
+                                                      borderSide: BorderSide(
+                                                          color: kBlackColor)),
                                                   labelText: 'Total Distance'),
                                             ),
                                           ),
                                         ),
-
                                       ],
                                     ),
                                     const SizedBox(height: 10.0),
                                     //SizedBox
-                                   //Text
+                                    //Text
                                   ],
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
                           ),
-
                           const SizedBox(height: 20.0),
-
-
                           Card(
                             elevation: 1,
                             //color: Colors.greenAccent[100],
@@ -599,12 +671,16 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -613,7 +689,6 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                               DataColumn(
                                                 label: Text('Customer'),
                                               ),
-
                                               DataColumn(
                                                 label: Text('Address Name'),
                                               ),
@@ -626,27 +701,30 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                                 label: Text('Delivery Note'),
                                               ),
                                               DataColumn(
-                                                label: Text('Estimated Arrival'),
+                                                label:
+                                                    Text('Estimated Arrival'),
                                               ),
-
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowList)
-                                    ),//Text
+                                            rows: _rowList)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -668,13 +746,14 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -702,28 +781,25 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowList.removeLast();
-
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
                           ),
-
                           const SizedBox(height: 20.0),
                           Padding(
                             padding: EdgeInsets.only(top: 30),
@@ -762,35 +838,28 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     );
   }
 
-
-
   Dialog driverPopup = Dialog(
     child: Container(
       width: 360.0,
       height: 350.0,
       color: Colors.white,
       child: Column(
-
         children: <Widget>[
-
-
-        Container(
-        width: 360.0,
-        height: 50,
-        color: Colors.white,
-        child: Center(
-          child: Text(
-            'Driver',
-            style:
-            TextStyle(color: Colors.black, fontSize: 20.0),
+          Container(
+            width: 360.0,
+            height: 50,
+            color: Colors.white,
+            child: Center(
+              child: Text(
+                'Driver',
+                style: TextStyle(color: Colors.black, fontSize: 20.0),
+              ),
+            ),
           ),
-        ),
-      ),
-
-          Divider(height: 1,color: Colors.grey,),
-
-
-
+          Divider(
+            height: 1,
+            color: Colors.grey,
+          ),
           const SizedBox(height: 20.0),
           Padding(
             padding: const EdgeInsets.all(10.0),
@@ -799,8 +868,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: ' Full Name'),
               ),
             ),
@@ -813,14 +881,13 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Transporter'),
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: 40,left: 10,right: 10),
+            padding: EdgeInsets.only(top: 40, left: 10, right: 10),
             child: Container(
               // Your Button
               width: double.infinity,
@@ -855,10 +922,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
       height: 480.0,
       color: Colors.white,
       child: Column(
-
         children: <Widget>[
-
-
           Container(
             width: 360.0,
             height: 50,
@@ -866,14 +930,14 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
             child: Center(
               child: Text(
                 'Vehicle',
-                style:
-                TextStyle(color: Colors.black, fontSize: 20.0),
+                style: TextStyle(color: Colors.black, fontSize: 20.0),
               ),
             ),
           ),
-
-          Divider(height: 1,color: Colors.grey,),
-
+          Divider(
+            height: 1,
+            color: Colors.grey,
+          ),
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: Container(
@@ -881,8 +945,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'License Plate'),
               ),
             ),
@@ -895,13 +958,11 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Make'),
               ),
             ),
           ),
-
           SizedBox(width: 10),
           Padding(
             padding: const EdgeInsets.all(10.0),
@@ -910,15 +971,11 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Model'),
               ),
             ),
           ),
-
-
-
           SizedBox(width: 10),
           Padding(
             padding: const EdgeInsets.all(10.0),
@@ -927,15 +984,12 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Odometer Value (Last)'),
               ),
             ),
           ),
-
           SizedBox(width: 10),
-
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: Container(
@@ -943,14 +997,13 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Fuel UOM'),
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: 20,left: 10,right: 10),
+            padding: EdgeInsets.only(top: 20, left: 10, right: 10),
             child: Container(
               // Your Button
               width: double.infinity,
@@ -985,10 +1038,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
       height: 480.0,
       color: Colors.white,
       child: Column(
-
         children: <Widget>[
-
-
           Container(
             width: 360.0,
             height: 50,
@@ -996,14 +1046,14 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
             child: Center(
               child: Text(
                 'Address',
-                style:
-                TextStyle(color: Colors.black, fontSize: 20.0),
+                style: TextStyle(color: Colors.black, fontSize: 20.0),
               ),
             ),
           ),
-
-          Divider(height: 1,color: Colors.grey,),
-
+          Divider(
+            height: 1,
+            color: Colors.grey,
+          ),
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: Container(
@@ -1011,8 +1061,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Address Title'),
               ),
             ),
@@ -1025,13 +1074,11 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Address Line 1'),
               ),
             ),
           ),
-
           SizedBox(width: 10),
           Padding(
             padding: const EdgeInsets.all(10.0),
@@ -1040,15 +1087,11 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'City/Town'),
               ),
             ),
           ),
-
-
-
           SizedBox(width: 10),
           Padding(
             padding: const EdgeInsets.all(10.0),
@@ -1057,15 +1100,13 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
               child: TextField(
                 decoration: InputDecoration(
                     border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kBlackColor)
-                    ),
+                        borderSide: BorderSide(color: kBlackColor)),
                     labelText: 'Country'),
               ),
             ),
           ),
-
           Padding(
-            padding: EdgeInsets.only(top: 20,left: 10,right: 10),
+            padding: EdgeInsets.only(top: 20, left: 10, right: 10),
             child: Container(
               // Your Button
               width: double.infinity,

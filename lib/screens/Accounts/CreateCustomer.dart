@@ -1,5 +1,6 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Accounts/models/CustomerListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart';
@@ -12,13 +13,24 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateCustomer extends StatefulWidget {
-  const CreateCustomer({Key? key}) : super(key: key);
+  final CustomerListModel? customerList;
+  final int? index;
+
+  const CreateCustomer(
+      {Key? key, @required this.customerList, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateCustomer createState() => _CreateCustomer();
+  _CreateCustomer createState() =>
+      _CreateCustomer(this.customerList, this.index);
 }
 
 class _CreateCustomer extends State<CreateCustomer> {
+  CustomerListModel? customerList;
+  int? index;
+
+  _CreateCustomer(this.customerList, this.index);
+
   String initialValue = 'Select Series';
   String userTypeId = '99';
 
@@ -58,17 +70,10 @@ class _CreateCustomer extends State<CreateCustomer> {
     '99',
   ];
 
-
-
-
   @override
   void initState() {
     super.initState();
-
   }
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -248,10 +253,8 @@ class _CreateCustomer extends State<CreateCustomer> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -259,8 +262,8 @@ class _CreateCustomer extends State<CreateCustomer> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Name'),
                                   ),
                                 ),
@@ -272,20 +275,17 @@ class _CreateCustomer extends State<CreateCustomer> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Customer Group '),
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -293,13 +293,12 @@ class _CreateCustomer extends State<CreateCustomer> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Territory'),
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
                           const SizedBox(height: 20.0),

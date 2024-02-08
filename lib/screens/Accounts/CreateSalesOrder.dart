@@ -1,6 +1,7 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
+import 'package:erp_next_app/screens/Accounts/models/SalesOrderListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
@@ -17,13 +18,24 @@ import '../../services/BaseURL.dart';
 import 'AddPaymentTerm.dart';
 
 class CreateSalesOrder extends StatefulWidget {
-  const CreateSalesOrder({Key? key}) : super(key: key);
+  final SalesOrderListModel? salesOrderListModel;
+  final int? index;
+
+  const CreateSalesOrder(
+      {Key? key, @required this.salesOrderListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateSalesOrder createState() => _CreateSalesOrder();
+  _CreateSalesOrder createState() =>
+      _CreateSalesOrder(this.salesOrderListModel, this.index);
 }
 
 class _CreateSalesOrder extends State<CreateSalesOrder> {
+  SalesOrderListModel? salesOrderListModel;
+  int? index;
+
+  _CreateSalesOrder(this.salesOrderListModel, this.index);
+
   String initialValue = 'Select Series';
   String userTypeId = '99';
 
@@ -95,15 +107,13 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         DataCell(Center(child: Text('NOS'))),
         DataCell(Center(child: Text('3'))),
         DataCell(Center(child: Text('500'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          // Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
+
   void _addRowAddional() {
     // Built in Flutter Method.
     setState(() {
@@ -116,12 +126,9 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         DataCell(Center(child: Text('5'))),
         DataCell(Center(child: Text('1000'))),
         DataCell(Center(child: Text('1500'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteCharges()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          //  Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteCharges()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
@@ -138,16 +145,13 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         DataCell(Center(child: Text('30-11-2023'))),
         DataCell(Center(child: Text('Invoice'))),
         DataCell(Center(child: Text('3'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => AddPaymentTerm()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
-
 
   void _addRowSales() {
     // Built in Flutter Method.
@@ -160,12 +164,10 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         DataCell(Center(child: Text('10%'))),
         DataCell(Center(child: Text('5%'))),
         DataCell(Center(child: Text('2%'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddSalesTeam()));
-            },
-            Center(child: Text('Edit'))),
+        DataCell(showEditIcon: true, onTap: () {
+          Navigator.push(
+              context, MaterialPageRoute(builder: (context) => AddSalesTeam()));
+        }, Center(child: Text('Edit'))),
       ]));
     });
   }
@@ -190,8 +192,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       });
     }
   }
-
-
 
   @override
   void initState() {
@@ -303,7 +303,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
   }*/
 
-
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -356,7 +355,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                 color: Colors.white,
                                 border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
@@ -380,8 +379,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                     initialValue = newValue ?? '';
 
                                     for (int i = 0;
-                                    i < itemListName.length;
-                                    i++) {
+                                        i < itemListName.length;
+                                        i++) {
                                       if (initialValue == itemListName[i]) {
                                         userTypeId = itemListId[i];
                                       }
@@ -393,7 +392,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
@@ -401,7 +399,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                 color: Colors.white,
                                 border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
@@ -425,8 +423,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                     initialComp = newValue ?? '';
 
                                     for (int i = 0;
-                                    i < compListName.length;
-                                    i++) {
+                                        i < compListName.length;
+                                        i++) {
                                       if (initialComp == compListName[i]) {
                                         compId = compListId[i];
                                       }
@@ -445,7 +443,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                 color: Colors.white,
                                 border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
@@ -469,8 +467,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                     initialUnit = newValue ?? '';
 
                                     for (int i = 0;
-                                    i < unitListName.length;
-                                    i++) {
+                                        i < unitListName.length;
+                                        i++) {
                                       if (initialUnit == unitListName[i]) {
                                         unitId = unitListId[i];
                                       }
@@ -489,7 +487,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                 color: Colors.white,
                                 border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton(
@@ -513,8 +511,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                     initialOrder = newValue ?? '';
 
                                     for (int i = 0;
-                                    i < orderListName.length;
-                                    i++) {
+                                        i < orderListName.length;
+                                        i++) {
                                       if (orderListName == orderListName[i]) {
                                         orderId = orderListId[i];
                                       }
@@ -539,7 +537,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                     color: Colors.white,
                                     border: Border.all(color: Colors.black38),
                                     borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
+                                        BorderRadius.all(Radius.circular(3))),
                                 margin: EdgeInsets.symmetric(horizontal: 0),
                                 child: TextField(
                                   enabled: false,
@@ -554,20 +552,15 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                           color: kBlackColor),
                                       border: OutlineInputBorder(
                                           borderSide:
-                                          BorderSide(color: appColor)),
+                                              BorderSide(color: appColor)),
                                       labelText: fromDate),
                                 ),
                               ),
                             ),
                           ),
-
-
-
-
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -575,8 +568,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Currency'),
                                   ),
                                 ),
@@ -588,20 +581,17 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Price List'),
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
-
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
@@ -609,8 +599,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Quantity'),
                                   ),
                                 ),
@@ -622,13 +612,12 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                   child: TextField(
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Total '),
                                   ),
                                 ),
                               ),
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
@@ -663,12 +652,16 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -694,25 +687,27 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               DataColumn(
                                                 label: Text('Amount'),
                                               ),
-
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowList)
-                                    ),//Text
+                                            rows: _rowList)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -734,13 +729,14 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -765,14 +761,14 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowList.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
@@ -797,26 +793,25 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   // _addRow();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
                           ),
-
                           const SizedBox(height: 20.0),
                           Card(
                             elevation: 1,
@@ -849,12 +844,16 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -863,15 +862,12 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               DataColumn(
                                                 label: Text('Type'),
                                               ),
-
                                               DataColumn(
                                                 label: Text('Account Head'),
                                               ),
-
                                               DataColumn(
                                                 label: Text('Rate'),
                                               ),
-
                                               DataColumn(
                                                 label: Container(
                                                   child: Text('Amount'),
@@ -882,25 +878,27 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                   child: Text('Total'),
                                                 ),
                                               ),
-
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowListCost)
-                                    ),//Text
+                                            rows: _rowListCost)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -922,18 +920,18 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRowAddional();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                         SizedBox(
                                           width: 20,
                                         ),
@@ -957,22 +955,20 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowListCost.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
@@ -1010,12 +1006,16 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -1035,29 +1035,30 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                   child: Text('Invoice'),
                                                 ),
                                               ),
-
                                               DataColumn(
                                                 label: Text('Amount'),
                                               ),
-
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowListPayment)
-                                    ),//Text
+                                            rows: _rowListPayment)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -1079,19 +1080,21 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRowPayment();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
-                                        SizedBox(width: 20,),
+                                        SizedBox(
+                                          width: 20,
+                                        ),
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
@@ -1112,22 +1115,20 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowListPayment.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
@@ -1165,12 +1166,16 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                             showCheckboxColumn: false,
                                             sortAscending: true,
                                             border: const TableBorder(
-                                              top:  BorderSide(width: 1,color: Colors.grey),
-                                              left:  BorderSide(width: 1,color: Colors.grey),
-                                              right:  BorderSide(width: 1,color: Colors.grey),
-                                              bottom:  BorderSide(width: 1,color: Colors.grey),
-                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                              top: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              left: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              right: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              bottom: BorderSide(
+                                                  width: 1, color: Colors.grey),
+                                              verticalInside: BorderSide(
+                                                  width: 1, color: Colors.grey),
                                             ),
                                             columns: [
                                               DataColumn(
@@ -1190,25 +1195,27 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                   child: Text('Incentives'),
                                                 ),
                                               ),
-
                                               DataColumn(
                                                 label: IconButton(
                                                   iconSize: 20,
-                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  icon: const Icon(
+                                                    Icons.settings,
+                                                    color: Colors.black26,
+                                                  ),
                                                   onPressed: () {
                                                     // ...
                                                   },
                                                 ),
                                               ),
                                             ],
-                                            rows: _rowListSales)
-                                    ),//Text
+                                            rows: _rowListSales)), //Text
                                     const SizedBox(
                                       height: 10,
                                     ),
 
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -1230,18 +1237,21 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
                                                 setState(() {
                                                   _addRowSales();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-                                        SizedBox(width: 20,),
+                                        SizedBox(
+                                          width: 20,
+                                        ),
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
@@ -1262,29 +1272,26 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 // primary: Colors.purple,
                                                 primary: Colors.grey,
                                                 shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(25)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25)),
                                               ),
                                               onPressed: () {
-
                                                 setState(() {
                                                   _rowListSales.removeLast();
                                                 });
-
                                               },
                                             ),
                                           ),
                                         ),
-
                                       ],
-                                    )//SizedBox
-
+                                    ) //SizedBox
                                   ],
                                 ), //Column
                               ), //Padding
                             ), //SizedBox
                           ),
                           const SizedBox(height: 20.0),
-
                           Padding(
                             padding: EdgeInsets.only(top: 30),
                             child: Container(

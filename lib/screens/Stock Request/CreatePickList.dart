@@ -11,15 +11,26 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import './Models/PickListModel.dart';
 
 class CreatePickList extends StatefulWidget {
-  const CreatePickList({Key? key}) : super(key: key);
+   final PickListModel? itemListModel;
+    final int? index;
+
+  const CreatePickList(
+      {Key? key, @required this.itemListModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreatePickList createState() => _CreatePickList();
+  _CreatePickList createState() => _CreatePickList(this.itemListModel,this.index);
 }
 
 class _CreatePickList extends State<CreatePickList> {
+  PickListModel? itemListModel;
+  int? index;
+  _CreatePickList(this.itemListModel,this.index);
+  
+  
   String initialValue = 'Select Series';
   String userTypeId = '99';
 

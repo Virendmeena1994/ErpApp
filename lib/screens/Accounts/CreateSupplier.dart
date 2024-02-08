@@ -1,5 +1,7 @@
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
+import 'package:erp_next_app/screens/Accounts/models/SupplierListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,13 +13,26 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class CreateSupplier extends StatefulWidget {
-  const CreateSupplier({Key? key}) : super(key: key);
+  final SupplierListModel? supplierList;
+  final int? index;
+
+  const CreateSupplier(
+      {Key? key, @required this.supplierList, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateSupplier createState() => _CreateSupplier();
+  _CreateSupplier createState() =>
+      _CreateSupplier(this.supplierList, this.index);
+ 
 }
 
 class _CreateSupplier extends State<CreateSupplier> {
+  SupplierListModel? supplierList;
+  int? index;
+
+  _CreateSupplier(this.supplierList, this.index);
+
+  
   String initialValue = 'Select Series';
   String userTypeId = '99';
 

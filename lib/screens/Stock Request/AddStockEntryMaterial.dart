@@ -1,6 +1,7 @@
 
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,118 +10,183 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Items And Pricing/models/ItemGroupModel.dart';
 
 class AddStockEntryMaterial extends StatefulWidget {
-  const AddStockEntryMaterial({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemData = [];
+  final int? index;
+
+   AddStockEntryMaterial({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
-  _AddStockEntryMaterial createState() => _AddStockEntryMaterial();
+  _AddStockEntryMaterial createState() => _AddStockEntryMaterial(this.itemData, this.index);
 }
 
 class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
 
 
+  List<Map<String, dynamic>> itemData = [];
+  int? index;
 
+  _AddStockEntryMaterial(this.itemData, this.index);
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Required By';
 
   String accountRadio = "Is Finished";
-
   final account_tatus = ["Is Finished", "Is Scrap","Is Process"];
+
+  late var quantityController = TextEditingController();
+  late var uomController = TextEditingController();
+  late var stockUom = TextEditingController();
+  late var conversionFactor = TextEditingController();
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
+
+  String initialValue = 'Target Warehouse';
+  String userTypeId = '99';
+  var itemListName = [
+    'Target Warehouse',
+  ];
+
+  var itemListId = [
+    '99',
+  ];
+
+  String initialUnit = 'Source Warehouse';
+  String unitId = '99';
+
+  var unitListName = [
+    'Source Warehouse',
+  ];
+
+  var unitListId = [
+    '99'
+  ];
+  ItemGroupModel? itemGroupModel;
+
+  String initialItem = '99';
+  String itemId = 'Item Code';
+
+  var itemCodeName = [
+    '99',
+  ];
+
+  var itemCodeListId = [
+    'Item Code',
+  ];
+  late var itemName = TextEditingController();
+
+  String strIsFinished="0";
+  String strIsScrap="0";
+  String strIsProcess="0";
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
 
+    if(strEditAddOn==true){
+      initialValue=itemData[itemNumber]['t_warehouse'];
+      initialUnit=itemData[itemNumber]['s_warehouse'];
+      itemId=itemData[itemNumber]['item_code'];
+      itemName.text=itemData[itemNumber]['item_name'];
+      quantityController.text=itemData[itemNumber]['qty'].toString();
+      uomController.text=itemData[itemNumber]['uom'];
+      stockUom.text=itemData[itemNumber]['stock_uom'];
+      conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
+      strIsFinished=itemData[itemNumber]['is_finished_item'].toString();
+      strIsScrap=itemData[itemNumber]['is_scrap_item'].toString();
+      strIsProcess=itemData[itemNumber]['is_process_loss'].toString();
 
-
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
+      if(strIsProcess=="1"){
+       accountRadio="Is Process";
+      }
+      else if(strIsScrap=="1"){
+        accountRadio="Is Scrap";
+      }
+      else if(strIsFinished=="1"){
+        accountRadio="Is Finished";
+      }
+      else{
+        accountRadio="Is Finished";
       }
     }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+    getWarehouse();
+    getItemCode();
+    setState(() {});
+  }
+
+
+  Future<void> getWarehouse() async {
+
     Dio dio = Dio();
     Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getWareHouse+'sid='+strToken,
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
+            unitListName.add(itemGroupModel?.data?.response?[i].label??'');
+            unitListId.add(itemGroupModel?.data?.response?[i].value??'');
           }
-          _isLoading = false;
+
+        });
+      } else {
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> getItemCode() async {
+
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemCode+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemCodeName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemCodeListId.add(itemGroupModel?.data?.response?[i].value??'');
+
+          }
+
         });
       } else {
         setState(() {
-          _isLoading = false;
         });
       }
     }
@@ -129,30 +195,9 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
       print(e.response?.headers);
     }
 
-  }*/
-
-
-
-  Future<void> _selectDate(BuildContext context, int status) async {
-    final DateTime? picked = await showDatePicker(
-        context: context,
-        initialDate: selectedDate,
-        firstDate: DateTime(2015, 8),
-        lastDate: DateTime(2101));
-    if (picked != null && picked != selectedDate) {
-      setState(() {
-        selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
-        print(transactionDate.toString());
-        fromDate = transactionDate.toString();
-        /* if (status == 1) {
-          fromDate = transactionDate.toString();
-        } else {
-          toDate = transactionDate.toString();
-        }*/
-      });
-    }
   }
+
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -208,49 +253,121 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
 
                             children: [
                               Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Source Warehouse'),
+                                child:  Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: itemListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps: DropDownDecoratorProps(
+                                      textAlignVertical: TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        initialValue = value.toString();
+
+                                      });
+                                    },
+                                    selectedItem: initialValue,
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'Target Warehouse'),
+                              Expanded(child:   Container(
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                                margin: EdgeInsets.symmetric(horizontal: 0),
+                                child: DropdownSearch<String>(
+                                  items: unitListName,
+                                  popupProps: PopupProps.menu(
+                                    showSearchBox: true,
+                                  ),
+                                  dropdownButtonProps: DropdownButtonProps(
+                                    color: Colors.black,
+                                  ),
+                                  dropdownDecoratorProps: DropDownDecoratorProps(
+                                    textAlignVertical: TextAlignVertical.center,
+                                  ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      initialUnit = value.toString();
+
+                                    });
+                                  },
+                                  selectedItem: initialUnit,
                                 ),
-                              ))
+                              ),)
 
                             ],
+                          ),
+                          const SizedBox(height: 20.0),
+                          Container(
+
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: itemCodeListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  itemId = value.toString();
+                                  for(int i=0;i<itemCodeListId.length;i++){
+                                    if(itemId==itemCodeListId[i]){
+                                      initialItem=itemCodeName[i];
+                                    }
+                                  }
+
+                                  print(initialItem);
+                                  print(itemId);
+
+                                  setState(() {
+                                    itemName.text=initialItem;
+                                  });
+                                });
+                              },
+                              selectedItem: itemId,
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              readOnly: true,
+                              controller: itemName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Item Name'),
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
 
                             children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Item Code'),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 10),
                               Expanded(child:  Column(
                                 children: [
                                   RadioGroup<String>.builder(
@@ -278,7 +395,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                           ),
                           const SizedBox(height: 20.0),
 
-                          const SizedBox(height: 20.0),
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
 
@@ -287,6 +404,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: quantityController,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -299,6 +417,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                               Expanded(child:  Container(
                                 height: 50,
                                 child: TextField(
+                                  controller: uomController,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide: BorderSide(color: kBlackColor)
@@ -319,6 +438,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: stockUom,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -331,6 +451,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                               Expanded(child:  Container(
                                 height: 50,
                                 child: TextField(
+                                  controller: conversionFactor,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide: BorderSide(color: kBlackColor)
@@ -365,6 +486,47 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                 ),
                                 onPressed: () {
 
+
+
+
+
+                                  if(accountRadio=="Is Finished"){
+                                    strIsFinished='1';
+                                    strIsScrap='0';
+                                    strIsProcess='0';
+                                  }
+                                  else if(accountRadio=="Is Scrap"){
+                                    strIsFinished='0';
+                                    strIsScrap='1';
+                                    strIsProcess='0';
+                                  }
+                                  else{
+                                    strIsFinished='0';
+                                    strIsScrap='0';
+                                    strIsProcess='1';
+                                  }
+
+
+
+                                  for (int i = 0; i < itemData.length; i++) {
+                                    if(i==index){
+                                      (itemData[i]['name']='');
+                                      (itemData[i]['item_code']=itemId);
+                                      (itemData[i]['item_name']=itemName.text);
+                                      (itemData[i]['is_finished_item']=strIsFinished);
+                                      (itemData[i]['is_scrap_item']=strIsScrap);
+                                      (itemData[i]['is_process_loss']=strIsProcess);
+                                      (itemData[i]['qty']=quantityController.text);
+                                      (itemData[i]['s_warehouse']=initialValue);
+                                      (itemData[i]['t_warehouse']=initialUnit);
+                                      (itemData[i]['basic_rate']='0');
+                                      (itemData[i]['uom']='Nos');
+                                      (itemData[i]['stock_uom']='Nos');
+                                      (itemData[i]['conversion_factor']=conversionFactor.text);
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
                                 },
                               ),
                             ),
