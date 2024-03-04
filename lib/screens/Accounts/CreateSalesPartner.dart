@@ -1,9 +1,12 @@
 import 'package:date_format/date_format.dart';
+import 'package:dio/dio.dart' as di;
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTarget.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
 import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
 import 'package:erp_next_app/screens/Accounts/models/SalesPartnerListModel.dart';
+import 'package:erp_next_app/screens/Accounts/models/TerritoryDropdownListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
@@ -55,6 +58,8 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
 
   String strLoginId = "";
   String strLoginUserType = "";
+  String strToken = '';
+  String strUserID = '';
 
   DateTime selectedDate = DateTime.now();
   var transactionDate;
@@ -92,31 +97,170 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
     '99',
   ];
 
+  TerritoryDropdownListModel? territoryDropdownListModel;
+  String? territoryValue = 'Territory';
+  String territoryId = '99';
+
+  var territoryListName = [
+    'Territory',
+  ];
+
+  var territoryListId = [
+    '99',
+  ];
+
   List<DataRow> _rowList = [];
+  List<Map<String, dynamic>> itemGroup = [];
+
   void _addRow() {
-    // Built in Flutter Method.
+    itemGroup.add({
+      "item_group": "",
+      "fiscal_year": "",
+      "target_qty": "",
+      "target_amount": "",
+      "target_distribution": "",
+    });
+    _rowList.clear();
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('Consumable'))),
-        DataCell(Center(child: Text('30-11-2023'))),
-        DataCell(Center(child: Text('5'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(Center(child: Text('10'))),
-        DataCell(showEditIcon: true, onTap: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => AddSalesTarget()));
-        }, Center(child: Text('Edit'))),
-      ]));
+      for (int i = 0; i < itemGroup.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemGroup[i]['item_group']))),
+          DataCell(Center(child: Text(itemGroup[i]['fiscal_year']))),
+          //DataCell(Center(child: Text(fromDate))),
+          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemGroup[i]['target_qty']))),
+          DataCell(Center(child: Text(itemGroup[i]['target_amount']))),
+          DataCell(Center(child: Text(itemGroup[i]['target_distribution']))),
+          //DataCell(Center(child: Text(itemGroup[i]['rate']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesTarget(itemGroup: itemGroup, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowList.length);
+    });
+    // // Built in Flutter Method.
+    // setState(() {
+    //   // This call to setState tells the Flutter framework that something has
+    //   // changed in this State, which causes it to rerun the build method below.
+    //   _rowList.add(DataRow(cells: <DataCell>[
+    //     DataCell(Center(child: Text('1'))),
+    //     DataCell(Center(child: Text('Consumable'))),
+    //     DataCell(Center(child: Text('30-11-2023'))),
+    //     DataCell(Center(child: Text('5'))),
+    //     DataCell(Center(child: Text('3'))),
+    //     DataCell(Center(child: Text('10'))),
+    //     DataCell(showEditIcon: true, onTap: () {
+    //       Navigator.push(context,
+    //           MaterialPageRoute(builder: (context) => AddSalesTarget()));
+    //     }, Center(child: Text('Edit'))),
+    //   ]));
+    // });
+  }
+
+  updateList(int position) {
+    print(itemGroup);
+
+    setState(() {
+      _rowList.clear();
+      for (int i = 0; i < itemGroup.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemGroup[i]['item_group']))),
+          DataCell(Center(child: Text(itemGroup[i]['fiscal_year']))),
+          //DataCell(Center(child: Text(fromDate))),
+          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemGroup[i]['target_qty']))),
+          DataCell(Center(child: Text(itemGroup[i]['target_amount']))),
+          DataCell(Center(child: Text(itemGroup[i]['target_distribution']))),
+          //DataCell(Center(child: Text(itemGroup[i]['rate']))),
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesTarget(itemGroup: itemGroup, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
     });
   }
 
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
+  }
+
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+
+    getTerritory();
+    setState(() {});
+  }
+
+  Future<void> getTerritory() async {
+    Dio dio = Dio();
+    di.Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getTerriotry + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        territoryDropdownListModel =
+            TerritoryDropdownListModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+              i < territoryDropdownListModel!.data!.response!.length;
+              i++) {
+            territoryListName.add(
+                territoryDropdownListModel?.data?.response?[i].label ?? '');
+            territoryListId.add(
+                territoryDropdownListModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
   }
 
   /*getStringValuesSF() async {
@@ -318,15 +462,42 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                               SizedBox(width: 10),
                               Expanded(
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Territory '),
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: territoryListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        territoryValue = value.toString();
+                                      });
+                                    },
+                                    selectedItem: territoryValue,
                                   ),
                                 ),
+                                // Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide:
+                                //                 BorderSide(color: kBlackColor)),
+                                //         labelText: 'Territory '),
+                                //   ),
+                                // ),
                               ),
                             ],
                           ),

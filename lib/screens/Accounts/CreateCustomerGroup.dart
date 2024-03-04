@@ -1,6 +1,9 @@
 import 'package:date_format/date_format.dart';
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' as dio;
+import 'dart:convert';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Accounts/models/CustomerGroupListModel.dart';
+import 'package:erp_next_app/screens/Accounts/models/CustomerGroupDropdownModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,53 +27,98 @@ class CreateCustomerGroup extends StatefulWidget {
 }
 
 class _CreateCustomerGroup extends State<CreateCustomerGroup> {
-
   CustomerGroupListModel? customerGroupList;
   int? index;
-
+  CustomerGroupDropdownModel? parentCustomerGroupList;
   _CreateCustomerGroup(this.customerGroupList, this.index);
 
-
-  String initialComp = 'Select Company';
-  String compId = '99';
-
-
+  String initialUnit = 'Parent Supplier Group';
+  String unitId = '99';
+  String strToken = '';
+  String strUserID = '';
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
+  var itemNumber;
 
   String strLoginId = "";
   String strLoginUserType = "";
-
-  var compListName = [
-    'Select Company',
+  bool _isLoading = true;
+  late var customerGroupName = TextEditingController();
+  var unitListName = [
+    'Parent Supplier Group',
   ];
 
-  var compListId = [
+  var unitListId = [
     '99',
   ];
-
 
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
   }
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
-    setState(() {
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    print(strToken);
+    print(strUserID);
 
-      departmentController = TextEditingController(text: "User");
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+    if (strEditStatus == true) {
+      itemNumber = index?.toInt() ?? 0;
+      customerGroupName.text =
+          customerGroupList?.data?.response?[itemNumber].customerGroupName ??
+              "";
+      initialUnit =
+          customerGroupList?.data?.response?[itemNumber].parentCustomerGroup ??
+              "";
+    }
+    getParrentCustomerGroup();
+  }
 
-    });
-  }*/
+  Future<void> getParrentCustomerGroup() async {
+    dio.Dio dios = dio.Dio();
+    dio.Response response = await dios.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCustomerGroup +
+          'sid=' +
+          strToken +
+          '&filters=[["is_group", "=", 1]]',
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        parentCustomerGroupList =
+            CustomerGroupDropdownModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+              i < parentCustomerGroupList!.data!.response!.length;
+              i++) {
+            unitListName
+                .add(parentCustomerGroupList?.data?.response?[i].label ?? '');
+            unitListId
+                .add(parentCustomerGroupList?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on dio.DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
-  /*Future<void> AddSystemUser() async {
-
-
+  Future<void> CreateCustomerGroupList() async {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -83,82 +131,180 @@ class _CreateCustomerGroup extends State<CreateCustomerGroup> {
           );
         });
 
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
+    print(BaseURL.createCustomerGroup);
 
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "customer_group_name": customerGroupName.text,
+        "parent_customer_group": initialUnit,
+        "company": "QSS Mobile App",
       },
-    );
-    try{
+    };
 
+    print(body);
+
+    dio.Dio dios = dio.Dio();
+    dio.Response response = await dios.post(BaseURL.createCustomerGroup,
+        data: jsonEncode(body),
+        options: dio.Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ));
+    try {
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Customer Group is Created',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on dio.DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
+  }
 
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
+  Future<void> updateCustomerGroup() async {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
         });
+
+    print(BaseURL.updateCustomerGroup);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "name": customerGroupList?.data?.response?[itemNumber].name ?? "",
+        "customer_group_name": customerGroupName.text,
+        "parent_customer_group": initialUnit,
+        "company": "QSS Mobile App",
+      },
+    };
+    print(body);
+
+    dio.Dio dios = dio.Dio();
+    dio.Response response = await dios.post(BaseURL.updateCustomerGroup,
+        data: jsonEncode(body),
+        options: dio.Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ));
+    try {
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'List Update',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        Fluttertoast.showToast(
+          msg: "Something went wrong",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
+    } on dio.DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
     }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
+  }
+
+  Future<void> deleteItem() async {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.deleteItem);
+    print(customerGroupList?.data?.response?[itemNumber].name ?? "");
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "name": customerGroupList?.data?.response?[itemNumber].name ?? "",
+        "doctype": "Customer Group",
+      },
+    };
+    print(body);
+
+    dio.Dio dios = dio.Dio();
+    dio.Response response = await dios.delete(BaseURL.deleteItem,
+        data: jsonEncode(body),
+        options: dio.Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ));
+    try {
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Customer Group Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Item Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    } on dio.DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
     }
-
-  }*/
-
-
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,85 +355,145 @@ class _CreateCustomerGroup extends State<CreateCustomerGroup> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: customerGroupName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Customer Group Name'),
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color: Colors.black38),
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialComp,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
+                            child: DropdownSearch<String>(
+                              items: unitListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialUnit = value.toString();
+                                });
+                              },
+                              selectedItem: initialUnit,
+                            ),
+                          ),
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create Customer Group',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    CreateCustomerGroupList();
+                                  },
                                 ),
-                                items: compListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialComp = newValue ?? '';
-
-                                    for (int i = 0;
-                                        i < compListName.length;
-                                        i++) {
-                                      if (initialComp == compListName[i]) {
-                                        compId = compListId[i];
-                                      }
-                                    }
-                                    print(initialComp);
-                                    print(compId);
-                                  });
-                                },
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20.0),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          updateCustomerGroup();
+                                        });
+                                      },
+                                    ),
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
+                                SizedBox(
+                                  width: 20,
                                 ),
-                                onPressed: () {},
-                              ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          deleteItem();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                          )
                         ]),
                       ),
                     ],
@@ -299,3 +505,4 @@ class _CreateCustomerGroup extends State<CreateCustomerGroup> {
     );
   }
 }
+ 

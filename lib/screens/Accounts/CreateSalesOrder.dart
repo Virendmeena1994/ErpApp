@@ -1,6 +1,9 @@
 import 'package:date_format/date_format.dart';
+import 'package:dio/dio.dart' as di;
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
+import 'package:erp_next_app/screens/Accounts/models/CustomerDropdownListModel.dart';
 import 'package:erp_next_app/screens/Accounts/models/SalesOrderListModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart';
@@ -15,7 +18,11 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+//import '../Items And Pricing/models/ItemGroupModel.dart';
 import 'AddPaymentTerm.dart';
+import 'AddSalesInvoiceItem.dart';
+import 'models/CurrencyDropdownListModel.dart';
+import 'models/PriceListDropdownModel.dart';
 
 class CreateSalesOrder extends StatefulWidget {
   final SalesOrderListModel? salesOrderListModel;
@@ -36,17 +43,25 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
   _CreateSalesOrder(this.salesOrderListModel, this.index);
 
-  String initialValue = 'Select Series';
-  String userTypeId = '99';
+  // String initialValue = 'Select Series';
+  // String userTypeId = '99';
+  //
+  // String initialComp = 'Select Company';
+  // String compId = '99';
 
-  String initialComp = 'Select Company';
-  String compId = '99';
-
-  String initialUnit = 'Customer';
-  String unitId = '99';
+  String initialItem = '99';
+  String itemId = 'Customer';
+  // String initialUnit = 'Customer';
+  // String unitId = '99';
 
   String initialOrder = 'Order Type';
   String orderId = '99';
+
+  String currencyvalue = 'Currency';
+  String currencyId = '99';
+
+  String pricevalue = 'Price List';
+  String priceId = '99';
 
   bool checkTerms = false;
   bool _isLoading = true;
@@ -58,117 +73,466 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   var transactionDate;
   String fromDate = 'Date';
 
-  var compListName = [
-    'Select Company',
-  ];
+  // var compListName = [
+  //   'Select Company',
+  // ];
+  //
+  // var compListId = [
+  //   '99',
+  // ];
+  //
+  // var itemListName = [
+  //   'Select Series',
+  // ];
+  //
+  // var itemListId = [
+  //   '99',
+  // ];
 
-  var compListId = [
+  var itemCodeName = [
     '99',
   ];
 
-  var itemListName = [
-    'Select Series',
-  ];
-
-  var itemListId = [
-    '99',
-  ];
-
-  var unitListName = [
+  var itemCodeListId = [
     'Customer',
   ];
 
-  var unitListId = [
-    '99',
-  ];
+  // var unitListName = [
+  //   'Customer',
+  // ];
+  //
+  // var unitListId = [
+  //   '99',
+  // ];
 
-  var orderListName = [
-    'Order Type',
-  ];
+  var orderListName = ['Order Type', 'Sales', 'Maintenance', 'Shopping Cart'];
 
   var orderListId = [
     '99',
   ];
 
+  var currencyListName = ['Currency'];
+
+  var currencyListId = ['99'];
+
+  var priceListName = ['Price List'];
+
+  var priceListId = ['99'];
+
+  String strToken = '';
+  String strUserID = '';
+
+  CustomerDropdownListModel? customerDropdownListModel;
+
+  CurrencyDropdownListModel? currencyDropdownListModel;
+  PriceListDropdownModel? priceListDropdownModel;
+
   List<DataRow> _rowList = [];
+  List<Map<String, dynamic>> itemData = [];
+
   List<DataRow> _rowListCost = [];
+  List<Map<String, dynamic>> itemDataCost = [];
+
   List<DataRow> _rowListPayment = [];
+  List<Map<String, dynamic>> itemPayment = [];
+
   List<DataRow> _rowListSales = [];
+  List<Map<String, dynamic>> itemSales = [];
+
   void _addRow() {
-    // Built in Flutter Method.
+    itemData.add({
+      "name": "",
+      "item_code": "",
+      "item_name": "",
+      "schedule_date": "",
+      "description": "",
+      "qty": "",
+      "stock_uom": "",
+      "uom": "",
+      "conversion_factor": "",
+      "amount": "",
+      "rate": "",
+      "base_rate": "",
+    });
+    _rowList.clear();
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('005'))),
-        DataCell(Center(child: Text('30-11-2023'))),
-        DataCell(Center(child: Text('5'))),
-        DataCell(Center(child: Text('NOS'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(Center(child: Text('500'))),
-        DataCell(showEditIcon: true, onTap: () {
-          // Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteItem()));
-        }, Center(child: Text('Edit'))),
-      ]));
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['item_code']))),
+          DataCell(Center(child: Text(fromDate))),
+          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
+          DataCell(Center(child: Text(itemData[i]['uom']))),
+          DataCell(Center(child: Text(itemData[i]['rate']))),
+          DataCell(Center(child: Text(itemData[i]['amount']))),
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesInvoiceItem(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowList.length);
+    });
+    // // Built in Flutter Method.
+    // setState(() {
+    //   // This call to setState tells the Flutter framework that something has
+    //   // changed in this State, which causes it to rerun the build method below.
+    //   _rowList.add(DataRow(cells: <DataCell>[
+    //     DataCell(Center(child: Text('1'))),
+    //     DataCell(Center(child: Text('005'))),
+    //     DataCell(Center(child: Text('30-11-2023'))),
+    //     DataCell(Center(child: Text('5'))),
+    //     DataCell(Center(child: Text('NOS'))),
+    //     DataCell(Center(child: Text('3'))),
+    //     DataCell(Center(child: Text('500'))),
+    //     DataCell(showEditIcon: true, onTap: () {
+    //       Navigator.push(context,
+    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
+    //     }, Center(child: Text('Edit'))),
+    //   ]));
+    // });
+  }
+
+  updateList(int position) {
+    print(itemData);
+
+    setState(() {
+      _rowList.clear();
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['item_code']))),
+          DataCell(Center(child: Text(fromDate))),
+          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
+          DataCell(Center(child: Text(itemData[i]['uom']))),
+          DataCell(Center(child: Text(itemData[i]['rate']))),
+          DataCell(Center(child: Text(itemData[i]['amount']))),
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesInvoiceItem(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
     });
   }
 
   void _addRowAddional() {
-    // Built in Flutter Method.
+    itemDataCost.add({
+      "name": "",
+      "sales_person": "",
+      "account_currency": "",
+      "type": "",
+      "account_head": "",
+      "description": "",
+      "amount": "",
+      "rate": "",
+      "total": "",
+    });
+    _rowListCost.clear();
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowListCost.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('Type'))),
-        DataCell(Center(child: Text('Account Head'))),
-        DataCell(Center(child: Text('5'))),
-        DataCell(Center(child: Text('1000'))),
-        DataCell(Center(child: Text('1500'))),
-        DataCell(showEditIcon: true, onTap: () {
-          //  Navigator.push(context,MaterialPageRoute(builder: (context) => AddDeliveryNoteCharges()));
-        }, Center(child: Text('Edit'))),
-      ]));
+      for (int i = 0; i < itemDataCost.length; i++) {
+        _rowListCost.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
+          DataCell(Center(child: Text(itemDataCost[i]['rate']))),
+          DataCell(Center(child: Text(itemDataCost[i]['amount']))),
+          DataCell(Center(child: Text(itemDataCost[i]['total']))),
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => AddDeliveryNoteCharges(
+                    itemDataCost: itemDataCost, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateCostList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListCost.length);
+    });
+    // // Built in Flutter Method.
+    // setState(() {
+    //   // This call to setState tells the Flutter framework that something has
+    //   // changed in this State, which causes it to rerun the build method below.
+    //   _rowListCost.add(DataRow(cells: <DataCell>[
+    //     DataCell(Center(child: Text('1'))),
+    //     DataCell(Center(child: Text('Type'))),
+    //     DataCell(Center(child: Text('Account Head'))),
+    //     DataCell(Center(child: Text('5'))),
+    //     DataCell(Center(child: Text('1000'))),
+    //     DataCell(Center(child: Text('1500'))),
+    //     DataCell(showEditIcon: true, onTap: () {
+    //       Navigator.push(
+    //           context,
+    //           MaterialPageRoute(
+    //               builder: (context) =>  AddPaymentTerm()));
+    //     }, Center(child: Text('Edit'))),
+    //   ]));
+    // });
+  }
+
+  updateCostList(int position) {
+    print(itemDataCost);
+
+    setState(() {
+      _rowListCost.clear();
+      for (int i = 0; i < itemDataCost.length; i++) {
+        _rowListCost.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
+          DataCell(Center(child: Text(itemDataCost[i]['rate']))),
+          DataCell(Center(child: Text(itemDataCost[i]['amount']))),
+          DataCell(Center(child: Text(itemDataCost[i]['total']))),
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => AddDeliveryNoteCharges(
+                    itemDataCost: itemDataCost, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateCostList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
     });
   }
 
   void _addRowPayment() {
-    // Built in Flutter Method.
+    itemPayment.add({
+      "payment_term": "",
+      "description": "",
+      "schedule_date": "",
+      "invoice_portion": "",
+      "payment_amount": "",
+      // "rate": "",
+      // "total": "",
+    });
+
+    _rowListPayment.clear();
+
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowListPayment.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('Discount'))),
-        DataCell(Center(child: Text('Desc'))),
-        DataCell(Center(child: Text('30-11-2023'))),
-        DataCell(Center(child: Text('Invoice'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(showEditIcon: true, onTap: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-        }, Center(child: Text('Edit'))),
-      ]));
+      for (int i = 0; i < itemPayment.length; i++) {
+        _rowListPayment.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
+          DataCell(Center(child: Text(itemPayment[i]['description']))),
+          DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddPaymentTerm(itemPayment: itemPayment, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updatePaymentList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListPayment.length);
+    });
+    // // Built in Flutter Method.
+    // setState(() {
+    //   // This call to setState tells the Flutter framework that something has
+    //   // changed in this State, which causes it to rerun the build method below.
+    //   _rowListPayment.add(DataRow(cells: <DataCell>[
+    //     DataCell(Center(child: Text('1'))),
+    //     DataCell(Center(child: Text('Discount'))),
+    //     DataCell(Center(child: Text('Desc'))),
+    //     DataCell(Center(child: Text('30-11-2023'))),
+    //     DataCell(Center(child: Text('Invoice'))),
+    //     DataCell(Center(child: Text('3'))),
+    //     DataCell(showEditIcon: true, onTap: () {
+    //       Navigator.push(context,
+    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
+    //     }, Center(child: Text('Edit'))),
+    //   ]));
+    // });
+  }
+
+  updatePaymentList(int position) {
+    print(itemPayment);
+
+    setState(() {
+      _rowListPayment.clear();
+      for (int i = 0; i < itemPayment.length; i++) {
+        _rowListPayment.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
+          DataCell(Center(child: Text(itemPayment[i]['description']))),
+          DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddPaymentTerm(itemPayment: itemPayment, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updatePaymentList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListPayment.length);
     });
   }
 
   void _addRowSales() {
-    // Built in Flutter Method.
+    itemSales.add({
+      "sales_person": "",
+      "contribution": "",
+      "commission_rate": "",
+      "incentive": "",
+    });
+
+    _rowListSales.clear();
+
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowListSales.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('Discount'))),
-        DataCell(Center(child: Text('10%'))),
-        DataCell(Center(child: Text('5%'))),
-        DataCell(Center(child: Text('2%'))),
-        DataCell(showEditIcon: true, onTap: () {
-          Navigator.push(
-              context, MaterialPageRoute(builder: (context) => AddSalesTeam()));
-        }, Center(child: Text('Edit'))),
-      ]));
+      for (int i = 0; i < itemSales.length; i++) {
+        _rowListSales.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemSales[i]['sales_person']))),
+          DataCell(Center(child: Text(itemSales[i]['contribution']))),
+          DataCell(Center(child: Text(itemSales[i]['commission_rate']))),
+          //DataCell(Center(child: Text(itemSales[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemSales[i]['incentive']))),
+          //DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesTeam(itemSales: itemSales, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateSalesList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListSales.length);
+    });
+
+    // // Built in Flutter Method.
+    // setState(() {
+    //   // This call to setState tells the Flutter framework that something has
+    //   // changed in this State, which causes it to rerun the build method below.
+    //   _rowListSales.add(DataRow(cells: <DataCell>[
+    //     DataCell(Center(child: Text('1'))),
+    //     DataCell(Center(child: Text('Discount'))),
+    //     DataCell(Center(child: Text('10%'))),
+    //     DataCell(Center(child: Text('5%'))),
+    //     DataCell(Center(child: Text('2%'))),
+    //     DataCell(showEditIcon: true, onTap: () {
+    //       Navigator.push(
+    //           context, MaterialPageRoute(builder: (context) => AddSalesTeam()));
+    //     }, Center(child: Text('Edit'))),
+    //   ]));
+    // });
+  }
+
+  updateSalesList(int position) {
+    print(itemSales);
+
+    setState(() {
+      _rowListSales.clear();
+      for (int i = 0; i < itemSales.length; i++) {
+        _rowListSales.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemSales[i]['sales_person']))),
+          DataCell(Center(child: Text(itemSales[i]['contribution']))),
+          DataCell(Center(child: Text(itemSales[i]['commission_rate']))),
+          //DataCell(Center(child: Text(itemSales[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemSales[i]['incentive']))),
+          //DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesTeam(itemSales: itemSales, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateSalesList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListSales.length);
     });
   }
 
@@ -196,7 +560,133 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
+  }
+
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+
+    getCustomer();
+    getCurrency();
+    getPriceListDropdown();
+
+    setState(() {});
+  }
+
+  Future<void> getCustomer() async {
+    print(BaseURL.getCustomer + 'sid=' + strToken);
+    Dio dio = Dio();
+    di.Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCustomer + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        customerDropdownListModel =
+            CustomerDropdownListModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+              i < customerDropdownListModel!.data!.response!.length;
+              i++) {
+            // unitListId.add(customerDropdownListModel?.data?.response?[i].label ?? '');
+            // unitListName.add(customerDropdownListModel?.data?.response?[i].value ?? '');
+            itemCodeName
+                .add(customerDropdownListModel?.data?.response?[i].label ?? '');
+            itemCodeListId
+                .add(customerDropdownListModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+  Future<void> getCurrency() async {
+    print(BaseURL.getCurrencynew + 'sid=' + strToken);
+    Dio dio = Dio();
+    di.Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCurrencynew + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        currencyDropdownListModel =
+            CurrencyDropdownListModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+              i < currencyDropdownListModel!.data!.response!.length;
+              i++) {
+            // unitListId.add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            // unitListName.add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+            currencyListId
+                .add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            currencyListName
+                .add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+  Future<void> getPriceListDropdown() async {
+    print(BaseURL.getPriceListDropdown + 'sid=' + strToken);
+    Dio dio = Dio();
+    di.Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getPriceListDropdown + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        priceListDropdownModel = PriceListDropdownModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+              i < priceListDropdownModel!.data!.response!.length;
+              i++) {
+            // unitListId.add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            // unitListName.add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+            priceListId
+                .add(priceListDropdownModel?.data?.response?[i].label ?? '');
+            priceListName
+                .add(priceListDropdownModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
   }
 
   /*getStringValuesSF() async {
@@ -349,137 +839,181 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                         padding: EdgeInsets.only(
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
+                          // Container(
+                          //   padding: EdgeInsets.symmetric(horizontal: 10),
+                          //   decoration: BoxDecoration(
+                          //       color: Colors.white,
+                          //       border: Border.all(color: Colors.black38),
+                          //       borderRadius:
+                          //           BorderRadius.all(Radius.circular(3))),
+                          //   margin: EdgeInsets.symmetric(horizontal: 0),
+                          //   child: DropdownButtonHideUnderline(
+                          //     child: DropdownButton(
+                          //       isExpanded: true,
+                          //       iconEnabledColor: Colors.white,
+                          //       style: TextStyle(
+                          //           color: Colors.black, fontSize: 16),
+                          //       dropdownColor: Colors.white,
+                          //       focusColor: Colors.black,
+                          //       value: initialValue,
+                          //       icon: Icon(
+                          //         Icons.keyboard_arrow_down,
+                          //         color: Colors.black,
+                          //       ),
+                          //       items: itemListName.map((String items) {
+                          //         return DropdownMenuItem(
+                          //             value: items, child: Text(items));
+                          //       }).toList(),
+                          //       onChanged: (String? newValue) {
+                          //         setState(() {
+                          //           initialValue = newValue ?? '';
+                          //
+                          //           for (int i = 0;
+                          //               i < itemListName.length;
+                          //               i++) {
+                          //             if (initialValue == itemListName[i]) {
+                          //               userTypeId = itemListId[i];
+                          //             }
+                          //           }
+                          //           print(initialValue);
+                          //           print(userTypeId);
+                          //         });
+                          //       },
+                          //     ),
+                          //   ),
+                          // ),
+
+                          //const SizedBox(height: 20.0),
+                          // Container(
+                          //   padding: EdgeInsets.symmetric(horizontal: 10),
+                          //   decoration: BoxDecoration(
+                          //       color: Colors.white,
+                          //       border: Border.all(color: Colors.black38),
+                          //       borderRadius:
+                          //           BorderRadius.all(Radius.circular(3))),
+                          //   margin: EdgeInsets.symmetric(horizontal: 0),
+                          //   child: DropdownButtonHideUnderline(
+                          //     child: DropdownButton(
+                          //       isExpanded: true,
+                          //       iconEnabledColor: Colors.white,
+                          //       style: TextStyle(
+                          //           color: Colors.black, fontSize: 16),
+                          //       dropdownColor: Colors.white,
+                          //       focusColor: Colors.black,
+                          //       value: initialComp,
+                          //       icon: Icon(
+                          //         Icons.keyboard_arrow_down,
+                          //         color: Colors.black,
+                          //       ),
+                          //       items: compListName.map((String items) {
+                          //         return DropdownMenuItem(
+                          //             value: items, child: Text(items));
+                          //       }).toList(),
+                          //       onChanged: (String? newValue) {
+                          //         setState(() {
+                          //           initialComp = newValue ?? '';
+                          //
+                          //           for (int i = 0;
+                          //               i < compListName.length;
+                          //               i++) {
+                          //             if (initialComp == compListName[i]) {
+                          //               compId = compListId[i];
+                          //             }
+                          //           }
+                          //           print(initialComp);
+                          //           print(compId);
+                          //         });
+                          //       },
+                          //     ),
+                          //   ),
+                          // ),
+
+                          //const SizedBox(height: 20.0),
+
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color: Colors.black38),
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialValue,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: itemListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialValue = newValue ?? '';
-
-                                    for (int i = 0;
-                                        i < itemListName.length;
-                                        i++) {
-                                      if (initialValue == itemListName[i]) {
-                                        userTypeId = itemListId[i];
-                                      }
-                                    }
-                                    print(initialValue);
-                                    print(userTypeId);
-                                  });
-                                },
+                            child: DropdownSearch<String>(
+                              items: itemCodeListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  itemId = value.toString();
+                                  for (int i = 0;
+                                      i < itemCodeListId.length;
+                                      i++) {
+                                    if (itemId == itemCodeListId[i]) {
+                                      initialItem = itemCodeName[i];
+                                    }
+                                  }
+
+                                  print(initialItem);
+                                  print(itemId);
+
+                                  // setState(() {
+                                  //   cutomerName.text = initialItem;
+                                  // });
+                                });
+                              },
+                              selectedItem: itemId,
                             ),
                           ),
-                          const SizedBox(height: 20.0),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialComp,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: compListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialComp = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < compListName.length;
-                                        i++) {
-                                      if (initialComp == compListName[i]) {
-                                        compId = compListId[i];
-                                      }
-                                    }
-                                    print(initialComp);
-                                    print(compId);
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20.0),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialUnit,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: unitListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialUnit = newValue ?? '';
+                          // Container(
+                          //   padding: EdgeInsets.symmetric(horizontal: 10),
+                          //   decoration: BoxDecoration(
+                          //       color: Colors.white,
+                          //       border: Border.all(color: Colors.black38),
+                          //       borderRadius:
+                          //           BorderRadius.all(Radius.circular(3))),
+                          //   margin: EdgeInsets.symmetric(horizontal: 0),
+                          //   child: DropdownButtonHideUnderline(
+                          //     child: DropdownButton(
+                          //       isExpanded: true,
+                          //       iconEnabledColor: Colors.white,
+                          //       style: TextStyle(
+                          //           color: Colors.black, fontSize: 16),
+                          //       dropdownColor: Colors.white,
+                          //       focusColor: Colors.black,
+                          //       value: initialUnit,
+                          //       icon: Icon(
+                          //         Icons.keyboard_arrow_down,
+                          //         color: Colors.black,
+                          //       ),
+                          //       items: unitListName.map((String items) {
+                          //         return DropdownMenuItem(
+                          //             value: items, child: Text(items));
+                          //       }).toList(),
+                          //       onChanged: (String? newValue) {
+                          //         setState(() {
+                          //           initialUnit = newValue ?? '';
+                          //
+                          //           for (int i = 0;
+                          //               i < unitListName.length;
+                          //               i++) {
+                          //             if (initialUnit == unitListName[i]) {
+                          //               unitId = unitListId[i];
+                          //             }
+                          //           }
+                          //           print(initialUnit);
+                          //           print(unitId);
+                          //         });
+                          //       },
+                          //     ),
+                          //   ),
+                          // ),
 
-                                    for (int i = 0;
-                                        i < unitListName.length;
-                                        i++) {
-                                      if (initialUnit == unitListName[i]) {
-                                        unitId = unitListId[i];
-                                      }
-                                    }
-                                    print(initialUnit);
-                                    print(unitId);
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
                           const SizedBox(height: 20.0),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
@@ -524,6 +1058,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                               ),
                             ),
                           ),
+
                           const SizedBox(height: 20.0),
                           GestureDetector(
                             onTap: () {
@@ -559,37 +1094,125 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Expanded(
+                                //Ccurrency
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Currency'),
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: currencyListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        currencyvalue = value.toString();
+                                        for (int i = 0;
+                                            i < currencyListName.length;
+                                            i++) {
+                                          if (currencyvalue ==
+                                              currencyListName[i]) {
+                                            currencyId = currencyListId[i];
+                                          }
+                                        }
+
+                                        print(currencyId);
+                                        print(currencyvalue);
+
+                                        // setState(() {
+                                        //   cutomerName.text = currencyId;
+                                        // });
+                                      });
+                                    },
+                                    selectedItem: currencyvalue,
                                   ),
                                 ),
+
+                                // Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide:
+                                //                 BorderSide(color: kBlackColor)),
+                                //         labelText: 'Currency'),
+                                //   ),
+                                // ),
                               ),
                               SizedBox(width: 10),
                               Expanded(
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Price List'),
+                                  //price list
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: priceListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        pricevalue = value.toString();
+                                        for (int i = 0;
+                                            i < priceListName.length;
+                                            i++) {
+                                          if (pricevalue == priceListName[i]) {
+                                            priceId = priceListId[i];
+                                          }
+                                        }
+
+                                        print(priceId);
+                                        print(pricevalue);
+
+                                        // setState(() {
+                                        //   cutomerName.text = priceId;
+                                        // });
+                                      });
+                                    },
+                                    selectedItem: pricevalue,
                                   ),
                                 ),
+                                // child: Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide:
+                                //                 BorderSide(color: kBlackColor)),
+                                //         labelText: 'Price List'),
+                                //   ),
+                                // ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 20.0),
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [

@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemUnit.dart';
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
@@ -40,13 +40,20 @@ class _AddItemMaterial extends State<AddItemMaterial> {
   late var uom = TextEditingController();
   late var stockUom = TextEditingController();
   late var conversionFactor = TextEditingController();
+
   var itemNumber;
+  ItemUnit? itemUnit;
   String strToken = '';
   String strUserID = '';
 
-
   String initialItem = '99';
   String itemId = 'Item Code';
+  String initialWarehouse = 'Target Warehoue';
+  String warehouseId = 'Item Code';
+  String initialUom = 'UOM';
+  String uomId = 'Item Code';
+
+  bool _isLoading = true;
 
   var itemCodeName = [
     '99',
@@ -55,9 +62,25 @@ class _AddItemMaterial extends State<AddItemMaterial> {
   var itemCodeListId = [
     'Item Code',
   ];
+
+  var warehouseCodeName = [
+    'Target Warehouse',
+  ];
+
+  var warehouseCodeListId = [
+    '99',
+  ];
+
+  var uomCodeName = [
+    'UOM',
+  ];
+
+  var uomCodeListId = [
+    '99',
+  ];
   ItemGroupModel? itemGroupModel;
-  bool strEditAddOn=false;
-  bool strCreateAddOn=false;
+  bool strEditAddOn = false;
+  bool strCreateAddOn = false;
 
   @override
   void initState() {
@@ -70,55 +93,111 @@ class _AddItemMaterial extends State<AddItemMaterial> {
     //Return String
     strToken = prefs.getString('userToken') ?? '';
     strUserID = prefs.getString('strUserID') ?? '';
-    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strEditAddOn = prefs.getBool('editAddOn') ?? false;
     strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     itemNumber = index?.toInt() ?? 0;
-    if(strEditAddOn==true){
-      itemId=itemData[itemNumber]['item_code'];
-      itemName.text=itemData[itemNumber]['item_name'];
-      description.text=itemData[itemNumber]['description'];
-      fromDate=itemData[itemNumber]['schedule_date'];
-      quantity.text=itemData[itemNumber]['qty'].toString();
-      uom.text=itemData[itemNumber]['uom'];
-      stockUom.text=itemData[itemNumber]['stock_uom'];
-      conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
+    if (strEditAddOn == true) {
+      itemId = itemData[itemNumber]['item_code'];
+      itemName.text = itemData[itemNumber]['item_name'];
+      description.text = itemData[itemNumber]['description'];
+      fromDate = itemData[itemNumber]['schedule_date'];
+      quantity.text = itemData[itemNumber]['qty'].toString();
+      uom.text = itemData[itemNumber]['uom'];
+      stockUom.text = itemData[itemNumber]['stock_uom'];
+      conversionFactor.text =
+          itemData[itemNumber]['conversion_factor'].toString();
     }
 
     getItemCode();
+    getWarehouse();
+    getUnits();
     setState(() {});
   }
 
   Future<void> getItemCode() async {
-
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getItemCode+'sid='+strToken,
+      BaseURL.getItemCode + 'sid=' + strToken,
     );
-    try{
+    try {
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
         itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
-            itemCodeName.add(itemGroupModel?.data?.response?[i].label??'');
-            itemCodeListId.add(itemGroupModel?.data?.response?[i].value??'');
-
+          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
+            itemCodeName.add(itemGroupModel?.data?.response?[i].label ?? '');
+            itemCodeListId.add(itemGroupModel?.data?.response?[i].value ?? '');
           }
-
         });
       } else {
-        setState(() {
-        });
+        setState(() {});
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
+  }
 
+  Future<void> getUnits() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getUnits + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemUnit = ItemUnit.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < itemUnit!.data!.response!.length; i++) {
+            uomCodeName.add(itemUnit?.data?.response?[i].label ?? '');
+            uomCodeListId.add(itemUnit?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+  Future<void> getWarehouse() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getWareHouse + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < itemGroupModel!.data!.response!.length; i++) {
+            warehouseCodeName
+                .add(itemGroupModel?.data?.response?[i].label ?? '');
+            warehouseCodeListId
+                .add(itemGroupModel?.data?.response?[i].value ?? '');
+          }
+        });
+      } else {
+        setState(() {});
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
   }
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -130,7 +209,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-       // transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        // transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
         transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
@@ -141,6 +220,51 @@ class _AddItemMaterial extends State<AddItemMaterial> {
         }*/
       });
     }
+  }
+
+  Future<void> gettingItemValues() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      BaseURL.getItemsIds +
+          'sid=' +
+          strToken +
+          '&doctype=Item' +
+          '&name=' +
+          itemId,
+    );
+
+    // Check if the request was successful (status code 200)
+    if (response.statusCode == 200) {
+      // Parse the JSON data
+      Map<String, dynamic> responseData = response.data;
+
+      // Extract values from the response and assign them to variables
+      itemName.text = responseData['data']['response']['name'];
+      conversionFactor.text = responseData['data']['response']['uoms'][0]
+              ['conversion_factor']
+          .toString();
+      stockUom.text = responseData['data']['response']['stock_uom'];
+      initialUom = responseData['data']['response']['stock_uom'];
+      initialWarehouse = responseData['data']['response']["item_defaults"][0]
+          ['default_warehouse'];
+      print(initialUom);
+      print("lol" + initialWarehouse);
+
+      quantity.text = '1';
+      setState(() {
+
+      });
+      // print(responseData['data']['response']['name']);
+      // Now, you can use these variables as needed
+      // print('Item Name:' itemName.text);
+      // print('UOM: $uom');
+      // print('Stock UOM: $stockUom');
+      // print('Conversion Factor: $conversionFactor');
+    } else {
+      // Handle the case where the request was not successful
+      print('Request failed with status code: ${response.statusCode}');
+    }
+
   }
 
   @override
@@ -190,45 +314,43 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                             top: 10.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: itemCodeListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
                                   itemId = value.toString();
-                                  for(int i=0;i<itemCodeListId.length;i++){
-                                    if(itemId==itemCodeListId[i]){
-                                      initialItem=itemCodeName[i];
+                                  for (int i = 0;
+                                      i < itemCodeListId.length;
+                                      i++) {
+                                    if (itemId == itemCodeListId[i]) {
+                                      initialItem = itemCodeName[i];
                                     }
                                   }
 
                                   print(initialItem);
                                   print(itemId);
 
-                                  setState(() {
-                                    itemName.text=initialItem;
-                                  });
+                                  gettingItemValues();
                                 });
                               },
                               selectedItem: itemId,
                             ),
                           ),
                           const SizedBox(height: 20.0),
-
                           Container(
                             height: 50,
                             child: TextField(
@@ -236,8 +358,8 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                               controller: itemName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Item Name'),
                             ),
                           ),
@@ -304,19 +426,48 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 10),
                               Expanded(
-                                  child: Container(
-                                height: 50,
-                                child: TextField(
-                                  controller: uom,
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor)),
-                                      labelText: 'UOM'),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: uomCodeName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        initialUom = value.toString();
+                                      });
+                                    },
+                                    selectedItem: initialUom,
+                                  ),
                                 ),
-                              ))
+                              ),
+
+                              // Expanded(
+                              //     child: Container(
+                              //   height: 50,
+                              //   child: TextField(
+                              //     controller: uom,
+                              //     decoration: InputDecoration(
+                              //         border: OutlineInputBorder(
+                              //             borderSide:
+                              //                 BorderSide(color: kBlackColor)),
+                              //         labelText: 'UOM'),
+                              //   ),
+                              // ))
                             ],
                           ),
                           const SizedBox(height: 20.0),
@@ -328,6 +479,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                   height: 50,
                                   child: TextField(
                                     controller: stockUom,
+                                    readOnly: true,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide:
@@ -350,6 +502,32 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                 ),
                               ))
                             ],
+                          ),
+                          const SizedBox(height: 20.0),
+                          Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: warehouseCodeName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialWarehouse = value.toString();
+                                });
+                              },
+                              selectedItem: initialWarehouse,
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           Padding(
@@ -375,21 +553,24 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
-
                                   for (int i = 0; i < itemData.length; i++) {
-                                     if(i==index){
-                                       (itemData[i]['item_code']=itemId);
-                                       (itemData[i]['item_name']=itemName.text);
-                                       (itemData[i]['schedule_date']=fromDate);
-                                       (itemData[i]['description']=description.text);
-                                       (itemData[i]['qty']=quantity.text);
-                                       (itemData[i]['warehouse']='Finished Goods - QMA');
+                                    if (i == index) {
+                                      (itemData[i]['item_code'] = itemId);
+                                      (itemData[i]['item_name'] =
+                                          itemName.text);
+                                      (itemData[i]['schedule_date'] = fromDate);
+                                      (itemData[i]['description'] =
+                                          description.text);
+                                      (itemData[i]['qty'] = quantity.text);
+                                      (itemData[i]['warehouse'] =
+                                          'Finished Goods - QMA');
                                       // (itemData[i]['uom']=uom.text);
-                                       (itemData[i]['uom']='Nos');
+                                      (itemData[i]['uom'] = 'Nos');
                                       // (itemData[i]['stock_uom']=stockUom.text);
-                                       (itemData[i]['stock_uom']='Nos');
-                                       (itemData[i]['conversion_factor']=conversionFactor.text);
-                                     }
+                                      (itemData[i]['stock_uom'] = 'Nos');
+                                      (itemData[i]['conversion_factor'] =
+                                          conversionFactor.text);
+                                    }
                                   }
 
                                   Navigator.pop(context);

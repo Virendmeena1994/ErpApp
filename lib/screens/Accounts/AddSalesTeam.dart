@@ -1,6 +1,8 @@
 
 import 'package:date_format/date_format.dart';
+import 'package:dio/dio.dart' as di;
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,32 +10,119 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'models/PaymentTermDropdownModel.dart';
 
 class AddSalesTeam extends StatefulWidget {
-  const AddSalesTeam({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemSales = [];
+  final int? index;
+
+  AddSalesTeam({Key? key, required this.itemSales,@required this.index}) : super(key: key);
 
   @override
-  _AddSalesTeam createState() => _AddSalesTeam();
+  _AddSalesTeam createState() => _AddSalesTeam(this.itemSales,this.index);
 }
 
 class _AddSalesTeam extends State<AddSalesTeam> {
 
+  List<Map<String, dynamic>> itemSales = [];
+  int? index;
+
+  _AddSalesTeam(this.itemSales,this.index);
 
 
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Date';
 
+  //late var salesperson = TextEditingController();
+  late var contribution = TextEditingController();
+  late var commissionrate = TextEditingController();
+  late var incentive = TextEditingController();
+
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
+
+  PaymentTermDropdownModel? paymentTermDropdownModel;
+
+  String initialItem = '99';
+  String itemId = 'Sales Person';
+
+  var itemCodeName = [
+    '99',
+  ];
+
+  var itemCodeListId = [
+    'Sales Person',
+  ];
+
 
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
 
+    if(strEditAddOn==true){
+
+      //salesperson.text = itemSales[itemNumber]['sales_person'].toString();
+      itemId = itemSales[itemNumber]['sales_person'];
+      contribution.text=itemSales[itemNumber]['contribution'].toString();
+      incentive.text = itemSales[itemNumber]['incentive'].toString();
+
+      //fromDate=itemSales[itemNumber]['schedule_date'];
+
+
+    }
+
+    getSalesPerson();
+    setState(() {});
+  }
+
+  Future<void> getSalesPerson() async {
+
+    Dio dio = Dio();
+    di.Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getSalesPerson+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        paymentTermDropdownModel = PaymentTermDropdownModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<paymentTermDropdownModel!.data!.response!.length;i++){
+            itemCodeName.add(paymentTermDropdownModel?.data?.response?[i].label??'');
+            itemCodeListId.add(paymentTermDropdownModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+        setState(() {
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
 
 
 
@@ -204,21 +293,62 @@ class _AddSalesTeam extends State<AddSalesTeam> {
 
                             children: [
                               Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Sales Person'),
+                                child:
+                                Container(
+
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+
+                                      borderRadius: BorderRadius.all(Radius.circular(3))
+                                  ),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: itemCodeListId,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                                    dropdownDecoratorProps: DropDownDecoratorProps(
+                                      textAlignVertical: TextAlignVertical.center,
+
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        itemId = value.toString();
+                                        for(int i=0;i<itemCodeListId.length;i++){
+                                          if(itemId==itemCodeListId[i]){
+                                            initialItem=itemCodeName[i];
+                                          }
+                                        }
+
+                                        print(initialItem);
+                                        print(itemId);
+
+                                        setState(() {
+                                          //itemName.text=initialItem;
+                                        });
+                                      });
+                                    },
+                                    selectedItem: itemId,
                                   ),
                                 ),
+                                // Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     controller: salesperson,
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide: BorderSide(color: kBlackColor)
+                                //         ),
+                                //         labelText: 'Sales Person'),
+                                //   ),
+                                // ),
                               ),
                               SizedBox(width: 10),
                               Expanded(child:  Container(
                                 height: 50,
                                 child: TextField(
+                                  controller: contribution,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide: BorderSide(color: kBlackColor)
@@ -234,6 +364,21 @@ class _AddSalesTeam extends State<AddSalesTeam> {
                           Container(
                             height: 50,
                             child: TextField(
+                              readOnly: true,
+                              controller: commissionrate,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Commission Rate'),
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: incentive,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -265,6 +410,21 @@ class _AddSalesTeam extends State<AddSalesTeam> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+                                  for (int i = 0; i < itemSales.length; i++) {
+                                    if(i==index){
+                                      //(itemPayment[i]['name']='');
+                                      (itemSales[i]['sales_person']=itemId);
+                                      //(itemSales[i]['sales_person']=salesperson.text);
+                                      (itemSales[i]['contribution']=contribution.text);
+                                      (itemSales[i]['commission_rate']=commissionrate.text);
+                                      (itemSales[i]['incentive']=incentive.text);
+                                      //(itemSales[i]['schedule_date']=fromDate);
+                                     // (itemPayment[i]['description']=description.text);
+
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
 
                                 },
                               ),

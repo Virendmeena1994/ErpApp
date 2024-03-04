@@ -48,7 +48,13 @@ class _CustomerGroupListState extends State<CustomerGroupList> {
 
   Future<void> getFilterList() async {
     APIService service = APIService();
-    var params = ["name", "docstatus", "company", "customer_group_name"];
+    var params = [
+      "name",
+      "docstatus",
+      "company",
+      "customer_group_name",
+      "parent_customer_group"
+    ];
     String forname = 'Customer Group';
     String strData = searchController.text;
     var searchParams = ["customer_group_name", "like", "$strData%"];
@@ -75,7 +81,13 @@ class _CustomerGroupListState extends State<CustomerGroupList> {
 
   Future<void> getCustomerGroupsList() async {
     APIService service = APIService();
-    var params = ["name", "docstatus", "company", "customer_group_name"];
+    var params = [
+      "name",
+      "docstatus",
+      "company",
+      "customer_group_name",
+      "parent_customer_group"
+    ];
     String forname = 'Customer Group';
     dio.Response response =
         await service.getData(strToken, strUserID, forname, params);

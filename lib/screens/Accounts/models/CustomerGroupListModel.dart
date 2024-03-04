@@ -51,16 +51,20 @@ class Data {
 class Response {
   String? name;
   int? docstatus;
-  Null? company;
+  String? company;
   String? customerGroupName;
+  String? parentCustomerGroup;
 
-  Response({this.name, this.docstatus, this.company, this.customerGroupName});
+
+
+  Response({this.name, this.docstatus, this.company, this.customerGroupName, this.parentCustomerGroup});
 
   Response.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     docstatus = json['docstatus'];
     company = json['company'];
     customerGroupName = json['customer_group_name'];
+    parentCustomerGroup = json['parent_customer_group'];
   }
 
   Map<String, dynamic> toJson() {
@@ -69,6 +73,7 @@ class Response {
     data['docstatus'] = this.docstatus;
     data['company'] = this.company;
     data['customer_group_name'] = this.customerGroupName;
+    data['parent_customer_group'] = this.parentCustomerGroup;
     return data;
   }
 }
