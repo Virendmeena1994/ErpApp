@@ -1,68 +1,76 @@
-import 'package:date_format/date_format.dart';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
-import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemDetailGroupModel.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
+import 'package:erp_next_app/screens/Settings/models/UomListModel.dart';
+import 'package:erp_next_app/screens/Settings/models/WarehouseListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../helpers/constant.dart';
+import '../../Helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import 'package:http/http.dart' as http;
 
 class CreateUom extends StatefulWidget {
-  const CreateUom({Key? key}) : super(key: key);
+  final UomListModel? itemGroupModel;
+  final int? index;
+  const CreateUom(
+      {Key? key, @required this.itemGroupModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateUom createState() => _CreateUom();
+  _CreateUom createState() =>
+      _CreateUom(this.itemGroupModel, this.index);
 }
 
 class _CreateUom extends State<CreateUom> {
+  UomListModel? itemGroupModel;
+  int? index;
+  _CreateUom(this.itemGroupModel, this.index);
 
-  String initialComp = 'Select Company';
-  String compId = '99';
-
-
-  String strLoginId = "";
-  String strLoginUserType = "";
-
-  var compListName = [
-    'Select Company',
-  ];
-
-  var compListId = [
-    '99',
-  ];
+  late var uomName = TextEditingController();
 
 
-
-
-
-
-
-
+  String strToken = '';
+  String strCompany = '';
+  String strUserID = '';
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
+  var itemNumber;
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
   }
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
-    setState(() {
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strCompany = prefs.getString('company') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
 
-      departmentController = TextEditingController(text: "User");
+    if (strEditStatus == true) {
+      itemNumber = index?.toInt() ?? 0;
+      uomName.text = itemGroupModel?.data?.response?[itemNumber].name ?? "";
+    }
 
-    });
-  }*/
+    print(strEditStatus);
+    print(strCreateStatus);
+    print(strToken);
+    print(strUserID);
+    print(strCompany);
 
-  /*Future<void> AddSystemUser() async {
+    setState(() {});
+  }
 
-
+  Future<void> deleteItem() async {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -75,82 +83,179 @@ class _CreateUom extends State<CreateUom> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    print(BaseURL.deleteItem);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "name": itemGroupModel?.data?.response?[itemNumber].name ?? "",
+        "doctype": "UOM",
+      },
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.delete(BaseURL.deleteItem,
+        data: jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ));
+    try {
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'UOM Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: "Cannot Delete UOM Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    } on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+  }
+
+  Future<void> updateItem() async {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updateUom);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "name": itemGroupModel?.data?.response?[itemNumber].name ?? "",
+        "uom_name": uomName.text,
+        "company": strCompany,
+
+
+      },
+    };
+    print(body);
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+        BaseURL.updateUom,
+        data: jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
-    try{
-
+    try {
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'UOM Updated',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
+  }
 
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  Future<void> createGroup() async {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.createUom);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "uom_name": uomName.text,
+        "company": strCompany,
+
+      },
+    };
+
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.post(
+        BaseURL.createUom,
+        data: jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
+    try {
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'UOM Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
-  }*/
-
-
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +282,7 @@ class _CreateUom extends State<CreateUom> {
                   ),
                 )),
             title: Text(
-              'UOM',
+              'Create UOM',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -188,7 +293,7 @@ class _CreateUom extends State<CreateUom> {
           body: Stack(
             children: <Widget>[
               Padding(
-                padding: EdgeInsets.only(top: 0),
+                padding: EdgeInsets.only(top: 50),
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,84 +306,121 @@ class _CreateUom extends State<CreateUom> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: uomName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                      BorderSide(color: kBlackColor)),
                                   labelText: 'UOM Name'),
                             ),
                           ),
-                          const SizedBox(height: 20.0),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialComp,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: compListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialComp = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < compListName.length;
-                                        i++) {
-                                      if (initialComp == compListName[i]) {
-                                        compId = compListId[i];
-                                      }
-                                    }
-                                    print(initialComp);
-                                    print(compId);
-                                  });
-                                },
+                          const SizedBox(height: 20.0),
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create UOM',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    createGroup();
+                                  },
+                                ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20.0),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          updateItem();
+                                        });
+                                      },
+                                    ),
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
+                                SizedBox(
+                                  width: 20,
                                 ),
-                                onPressed: () {},
-                              ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          deleteItem();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                          )
                         ]),
                       ),
                     ],

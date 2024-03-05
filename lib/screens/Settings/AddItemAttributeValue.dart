@@ -9,121 +9,53 @@ import '../../Helpers/constant.dart';
 
 
 class AddItemAttributeValue extends StatefulWidget {
-  const AddItemAttributeValue({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemData = [];
+  final int? index;
+   AddItemAttributeValue({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
-  _AddItemAttributeValue createState() => _AddItemAttributeValue();
+  _AddItemAttributeValue createState() => _AddItemAttributeValue(this.itemData, this.index);
 }
 
 class _AddItemAttributeValue extends State<AddItemAttributeValue> {
 
+  List<Map<String, dynamic>> itemData = [];
+  int? index;
 
+  _AddItemAttributeValue(this.itemData, this.index);
 
-
-
+  late var value = TextEditingController();
+  late var abbr = TextEditingController();
+  var itemNumber;
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
 
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
 
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
 
-
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
+    if(strEditAddOn==true){
+      value.text=itemData[itemNumber]['attribute_value'];
+      abbr.text=itemData[itemNumber]['abbr'];
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
+    setState(() {});
+  }
 
-  }*/
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -177,6 +109,7 @@ class _AddItemAttributeValue extends State<AddItemAttributeValue> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: value,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -191,6 +124,7 @@ class _AddItemAttributeValue extends State<AddItemAttributeValue> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: abbr,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -225,7 +159,17 @@ class _AddItemAttributeValue extends State<AddItemAttributeValue> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+                                  for (int i = 0; i < itemData.length; i++) {
+                                    if(i==index){
 
+                                      (itemData[i]['attribute_value']=value.text);
+                                      (itemData[i]['abbr']=abbr.text);
+
+
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
                                 },
                               ),
                             ),

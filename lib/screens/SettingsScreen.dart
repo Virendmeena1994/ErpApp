@@ -1,3 +1,4 @@
+
 import 'package:erp_next_app/screens/Items%20And%20Pricing/GroupListScreen.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/ItemAlternativeList.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/ItemManufactureList.dart';
@@ -431,11 +432,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                       Expanded(
                                         child: InkWell(
                                           onTap: () {
-                                            Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                    builder: (context) =>
-                                                        UomConverionList()));
+                                            Navigator.push(context, MaterialPageRoute(builder: (context) => UomConversionList()));
                                           },
                                           child: Material(
                                             elevation: 3,

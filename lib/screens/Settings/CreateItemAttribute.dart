@@ -1,94 +1,218 @@
-import 'package:date_format/date_format.dart';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
-import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemDetailGroupModel.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
+import 'package:erp_next_app/screens/Settings/models/AttributeListModel.dart';
+import 'package:erp_next_app/screens/Settings/models/BrandListModel.dart';
+import 'package:erp_next_app/screens/Settings/models/ItemAttributeAddModel.dart';
+import 'package:erp_next_app/screens/Settings/models/UomListModel.dart';
+import 'package:erp_next_app/screens/Settings/models/WarehouseListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../helpers/constant.dart';
+import '../../Helpers/constant.dart';
+import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
+import 'package:http/http.dart' as http;
+
 import 'AddItemAttributeValue.dart';
 
 class CreateItemAttribute extends StatefulWidget {
-  const CreateItemAttribute({Key? key}) : super(key: key);
+  final AttributeListModel? itemGroupModel;
+  final int? index;
+  const CreateItemAttribute(
+      {Key? key, @required this.itemGroupModel, @required this.index})
+      : super(key: key);
 
   @override
-  _CreateItemAttribute createState() => _CreateItemAttribute();
+  _CreateItemAttribute createState() =>
+      _CreateItemAttribute(this.itemGroupModel, this.index);
 }
 
 class _CreateItemAttribute extends State<CreateItemAttribute> {
+  AttributeListModel? itemGroupModel;
+  int? index;
+  _CreateItemAttribute(this.itemGroupModel, this.index);
 
-  String initialComp = 'Select Company';
-  String compId = '99';
+  late var attrName = TextEditingController();
 
-  bool checkTerms = false;
-  bool _isLoading = true;
 
-  String strLoginId = "";
-  String strLoginUserType = "";
+  String strToken = '';
+  String strCompany = '';
+  String strUserID = '';
+  bool strEditStatus = false;
+  bool strCreateStatus = false;
+  var itemNumber;
+  List<DataRow> _rowList = [];
+  List<Map<String, dynamic>> itemData = [];
 
-  var compListName = [
-    'Select Company',
-  ];
-
-  var compListId = [
-    '99',
-  ];
-
-  List<DataRow> _rowList = [
-
-  ];
-  void _addRow() {
-    // Built in Flutter Method.
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('001'))),
-        DataCell(Center(child: Text('Dell'))),
-        DataCell(
-            showEditIcon: true,
-            onTap: (){
-              Navigator.push(context,MaterialPageRoute(builder: (context) => AddItemAttributeValue()));
-            },
-            Center(child: Text('Edit'))),
-      ]));
-    });
-  }
-
-  void _removeRow() {
-    // Built in Flutter Method.
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.removeAt(2);
-    });
-  }
+  ItemAttributeAddModel? getitemListModel;
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
   }
+  void _addRow() {
+    itemData.add({
 
-  /*getStringValuesSF() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
-    setState(() {
-
-      departmentController = TextEditingController(text: "User");
+      "attribute_value": "",
+      "abbr": "",
 
     });
-  }*/
+    _rowList.clear();
+    setState(() {
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['attribute_value']))),
+          DataCell(Center(child: Text(itemData[i]['abbr']))),
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
 
-  /*Future<void> AddSystemUser() async {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddItemAttributeValue(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowList.length);
+    });
+  }
+  updateList(int position) {
+    print(itemData);
+
+    setState(() {
+      _rowList.clear();
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['attribute_value']))),
+          DataCell(Center(child: Text(itemData[i]['abbr']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddItemAttributeValue(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+    });
+  }
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strCompany = prefs.getString('company') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+
+    if (strEditStatus == true) {
+      itemNumber = index?.toInt() ?? 0;
+      attrName.text = itemGroupModel?.data?.response?[itemNumber].attributeName ?? "";
+      getItemId();
+    }
 
 
+    setState(() {});
+  }
+
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Item Attribute';
+    Response response= await service.getDataItem(strToken, strUserID,forname,itemGroupModel?.data?.response?[itemNumber].name??'');
+    try {
+      getitemListModel = ItemAttributeAddModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(getitemListModel?.data?.response?.itemAttributeValues?.length);
+        if(getitemListModel?.data?.response?.itemAttributeValues?.length!=0&&getitemListModel?.data?.response?.itemAttributeValues?.length!=null){
+
+          int num=getitemListModel?.data?.response?.itemAttributeValues?.length??0;
+
+
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "attribute_value": getitemListModel?.data?.response?.itemAttributeValues?[i].attributeValue??'',
+              "abbr": getitemListModel?.data?.response?.itemAttributeValues?[i].abbr??'',
+
+
+
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['attribute_value']))),
+                DataCell(Center(child: Text(itemData[i]['abbr']))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddItemAttributeValue(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+        }
+        else{
+
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+  Future<void> deleteItem() async {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -101,83 +225,179 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    print(BaseURL.deleteItem);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "name": itemGroupModel?.data?.response?[itemNumber].name ?? "",
+        "doctype": "Item Attribute",
+      },
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.delete(BaseURL.deleteItem,
+        data: jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ));
+    try {
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Attribute Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Attribute Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    } on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+  }
+
+  Future<void> updateItem() async {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updateItemAttr);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "name": itemGroupModel?.data?.response?[itemNumber].name ?? "",
+        "attribute_name": attrName.text,
+        "company": strCompany,
+        "item_attribute_values":itemData
+      },
+    };
+    print(body);
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+        BaseURL.updateItemAttr,
+        data: jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
-    try{
-
+    try {
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Attribute Updated',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
+  }
 
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  Future<void> createGroup() async {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.createItemAttr);
+
+    var body = {
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "attribute_name": attrName.text,
+        "company": strCompany,
+        "item_attribute_values":itemData
+
+      },
+    };
+
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.post(
+        BaseURL.createItemAttr,
+        data: jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
+    try {
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Attribute Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
-  }*/
-
-
-
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +424,7 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
                   ),
                 )),
             title: Text(
-              'Item Attribute',
+              'Create Attribute',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -215,7 +435,7 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
           body: Stack(
             children: <Widget>[
               Padding(
-                padding: EdgeInsets.only(top: 0),
+                padding: EdgeInsets.only(top: 50),
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,56 +448,12 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: attrName,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                      BorderSide(color: kBlackColor)),
                                   labelText: 'Attribute Name'),
-                            ),
-                          ),
-                          const SizedBox(height: 20.0),
-
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialComp,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: compListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialComp = newValue ?? '';
-
-                                    for (int i = 0;
-                                        i < compListName.length;
-                                        i++) {
-                                      if (initialComp == compListName[i]) {
-                                        compId = compListId[i];
-                                      }
-                                    }
-                                    print(initialComp);
-                                    print(compId);
-                                  });
-                                },
-                              ),
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -307,42 +483,42 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
                                       height: 10,
                                     ), //SizedBox
                                     SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: DataTable(
-                                        showCheckboxColumn: false,
-                                          sortAscending: true,
-                                          border: const TableBorder(
-                                            top:  BorderSide(width: 1,color: Colors.grey),
-                                            left:  BorderSide(width: 1,color: Colors.grey),
-                                            right:  BorderSide(width: 1,color: Colors.grey),
-                                            bottom:  BorderSide(width: 1,color: Colors.grey),
-                                            verticalInside:  BorderSide(width: 1,color: Colors.grey),
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top:  BorderSide(width: 1,color: Colors.grey),
+                                              left:  BorderSide(width: 1,color: Colors.grey),
+                                              right:  BorderSide(width: 1,color: Colors.grey),
+                                              bottom:  BorderSide(width: 1,color: Colors.grey),
+                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
 
-                                             ),
-                                          columns: [
-                                            DataColumn(
-                                              label: Text('No'),
                                             ),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
+                                              ),
 
-                                            DataColumn(
-                                              label: Container(
-                                                child: Text('Attribute Value'),
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Attribute Value'),
+                                                ),
                                               ),
-                                            ),
-                                            DataColumn(
-                                              label: Text('Abbreviation'),
-                                            ),
-                                            DataColumn(
-                                              label: IconButton(
-                                                iconSize: 20,
-                                                icon: const Icon(Icons.settings,color: Colors.black26,),
-                                                onPressed: () {
-                                                  // ...
-                                                },
+                                              DataColumn(
+                                                label: Text('Abbreviation'),
                                               ),
-                                            ),
-                                          ],
-                                          rows: _rowList)
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowList)
                                     ),//Text
                                     const SizedBox(
                                       height: 10,
@@ -390,7 +566,7 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -411,6 +587,7 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
 
                                               },
@@ -426,32 +603,112 @@ class _CreateItemAttribute extends State<CreateItemAttribute> {
                               ), //Padding
                             ), //SizedBox
                           ),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Create Request',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          const SizedBox(height: 20.0),
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Create Attribute',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    createGroup();
+                                  },
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
-                                ),
-                                onPressed: () {},
                               ),
                             ),
                           ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          updateItem();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 20,
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          deleteItem();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
                         ]),
                       ),
                     ],

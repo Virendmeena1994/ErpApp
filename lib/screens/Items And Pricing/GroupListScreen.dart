@@ -169,8 +169,6 @@ class _ShowGroupScreen extends State<ShowGroupScreen> {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setBool('editStatus', false);
                   prefs.setBool('createStatus', true);
-                //  Navigator.push(context,MaterialPageRoute(builder: (context) => CreateGroupScreen()));
-
                   Navigator.push(
                     context,
                     MaterialPageRoute(

@@ -1,17 +1,24 @@
+import 'dart:convert';
+
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryTripLocation.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart';
+import 'package:erp_next_app/screens/Stock%20Request/Models/DeliveryTripLocationModel.dart';
+import 'package:erp_next_app/screens/Stock%20Request/Models/VehicleModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Items And Pricing/models/ItemGroupModel.dart';
 import './Models/DeliveryTripListModel.dart';
 
 class CreateDeliverytrip extends StatefulWidget {
@@ -29,11 +36,11 @@ class CreateDeliverytrip extends StatefulWidget {
 
 class _CreateDeliverytrip extends State<CreateDeliverytrip> {
   DeliveryTripListModel? itemListModel;
+
   int? index;
   _CreateDeliverytrip(this.itemListModel, this.index);
 
-  String initialComp = 'Select Company';
-  String compId = '99';
+
 
   bool checkTerms = false;
   bool _isLoading = true;
@@ -41,38 +48,40 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
   String strLoginId = "";
   String strLoginUserType = "";
 
-  var compListName = [
-    'Select Company',
-  ];
 
-  var compListId = [
-    '99',
-  ];
 
-  String initialDriver = 'Driver';
-  String driverId = '99';
+  String initialDriver = '99';
+  String driverId = 'Driver';
 
+
+
+
+  String fromDate = 'Departure Time';
+  DateTime selectedDate = DateTime.now();
+  var transactionDate;
   var driverListName = [
-    'Driver',
-    'Add New Driver',
+    '99',
+
   ];
 
   var driverListId = [
-    '99',
-    '98',
+    'Driver',
+
   ];
+  ItemGroupModel? itemGroupModel;
+  VehicleModel? vehicleModel;
 
   String initialVehicle = 'Vehicle';
   String vehicleId = '99';
 
   var vehicleListName = [
     'Vehicle',
-    'Add New Vehicle',
+
   ];
 
   var vehicleListId = [
     '99',
-    '98',
+
   ];
 
   String initialAddress = 'Address';
@@ -80,67 +89,325 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
 
   var addressListName = [
     'Address',
-    'Add New Address',
   ];
 
   var addressListId = [
     '99',
-    '98',
+
   ];
 
+  late var driverName = TextEditingController();
+
+
+
+
   List<DataRow> _rowList = [];
+  List<Map<String, dynamic>> itemData = [];
+  bool editAddItem=false;
+  bool createAddItem=false;
+
+
+  bool strEditStatus=false;
+  bool strCreateStatus=false;
+  bool strSubmitStatus = false;
+  bool strCancelStatus = false;
+  bool strAmmendStatus = false;
+  bool strAdditionalCost=false;
+  var itemNumber;
+  String strToken='';
+  String strUserID='';
+  DeliveryTripLocationModel? getitemListModel;
+
+  Future<void> _selectDate(BuildContext context, int status) async {
+    final DateTime? picked = await showDatePicker(
+        context: context,
+        initialDate: selectedDate,
+        firstDate: DateTime(2015, 8),
+        lastDate: DateTime(2101));
+    if (picked != null && picked != selectedDate) {
+      setState(() {
+        selectedDate = picked;
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
+        print(transactionDate.toString());
+        fromDate = transactionDate.toString();
+
+      });
+    }
+  }
+
   void _addRow() {
-    // Built in Flutter Method.
+    itemData.add({
+      "customer": "",
+      "address": "",
+      "lock": "",
+      "estimated_arrival": "",
+      "lat": "",
+      "lng": "",
+    });
+    _rowList.clear();
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.add(DataRow(cells: <DataCell>[
-        DataCell(Center(child: Text('1'))),
-        DataCell(Center(child: Text('Virend'))),
-        DataCell(Center(child: Text('Warehouse'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(Center(child: Text('5'))),
-        DataCell(Center(child: Text('3'))),
-        DataCell(showEditIcon: true, onTap: () {
-          Navigator.push(
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['customer']))),
+          DataCell(Center(child: Text(itemData[i]['address']))),
+          DataCell(Center(child: Text(itemData[i]['lock']))),
+          DataCell(Center(child: Text(itemData[i]['estimated_arrival']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+
+            Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => AddDeliveryTripLocation()));
-        }, Center(child: Text('Edit'))),
-      ]));
+                builder: (context) =>
+                    AddDeliveryTripLocation(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowList.length);
     });
   }
+  updateList(int position) {
+    print(itemData);
 
-  void _removeRow() {
-    // Built in Flutter Method.
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below.
-      _rowList.removeAt(2);
+      _rowList.clear();
+      for (int i = 0; i < itemData.length; i++) {
+        _rowList.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemData[i]['customer']))),
+          DataCell(Center(child: Text(itemData[i]['address']))),
+          DataCell(Center(child: Text(itemData[i]['lock']))),
+          DataCell(Center(child: Text(itemData[i]['estimated_arrival']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddDeliveryTripLocation(itemData: itemData, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
     });
   }
-
   @override
   void initState() {
     super.initState();
-    //  getStringValuesSF();
+    getStringValuesSF();
   }
 
-  /*getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+    strSubmitStatus=prefs.getBool('submitStatus') ?? false;
+    strCancelStatus=prefs.getBool('cancelStatus') ?? false;
+    strAmmendStatus=prefs.getBool('ammendStatus') ?? false;
+    getDriver();
+    getVehicle();
+    if (strEditStatus == true) {
+      itemNumber = index?.toInt() ?? 0;
+      initialDriver = itemListModel?.data?.response?[itemNumber].driver ?? "";
+      driverId = itemListModel?.data?.response?[itemNumber].driver ?? "";
+      driverName.text = itemListModel?.data?.response?[itemNumber].driverName ?? "";
+      initialVehicle = itemListModel?.data?.response?[itemNumber].vehicle ?? "";
+      vehicleId = itemListModel?.data?.response?[itemNumber].vehicle ?? "";
+      initialAddress = itemListModel?.data?.response?[itemNumber].driverAddress ?? "";
+      addressId = itemListModel?.data?.response?[itemNumber].driverAddress ?? "";
+      fromDate = itemListModel?.data?.response?[itemNumber].departureTime ?? "";
+      int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
+
+      if(docStatus==2){
+        strSubmitStatus=false;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=true;
+      }
+      else if(docStatus==0){
+        strSubmitStatus=true;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      else{
+        strSubmitStatus=false;
+        strCancelStatus=true;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      getItemId();
+
+    }
+
+
     setState(() {
 
-      departmentController = TextEditingController(text: "User");
-
     });
-  }*/
+  }
+  Future<void> getDriver() async {
 
-  /*Future<void> AddSystemUser() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getDrivers+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            driverListName.add(itemGroupModel?.data?.response?[i].label??'');
+            driverListId.add(itemGroupModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+        setState(() {
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> getVehicle() async {
+
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getVehicles+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        vehicleModel = VehicleModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<vehicleModel!.data!.response!.length;i++){
+            vehicleListName.add(vehicleModel?.data?.response?[i].label??'');
+            vehicleListId.add(vehicleModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+        setState(() {
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Delivery Trip';
+    Response response= await service.getDataItem(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??'');
+    try {
+      getitemListModel = DeliveryTripLocationModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(getitemListModel?.data?.response?.deliveryStops?.length);
+        if(getitemListModel?.data?.response?.deliveryStops?.length!=0&&getitemListModel?.data?.response?.deliveryStops?.length!=null){
+          _isLoading = false;
+          int num=getitemListModel?.data?.response?.deliveryStops?.length??0;
+
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "customer": getitemListModel?.data?.response?.deliveryStops?[i].customer??'',
+              "address": getitemListModel?.data?.response?.deliveryStops?[i].address??'',
+              "lock": getitemListModel?.data?.response?.deliveryStops?[i].lock.toString()??'',
+              "estimated_arrival": getitemListModel?.data?.response?.deliveryStops?[i].estimatedArrival??'',
+              "lat": getitemListModel?.data?.response?.deliveryStops?[i].lat.toString()??'',
+              "lng":getitemListModel?.data?.response?.deliveryStops?[i].lng.toString()??'',
+
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['customer']))),
+                DataCell(Center(child: Text(itemData[i]['address']))),
+                DataCell(Center(child: Text(itemData[i]['lock']))),
+                DataCell(Center(child: Text(itemData[i]['estimated_arrival']))),
+
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddDeliveryTripLocation(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+  Future<void> createItem() async {
 
 
     showDialog(
@@ -155,39 +422,52 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    var  bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "company": "QSS Mobile App",
+        "driver": initialDriver,
+        "vehicle": initialVehicle,
+        "departure_time": fromDate,
+        "delivery_stops":itemData
+
+      }
+    };
+
+    print(BaseURL.createDeliveryTrip);
+    print(bodyCreate.toString());
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+        BaseURL.createDeliveryTrip,
+        data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Trip Created',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
     }
@@ -196,31 +476,73 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
       print(e.response?.headers);
     }
 
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  }
+  Future<void> updateItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updateDeliveryTrip);
+
+    var body =  {
+      "sid": strToken,
+      "user_id":strUserID,
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+
+        "name": itemListModel?.data?.response?[itemNumber].name ?? "",
+        "company": "QSS Mobile App",
+        "driver": initialDriver,
+        "vehicle": initialVehicle,
+        "departure_time": fromDate,
+        "delivery_stops":itemData
+
+      }
+
+    };
+    print(body);
+
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.post(
+        BaseURL.updateDeliveryTrip,
+        data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Trip Updated',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
     }
     on DioError catch (e) {
@@ -228,7 +550,229 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
       print(e.response?.headers);
     }
 
-  }*/
+  }
+  Future<void> deleteItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Delivery Trip';
+    Response response= await service.deleteData(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Trip Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Receipt Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> submitItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Delivery Trip';
+    Response response= await service.submitDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Trip Submitted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> cancelItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Delivery Trip';
+    Response response= await service.cancelDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Trip Cancelled',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> ammendItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    var   bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data": {
+        "company": "QSS Mobile App",
+        "company": "QSS Mobile App",
+        "driver": initialDriver,
+        "vehicle": initialVehicle,
+        "departure_time": fromDate,
+        "delivery_stops":itemData
+
+      }
+
+    };
+
+
+    print(BaseURL.createDeliveryNote);
+    print(bodyCreate.toString());
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.createDeliveryNote,
+        data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Trip Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -277,369 +821,150 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                                 color: Colors.white,
-                                border: Border.all(color: Colors.black38),
                                 borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
+                                BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialComp,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: compListName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialComp = newValue ?? '';
+                            child: DropdownSearch<String>(
+                              items: driverListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  driverId = value.toString();
 
-                                    for (int i = 0;
-                                        i < compListName.length;
-                                        i++) {
-                                      if (initialComp == compListName[i]) {
-                                        compId = compListId[i];
-                                      }
+                                  for(int i=0;i<driverListId.length;i++){
+                                    if(driverId==driverListId[i]){
+                                      initialDriver=driverListName[i];
                                     }
-                                    print(initialComp);
-                                    print(compId);
+                                  }
+
+                                  print(initialDriver);
+                                  print(driverId);
+
+                                  setState(() {
+                                    driverName.text=initialDriver;
                                   });
-                                },
+
+                                });
+                              },
+                              selectedItem: driverId,
+                            ),
+                          ),
+                          SizedBox(height: 10),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: driverName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(
+                                          color: kBlackColor)),
+                                  labelText: 'Name'),
+                            ),
+                          ),
+
+                          SizedBox(height: 10),
+                          Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                BorderRadius.all(Radius.circular(3))),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: vehicleListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialVehicle = value.toString();
+                                });
+                              },
+                              selectedItem: initialVehicle,
+                            ),
+                          ),
+                          SizedBox(height: 10),
+
+
+                        /*  Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                BorderRadius.all(Radius.circular(3))),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: addressListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialAddress = value.toString();
+                                });
+                              },
+                              selectedItem: initialAddress,
+                            ),
+                          ),
+                          SizedBox(height: 10),*/
+
+                          GestureDetector(
+                            onTap: () {
+                              _selectDate(context, 1);
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.only(right: 0),
+                              child: Container(
+                                height: 50,
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.black38),
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                                margin: EdgeInsets.symmetric(horizontal: 0),
+                                child: TextField(
+                                  enabled: false,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                    fontFamily: 'OpenSans',
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  decoration: InputDecoration(
+                                      prefixIcon: Icon(Icons.date_range,
+                                          color: kBlackColor),
+                                      border: OutlineInputBorder(
+                                          borderSide:
+                                          BorderSide(color: appColor)),
+                                      labelText: fromDate),
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 20.0),
-                          Card(
-                            elevation: 1,
-                            //color: Colors.greenAccent[100],
-                            child: SizedBox(
-                              width: MediaQuery.of(context).size.width,
-                              // height: 500,
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Column(
-                                  children: [
-                                    //SizedBox
-                                    const Align(
-                                      alignment: Alignment.topLeft,
-                                      child: Text(
-                                        'Delivery Details',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                        ), //Textstyle
-                                      ),
-                                    ), //Text
-                                    const SizedBox(height: 20),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Expanded(
-                                          child: Container(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: 10),
-                                            decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                    color: Colors.black38),
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(3))),
-                                            margin: EdgeInsets.symmetric(
-                                                horizontal: 0),
-                                            child: DropdownButtonHideUnderline(
-                                              child: DropdownButton(
-                                                isExpanded: true,
-                                                iconEnabledColor: Colors.white,
-                                                style: TextStyle(
-                                                    color: Colors.black,
-                                                    fontSize: 16),
-                                                dropdownColor: Colors.white,
-                                                focusColor: Colors.black,
-                                                value: initialDriver,
-                                                icon: Icon(
-                                                  Icons.keyboard_arrow_down,
-                                                  color: Colors.black,
-                                                ),
-                                                items: driverListName
-                                                    .map((String items) {
-                                                  var backgroundColor =
-                                                      (items.contains(
-                                                              'Add New Driver'))
-                                                          ? Colors.blue
-                                                          : Colors.black;
-                                                  return DropdownMenuItem(
-                                                      value: items,
-                                                      child: Text(
-                                                        items,
-                                                        style: TextStyle(
-                                                          fontSize: 16,
-                                                          color:
-                                                              backgroundColor,
-                                                        ),
-                                                      ));
-                                                }).toList(),
-                                                onChanged: (String? newValue) {
-                                                  setState(() {
-                                                    initialDriver =
-                                                        newValue ?? '';
 
-                                                    for (int i = 0;
-                                                        i <
-                                                            driverListName
-                                                                .length;
-                                                        i++) {
-                                                      if (initialDriver ==
-                                                          driverListName[i]) {
-                                                        driverId =
-                                                            driverListId[i];
-                                                      }
-                                                    }
-                                                    print(initialDriver);
-                                                    print(driverId);
-                                                    if (initialDriver ==
-                                                        'Add New Driver') {
-                                                      showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext
-                                                                  context) =>
-                                                              driverPopup);
-                                                    }
-                                                  });
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(width: 10),
-                                        Expanded(
-                                          child: Container(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: 10),
-                                            decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                    color: Colors.black38),
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(3))),
-                                            margin: EdgeInsets.symmetric(
-                                                horizontal: 0),
-                                            child: DropdownButtonHideUnderline(
-                                              child: DropdownButton(
-                                                isExpanded: true,
-                                                iconEnabledColor: Colors.white,
-                                                style: TextStyle(
-                                                    color: Colors.black,
-                                                    fontSize: 16),
-                                                dropdownColor: Colors.white,
-                                                focusColor: Colors.black,
-                                                value: initialVehicle,
-                                                icon: Icon(
-                                                  Icons.keyboard_arrow_down,
-                                                  color: Colors.black,
-                                                ),
-                                                items: vehicleListName
-                                                    .map((String items) {
-                                                  var backgroundColor =
-                                                      (items.contains(
-                                                              'Add New Vehicle'))
-                                                          ? Colors.blue
-                                                          : Colors.black;
-                                                  return DropdownMenuItem(
-                                                      value: items,
-                                                      child: Text(
-                                                        items,
-                                                        style: TextStyle(
-                                                          fontSize: 16,
-                                                          color:
-                                                              backgroundColor,
-                                                        ),
-                                                      ));
-                                                }).toList(),
-                                                onChanged: (String? newValue) {
-                                                  setState(() {
-                                                    initialVehicle =
-                                                        newValue ?? '';
 
-                                                    for (int i = 0;
-                                                        i <
-                                                            vehicleListName
-                                                                .length;
-                                                        i++) {
-                                                      if (initialVehicle ==
-                                                          vehicleListName[i]) {
-                                                        vehicleId =
-                                                            vehicleListId[i];
-                                                      }
-                                                    }
-                                                    print(initialVehicle);
-                                                    print(vehicleId);
-                                                    if (initialVehicle ==
-                                                        'Add New Vehicle') {
-                                                      showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext
-                                                                  context) =>
-                                                              vehiclePopup);
-                                                    }
-                                                  });
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 20.0),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Expanded(
-                                          child: Container(
-                                            height: 50,
-                                            child: TextField(
-                                              decoration: InputDecoration(
-                                                  border: OutlineInputBorder(
-                                                      borderSide: BorderSide(
-                                                          color: kBlackColor)),
-                                                  labelText: 'Name'),
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(width: 10),
-                                        Expanded(
-                                          child: Container(
-                                            height: 50,
-                                            child: TextField(
-                                              decoration: InputDecoration(
-                                                  border: OutlineInputBorder(
-                                                      borderSide: BorderSide(
-                                                          color: kBlackColor)),
-                                                  labelText: 'Departure Time'),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 20.0),
 
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Expanded(
-                                          child: Container(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: 10),
-                                            decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                    color: Colors.black38),
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(3))),
-                                            margin: EdgeInsets.symmetric(
-                                                horizontal: 0),
-                                            child: DropdownButtonHideUnderline(
-                                              child: DropdownButton(
-                                                isExpanded: true,
-                                                iconEnabledColor: Colors.white,
-                                                style: TextStyle(
-                                                    color: Colors.black,
-                                                    fontSize: 16),
-                                                dropdownColor: Colors.white,
-                                                focusColor: Colors.black,
-                                                value: initialAddress,
-                                                icon: Icon(
-                                                  Icons.keyboard_arrow_down,
-                                                  color: Colors.black,
-                                                ),
-                                                items: addressListName
-                                                    .map((String items) {
-                                                  var backgroundColor =
-                                                      (items.contains(
-                                                              'Add New Address'))
-                                                          ? Colors.blue
-                                                          : Colors.black;
-                                                  return DropdownMenuItem(
-                                                      value: items,
-                                                      child: Text(
-                                                        items,
-                                                        style: TextStyle(
-                                                          fontSize: 16,
-                                                          color:
-                                                              backgroundColor,
-                                                        ),
-                                                      ));
-                                                }).toList(),
-                                                onChanged: (String? newValue) {
-                                                  setState(() {
-                                                    initialAddress =
-                                                        newValue ?? '';
-
-                                                    for (int i = 0;
-                                                        i <
-                                                            addressListName
-                                                                .length;
-                                                        i++) {
-                                                      if (initialAddress ==
-                                                          addressListName[i]) {
-                                                        addressId =
-                                                            addressListId[i];
-                                                      }
-                                                    }
-                                                    print(initialAddress);
-                                                    print(addressId);
-                                                    if (initialAddress ==
-                                                        'Add New Address') {
-                                                      showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext
-                                                                  context) =>
-                                                              addressPopup);
-                                                    }
-                                                  });
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(width: 10),
-                                        Expanded(
-                                          child: Container(
-                                            height: 50,
-                                            child: TextField(
-                                              decoration: InputDecoration(
-                                                  border: OutlineInputBorder(
-                                                      borderSide: BorderSide(
-                                                          color: kBlackColor)),
-                                                  labelText: 'Total Distance'),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10.0),
-                                    //SizedBox
-                                    //Text
-                                  ],
-                                ), //Column
-                              ), //Padding
-                            ), //SizedBox
-                          ),
-                          const SizedBox(height: 20.0),
                           Card(
                             elevation: 1,
                             //color: Colors.greenAccent[100],
@@ -697,9 +1022,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                                   child: Text('Lock'),
                                                 ),
                                               ),
-                                              DataColumn(
-                                                label: Text('Delivery Note'),
-                                              ),
+
                                               DataColumn(
                                                 label:
                                                     Text('Estimated Arrival'),
@@ -766,7 +1089,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -788,6 +1111,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
                                               },
                                             ),
@@ -801,29 +1125,205 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                             ), //SizedBox
                           ),
                           const SizedBox(height: 20.0),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Save',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Save',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    createItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          //  updateItem();
+                                        });
+                                      },
+                                    ),
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
+                                SizedBox(
+                                  width: 20,
                                 ),
-                                onPressed: () {},
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          deleteItem();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Visibility(
+                            visible: strSubmitStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Submit',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    submitItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strCancelStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    cancelItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strAmmendStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Ammend',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    //  ammendItem();
+                                    createItem();
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -838,7 +1338,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     );
   }
 
-  Dialog driverPopup = Dialog(
+ /* Dialog driverPopup = Dialog(
     child: Container(
       width: 360.0,
       height: 350.0,
@@ -1134,5 +1634,5 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
         ],
       ),
     ),
-  );
+  );*/
 }

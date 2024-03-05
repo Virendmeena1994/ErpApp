@@ -43,12 +43,19 @@ class BaseURL {
       "$_baseUrl/erp_mobile_api.hook.api.get_currency_dropdown?";
   static var getCountry =
       "$_baseUrl/erp_mobile_api.hook.api.get_country_dropdown?";
+  static var getUomCategory =
+      "$_baseUrl/erp_mobile_api.hook.api.get_uom_category_dropdown?";
   static var createPriceList =
       "$_baseUrl/erp_mobile_api.hook.price_list.create_price_list";
   static var updatePriceList =
       "$_baseUrl/erp_mobile_api.hook.price_list.update_price_list";
   static var updateItemPrice =
       "$_baseUrl/erp_mobile_api.hook.item_price.update_item_price";
+  static var getSupplier = "$_baseUrl/erp_mobile_api.hook.api.get_supplier_dropdown?";
+  static var getDrivers = "$_baseUrl/erp_mobile_api.hook.api.get_driver_dropdown?";
+  static var getAddress = "$_baseUrl/erp_mobile_api.hook.api.get_address_dropdown?";
+  static var getVehicles = "$_baseUrl/erp_mobile_api.hook.api.get_vehicle_dropdown?";
+ // static var getCostCenter = "$_baseUrl/erp_mobile_api.hook.api.get_cost_centre_dropdown?";
   static var getShippingAccount =
       "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
   static var createShippingRule =
@@ -83,6 +90,44 @@ class BaseURL {
       "$_baseUrl/erp_mobile_api.hook.delivery_note.create_delivery_note";
   static var updateDeliveryNote =
       "$_baseUrl/erp_mobile_api.hook.delivery_note.update_delivery_note";
+ /* static var updateGroup =
+      "$_baseUrl/erp_mobile_api.hook.item_group.update_item_group";
+  static var getCurrencynew =
+      "$_baseUrl/erp_mobile_api.hook.api.get_currency_dropdown?";
+  static var getCountry =
+      "$_baseUrl/erp_mobile_api.hook.api.get_country_dropdown?";
+  static var createPriceList =
+      "$_baseUrl/erp_mobile_api.hook.price_list.create_price_list";
+  static var updatePriceList =
+      "$_baseUrl/erp_mobile_api.hook.price_list.update_price_list";
+  static var updateItemPrice =
+      "$_baseUrl/erp_mobile_api.hook.item_price.update_item_price";
+  static var getShippingAccount =
+      "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
+  static var createShippingRule =
+      "$_baseUrl/erp_mobile_api.hook.shipping_rule.create_shipping_rule";
+  static var updateShippingRule =
+      "$_baseUrl/erp_mobile_api.hook.shipping_rule.update_shipping_rule";
+  static var createPriceRule =
+      "$_baseUrl/erp_mobile_api.hook.pricing_rule.create_pricing_rule";
+  static var updatePriceRule =
+      "$_baseUrl/erp_mobile_api.hook.pricing_rule.update_pricing_rule";
+  static var createItemManufacturer =
+      "$_baseUrl/erp_mobile_api.hook.item_manufacturer.create_item_manufacturer";
+  static var updateItemManufacturer =
+      "$_baseUrl/erp_mobile_api.hook.item_manufacturer.update_item_manufacturer";
+  static var createItemAlternate =
+      "$_baseUrl/erp_mobile_api.hook.item_alternative.create_item_alternative";
+  static var updateItemAlternate =
+      "$_baseUrl/erp_mobile_api.hook.item_alternative.update_item_alternative";
+  static var createProductsBundle =
+      "$_baseUrl/erp_mobile_api.hook.product_bundle.create_product_bundle";
+  static var updateProductsBundle =
+      "$_baseUrl/erp_mobile_api.hook.product_bundle.update_product_bundle";*/
+
+
+
+
   static var createSupplier =
       "$_baseUrl/erp_mobile_api.hook.supplier.create_supplier";
   static var updateSupplier =
@@ -103,11 +148,43 @@ class BaseURL {
       "$_baseUrl/erp_mobile_api.hook.cost_center.create_cost_center";
   static var updateCostCenter =
       "$_baseUrl/erp_mobile_api.hook.cost_center.update_cost_center";
+
   // static var getSupplierGroup = "$_baseUrl/erp_mobile_api.hook.api.get_supplier_group_dropdown?";
-static var getPriceListDropdown = "$_baseUrl/erp_mobile_api.hook.api.get_price_list_dropdown?";
-static var getPaymentTerm = "$_baseUrl/erp_mobile_api.hook.api.get_payment_term_dropdown?";
-static var getSalesPerson = "$_baseUrl/erp_mobile_api.hook.api.get_sales_person_dropdown?";
+  static var getPriceListDropdown =
+      "$_baseUrl/erp_mobile_api.hook.api.get_price_list_dropdown?";
+  static var getPaymentTerm =
+      "$_baseUrl/erp_mobile_api.hook.api.get_payment_term_dropdown?";
+  static var getSalesPerson =
+      "$_baseUrl/erp_mobile_api.hook.api.get_sales_person_dropdown?";
   static var submitDocument = "$_baseUrl/erp_mobile_api.hook.api.submit_doc";
   static var cancelDocument = "$_baseUrl/erp_mobile_api.hook.api.cancel_doc";
   static var ammendDocument = "$_baseUrl/erp_mobile_api.hook.api.cancel_doc";
+  static var createPurchaseReceipt =
+      "$_baseUrl/erp_mobile_api.hook.purchase_receipt.create_purchase_receipt";
+  static var updatePurchaseReceipt =
+      "$_baseUrl/erp_mobile_api.hook.purchase_receipt.update_purchase_receipt";
+  static var createPickList =
+      "$_baseUrl/erp_mobile_api.hook.pick_list.create_pick_list";
+  static var updatePickList =
+      "$_baseUrl/erp_mobile_api.hook.pick_list.update_pick_list";
+  static var createDeliveryTrip =
+      "$_baseUrl/erp_mobile_api.hook.delivery_trip.create_delivery_trip";
+  static var updateDeliveryTrip =
+      "$_baseUrl/erp_mobile_api.hook.delivery_trip.update_delivery_trip";
+  static var createStockReconsile =
+      "$_baseUrl/erp_mobile_api.hook.stock_reconcilliation.create_stock_reconcilliation";
+  static var updateStockReconsile =
+      "$_baseUrl/erp_mobile_api.hook.stock_reconcilliation.update_stock_reconcilliation";
+  static var createWarehouse =
+      "$_baseUrl/erp_mobile_api.hook.warehouse.create_warehouse";
+  static var updateWarehouse =
+      "$_baseUrl/erp_mobile_api.hook.warehouse.update_warehouse";
+  static var createUom = "$_baseUrl/erp_mobile_api.hook.uom.create_uom";
+  static var updateUom = "$_baseUrl/erp_mobile_api.hook.uom.update_uom";
+  static var createBrand = "$_baseUrl/erp_mobile_api.hook.brand.create_brand";
+  static var updateBrand = "$_baseUrl/erp_mobile_api.hook.brand.update_brand";
+  static var createItemAttr =
+      "$_baseUrl/erp_mobile_api.hook.item_attribute.create_item_attribute";
+  static var updateItemAttr =
+      "$_baseUrl/erp_mobile_api.hook.item_attribute.update_item_attribute";
 }

@@ -127,8 +127,6 @@ class _CreateStockEntry extends State<CreateStockEntry> {
       print(_rowList.length);
     });
   }
-
-
   updateList(int position) {
     print(itemData);
 
@@ -195,7 +193,6 @@ class _CreateStockEntry extends State<CreateStockEntry> {
       }
     });
   }
-
   void _addRowAddional() {
     itemDataCost.add({
       "name": "",
@@ -238,10 +235,6 @@ class _CreateStockEntry extends State<CreateStockEntry> {
       print(_rowListCost.length);
     });
   }
-
-
-
-
 
   @override
   void initState() {

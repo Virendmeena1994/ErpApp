@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 const kMainColor = Color(0xFFFF8400);
 const kGreyTextColor = Color(0xFF959595);
 const kBorderColorTextField = Color(0xFFC2C2C2);
-const kDarkWhite = Color(0xFFF1F7F7);
+const kDarkWhite = Color(0xFFFFFFFF);
 const kTitleColor = Color(0xFF040404);
 const kAlertColor = Color(0xFFFF8919);
 const kBgColor = Color(0xFFF7F7F8);
 const kRedColor = Color(0xFFFF3232);
+const kRedBlue = Color(0xFF1976D2);
+const kRedBlue3 = Color(0xFF1976D2);
+
 const kWhiteColor = Colors.white;
 const kBlackColor = Colors.blue;
 const appColor = Colors.blueAccent;

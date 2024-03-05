@@ -1,6 +1,7 @@
 
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,30 +10,54 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Items And Pricing/models/ItemGroupModel.dart';
 
 class AddPickListItem extends StatefulWidget {
-  const AddPickListItem({Key? key}) : super(key: key);
+
+  List<Map<String, dynamic>> itemData = [];
+  final int? index;
+
+
+   AddPickListItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
-  _AddPickListItem createState() => _AddPickListItem();
+  _AddPickListItem createState() => _AddPickListItem(this.itemData, this.index);
 }
 
 class _AddPickListItem extends State<AddPickListItem> {
 
+  List<Map<String, dynamic>> itemData = [];
+  int? index;
+  _AddPickListItem(this.itemData, this.index);
+  late var quantityController = TextEditingController();
+  late var uomController = TextEditingController();
+  late var stockQty = TextEditingController();
+  late var parentQty = TextEditingController();
+  late var description = TextEditingController();
+  late var amount = TextEditingController();
+  late var rate = TextEditingController();
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
+  ItemGroupModel? itemGroupModel;
 
+  String initialItem = '99';
+  String itemId = 'Item Code';
 
-  DateTime selectedDate = DateTime.now();
-  var transactionDate;
-  String fromDate = 'Required By';
+  var itemCodeName = [
+    '99',
+  ];
 
-  String accountRadio = "Is Finished";
-
-  final account_tatus = ["Is Finished", "Is Scrap","Is Process"];
-
+  var itemCodeListId = [
+    'Item Code',
+  ];
+  late var itemName = TextEditingController();
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
@@ -41,86 +66,53 @@ class _AddPickListItem extends State<AddPickListItem> {
 
 
 
-  /*Future<void> AddSystemUser() async {
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
 
 
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
+    if(strEditAddOn==true){
 
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
+      itemId=itemData[itemNumber]['item_code'];
+      itemName.text=itemData[itemNumber]['item_name'];
+      quantityController.text=itemData[itemNumber]['qty'].toString();
+      uomController.text=itemData[itemNumber]['uom'];
+      stockQty.text=itemData[itemNumber]['stockqty'];
+      parentQty.text=itemData[itemNumber]['pickedqty'];
 
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+
+    getItemCode();
+    setState(() {});
+  }
+  Future<void> getItemCode() async {
+
     Dio dio = Dio();
     Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemCode+'sid='+strToken,
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemCodeName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemCodeListId.add(itemGroupModel?.data?.response?[i].value??'');
+
           }
-          _isLoading = false;
+
         });
       } else {
         setState(() {
-          _isLoading = false;
         });
       }
     }
@@ -129,30 +121,10 @@ class _AddPickListItem extends State<AddPickListItem> {
       print(e.response?.headers);
     }
 
-  }*/
-
-
-
-  Future<void> _selectDate(BuildContext context, int status) async {
-    final DateTime? picked = await showDatePicker(
-        context: context,
-        initialDate: selectedDate,
-        firstDate: DateTime(2015, 8),
-        lastDate: DateTime(2101));
-    if (picked != null && picked != selectedDate) {
-      setState(() {
-        selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
-        print(transactionDate.toString());
-        fromDate = transactionDate.toString();
-        /* if (status == 1) {
-          fromDate = transactionDate.toString();
-        } else {
-          toDate = transactionDate.toString();
-        }*/
-      });
-    }
   }
+
+
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -203,25 +175,57 @@ class _AddPickListItem extends State<AddPickListItem> {
                         padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
                         child: Column(children: [
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Container(
 
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Item'),
-                                  ),
-                                ),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: itemCodeListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
 
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  itemId = value.toString();
+                                  for(int i=0;i<itemCodeListId.length;i++){
+                                    if(itemId==itemCodeListId[i]){
+                                      initialItem=itemCodeName[i];
+                                    }
+                                  }
 
-                            ],
+                                  print(initialItem);
+                                  print(itemId);
+
+                                  setState(() {
+                                    itemName.text=initialItem;
+                                  });
+                                });
+                              },
+                              selectedItem: itemId,
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              readOnly: true,
+                              controller: itemName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Item Name'),
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           Row(
@@ -232,6 +236,7 @@ class _AddPickListItem extends State<AddPickListItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: quantityController,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -245,6 +250,7 @@ class _AddPickListItem extends State<AddPickListItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: uomController,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -265,6 +271,7 @@ class _AddPickListItem extends State<AddPickListItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: parentQty,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -278,6 +285,7 @@ class _AddPickListItem extends State<AddPickListItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: stockQty,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -313,6 +321,25 @@ class _AddPickListItem extends State<AddPickListItem> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+
+
+                                  for (int i = 0; i < itemData.length; i++) {
+                                    if(i==index){
+
+                                      (itemData[i]['item_code']=itemId);
+                                      (itemData[i]['item_name']=itemName.text);
+                                      (itemData[i]['qty']=quantityController.text);
+                                      (itemData[i]['uom']='Nos');
+                                      (itemData[i]['warehouse']='All Warehouses - QMA');
+                                      (itemData[i]['stockqty']=stockQty.text);
+                                      (itemData[i]['pickedqty']=parentQty.text);
+                                      (itemData[i]['stock_uom']='Nos');
+                                      //  (itemData[i]['conversion_factor']=conversionFactor.text);
+                                      (itemData[i]['conversion_factor']=0);
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
 
                                 },
                               ),

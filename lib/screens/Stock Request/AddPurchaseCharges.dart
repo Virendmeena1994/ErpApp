@@ -10,13 +10,20 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class AddPurchaseCharges extends StatefulWidget {
-  const AddPurchaseCharges({Key? key}) : super(key: key);
+
+  List<Map<String, dynamic>> itemDataCost = [];
+  final int? index;
+
+   AddPurchaseCharges({Key? key,required this.itemDataCost, @required this.index}) : super(key: key);
 
   @override
-  _AddPurchaseCharges createState() => _AddPurchaseCharges();
+  _AddPurchaseCharges createState() => _AddPurchaseCharges(this.itemDataCost, this.index);
 }
 
 class _AddPurchaseCharges extends State<AddPurchaseCharges> {
+  List<Map<String, dynamic>> itemDataCost = [];
+  int? index;
+  _AddPurchaseCharges(this.itemDataCost, this.index);
 
 
   String initialValue = 'Valuation and Total';
@@ -68,112 +75,40 @@ class _AddPurchaseCharges extends State<AddPurchaseCharges> {
 
 
 
-
-
+  late var accountHead = TextEditingController();
+  late var description = TextEditingController();
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
+    getStringValuesSF();
 
   }
 
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
+    if(strEditAddOn==true){
+      initialValue=itemDataCost[itemNumber]['valuation'];
+      initialComp=itemDataCost[itemNumber]['deduct'];
+      initialUnit=itemDataCost[itemNumber]['actual'];
+      accountHead.text=itemDataCost[itemNumber]['account_head'];
+      description.text=itemDataCost[itemNumber]['description'];
 
-
-
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
-    Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
-    );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }*/
-
-
-
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +296,7 @@ class _AddPurchaseCharges extends State<AddPurchaseCharges> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: accountHead,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -372,6 +308,7 @@ class _AddPurchaseCharges extends State<AddPurchaseCharges> {
                           Container(
                             height: 100,
                             child: TextField(
+                              controller: description,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -403,6 +340,24 @@ class _AddPurchaseCharges extends State<AddPurchaseCharges> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+
+                                  for (int i = 0; i < itemDataCost.length; i++) {
+                                    if(i==index){
+                                      (itemDataCost[i]['name']='');
+                                      (itemDataCost[i]['type']=initialValue);
+                                      (itemDataCost[i]['valuation']=initialValue);
+                                      (itemDataCost[i]['deduct']=initialComp);
+                                      (itemDataCost[i]['description']=description.text);
+                                      (itemDataCost[i]['actual']=initialUnit);
+                                      (itemDataCost[i]['account_head']=accountHead.text);
+                                      (itemDataCost[i]['amount']="0");
+                                      (itemDataCost[i]['total']="0");
+
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
+
 
                                 },
                               ),

@@ -20,7 +20,7 @@ class Data {
   int? httpStatusCode;
   String? status;
   int? totalRecords;
-  List<Response>? response;
+  List<Responses>? response;
 
   Data({this.httpStatusCode, this.status, this.totalRecords, this.response});
 
@@ -29,9 +29,9 @@ class Data {
     status = json['status'];
     totalRecords = json['total_records'];
     if (json['response'] != null) {
-      response = <Response>[];
+      response = <Responses>[];
       json['response'].forEach((v) {
-        response!.add(new Response.fromJson(v));
+        response!.add(new Responses.fromJson(v));
       });
     }
   }
@@ -48,7 +48,7 @@ class Data {
   }
 }
 
-class Response {
+class Responses {
   String? name;
   int? docstatus;
   String? company;
@@ -56,7 +56,7 @@ class Response {
   String? purpose;
   String? postingDate;
 
-  Response(
+  Responses(
       {this.name,
       this.docstatus,
       this.company,
@@ -64,7 +64,7 @@ class Response {
       this.purpose,
       this.postingDate});
 
-  Response.fromJson(Map<String, dynamic> json) {
+  Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     docstatus = json['docstatus'];
     company = json['company'];
