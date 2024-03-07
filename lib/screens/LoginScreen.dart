@@ -88,6 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
         SharedPreferences prefs = await SharedPreferences.getInstance();
         prefs.setString('userToken', getToken.toString());
         prefs.setString('strUserID', strUserID.toString());
+        prefs.setString('company', "QSS Mobile App");
         Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (context) => BottomNavScreen()),

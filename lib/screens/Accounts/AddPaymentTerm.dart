@@ -1,6 +1,8 @@
-
 import 'package:date_format/date_format.dart';
+import 'package:dio/dio.dart' as di;
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:erp_next_app/screens/Accounts/models/PaymentTermDropdownModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -10,33 +12,109 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 
 class AddPaymentTerm extends StatefulWidget {
-  const AddPaymentTerm({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemPayment = [];
+  final int? index;
+
+  AddPaymentTerm({Key? key, required this.itemPayment, @required this.index})
+      : super(key: key);
 
   @override
-  _AddPaymentTerm createState() => _AddPaymentTerm();
+  _AddPaymentTerm createState() =>
+      _AddPaymentTerm(this.itemPayment, this.index);
 }
 
 class _AddPaymentTerm extends State<AddPaymentTerm> {
+  List<Map<String, dynamic>> itemPayment = [];
+  int? index;
 
-
+  _AddPaymentTerm(this.itemPayment, this.index);
 
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Date';
 
+  //late var paymentterm =TextEditingController();
+  late var description = TextEditingController();
+  late var invoice = TextEditingController();
+  late var amount = TextEditingController();
 
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn = false;
+  bool strCreateAddOn = false;
+
+  PaymentTermDropdownModel? paymentTermDropdownModel;
+
+  String initialItem = '99';
+  String itemId = 'Payment Term';
+
+  var itemCodeName = [
+    '99',
+  ];
+
+  var itemCodeListId = [
+    'Payment Term',
+  ];
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
-
+    getStringValuesSF();
   }
 
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn') ?? false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
 
+    if (strEditAddOn == true) {
+      //paymentterm = itemPayment[itemNumber]['payment_term'];
+      itemId = itemPayment[itemNumber]['payment_term'];
+      description.text = itemPayment[itemNumber]['description'].toString();
+      invoice.text = itemPayment[itemNumber]['invoice_portion'].toString();
+      amount.text = itemPayment[itemNumber]['payment_amount'].toString();
+      fromDate = itemPayment[itemNumber]['schedule_date'];
+    }
 
+    getPaymentTerm();
+    setState(() {});
+  }
 
-
+  Future<void> getPaymentTerm() async {
+    Dio dio = Dio();
+    di.Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getPaymentTerm + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        paymentTermDropdownModel =
+            PaymentTermDropdownModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+              i < paymentTermDropdownModel!.data!.response!.length;
+              i++) {
+            itemCodeName
+                .add(paymentTermDropdownModel?.data?.response?[i].label ?? '');
+            itemCodeListId
+                .add(paymentTermDropdownModel?.data?.response?[i].value ?? '');
+          }
+        });
+      } else {
+        setState(() {});
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
   /*Future<void> AddSystemUser() async {
 
@@ -95,7 +173,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
     }
 
   }*/
- /* Future<void> getRoles() async {
+  /* Future<void> getRoles() async {
     print(BaseURL.getRoleseGroup);
     Dio dio = Dio();
     Response response = await dio.get(
@@ -128,8 +206,6 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
 
   }*/
 
-
-
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
         context: context,
@@ -150,6 +226,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -159,7 +236,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
             toolbarHeight: 60,
             elevation: 0,
             centerTitle: true,
-            backgroundColor:kBlackColor,
+            backgroundColor: kBlackColor,
             leading: InkWell(
                 customBorder: new CircleBorder(),
                 onTap: () {
@@ -174,83 +251,122 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                     width: 10.0,
                   ),
                 )),
-            title:  Text('Payment Term',
+            title: Text(
+              'Payment Term',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Roboto'),
             ),
-
           ),
           body: Stack(
             children: <Widget>[
-
-
-
-              Padding(padding: EdgeInsets.only(top: 50),
+              Padding(
+                padding: EdgeInsets.only(top: 50),
                 child: SingleChildScrollView(
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-
                       Padding(
-                        padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
+                        padding: EdgeInsets.only(
+                            top: 10.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Payment Term'),
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: itemCodeListId,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                        DropDownDecoratorProps(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        itemId = value.toString();
+                                        for (int i = 0;
+                                            i < itemCodeListId.length;
+                                            i++) {
+                                          if (itemId == itemCodeListId[i]) {
+                                            initialItem = itemCodeName[i];
+                                          }
+                                        }
+
+                                        print(initialItem);
+                                        print(itemId);
+
+                                        setState(() {
+                                          //itemName.text=initialItem;
+                                        });
+                                      });
+                                    },
+                                    selectedItem: itemId,
                                   ),
                                 ),
+                                // Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     controller: paymentterm,
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide: BorderSide(color: kBlackColor)
+                                //         ),
+                                //         labelText: 'Payment Term'),
+                                //   ),
+                                // ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              Expanded(
+                                  child: Container(
                                 height: 50,
                                 child: TextField(
+                                  controller: invoice,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
+                                          borderSide:
+                                              BorderSide(color: kBlackColor)),
                                       labelText: 'Invoice Portion'),
                                 ),
                               ))
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-
                             children: [
                               Expanded(
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: amount,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
+                                            borderSide:
+                                                BorderSide(color: kBlackColor)),
                                         labelText: 'Payment Amount'),
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              Expanded(
+                                  child: Container(
                                 height: 50,
-                                child:  GestureDetector(
+                                child: GestureDetector(
                                   onTap: () {
                                     _selectDate(context, 1);
                                   },
@@ -260,10 +376,12 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                       height: 50,
                                       decoration: BoxDecoration(
                                           color: Colors.white,
-                                          border: Border.all(color: Colors.black38),
-                                          borderRadius:
-                                          BorderRadius.all(Radius.circular(3))),
-                                      margin: EdgeInsets.symmetric(horizontal: 0),
+                                          border:
+                                              Border.all(color: Colors.black38),
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(3))),
+                                      margin:
+                                          EdgeInsets.symmetric(horizontal: 0),
                                       child: TextField(
                                         enabled: false,
                                         style: TextStyle(
@@ -276,25 +394,25 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                             prefixIcon: Icon(Icons.date_range,
                                                 color: kBlackColor),
                                             border: OutlineInputBorder(
-                                                borderSide:
-                                                BorderSide(color: appColor)),
+                                                borderSide: BorderSide(
+                                                    color: appColor)),
                                             labelText: fromDate),
                                       ),
                                     ),
                                   ),
                                 ),
                               ))
-
                             ],
                           ),
                           const SizedBox(height: 20.0),
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: description,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Description'),
                             ),
                           ),
@@ -322,13 +440,28 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+                                  for (int i = 0; i < itemPayment.length; i++) {
+                                    if (i == index) {
+                                      //(itemPayment[i]['name']='');
+                                      //(itemPayment[i]['payment_term']=paymentterm.text);
+                                      (itemPayment[i]['payment_term'] = itemId);
+                                      (itemPayment[i]['invoice_portion'] =
+                                          invoice.text);
+                                      (itemPayment[i]['payment_amount'] =
+                                          amount.text);
+                                      (itemPayment[i]['schedule_date'] =
+                                          fromDate);
+                                      (itemPayment[i]['description'] =
+                                          description.text);
+                                    }
+                                  }
 
+                                  Navigator.pop(context);
                                 },
                               ),
                             ),
                           ),
-                        ]
-                        ),
+                        ]),
                       ),
                     ],
                   ),

@@ -88,12 +88,10 @@ class _PickList extends State<PickList> {
       "work_order"
     ];
     String forname = 'Pick List'; // Update the API endpoint for Pick List
-    dio.Response response =
-        await service.getData(strToken, strUserID, forname, params);
+    dio.Response response = await service.getData(strToken, strUserID, forname, params);
 
     try {
-      itemListModel =
-          PickListModel.fromJson(response.data); // Update the model class
+      itemListModel = PickListModel.fromJson(response.data); // Update the model class
       // Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -397,8 +395,7 @@ class _PickList extends State<PickList> {
                                           shrinkWrap: true,
                                           physics:
                                               const BouncingScrollPhysics(),
-                                          itemCount: itemListModel
-                                              ?.data?.response?.length,
+                                          itemCount: itemListModel?.data?.response?.length,
                                           itemBuilder: (context, index) {
                                             return InkWell(
                                               onTap: () async {

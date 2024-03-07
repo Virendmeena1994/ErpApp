@@ -1,6 +1,7 @@
 
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,118 +10,112 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Items And Pricing/models/ItemGroupModel.dart';
+import 'Models/VehicleModel.dart';
 
 class AddDeliveryTripLocation extends StatefulWidget {
-  const AddDeliveryTripLocation({Key? key}) : super(key: key);
+  List<Map<String, dynamic>> itemData = [];
+  final int? index;
+
+
+   AddDeliveryTripLocation({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
-  _AddDeliveryTripLocation createState() => _AddDeliveryTripLocation();
+  _AddDeliveryTripLocation createState() => _AddDeliveryTripLocation(this.itemData, this.index);
 }
 
 class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
 
-
+  List<Map<String, dynamic>> itemData = [];
+  int? index;
+  _AddDeliveryTripLocation(this.itemData, this.index);
 
   DateTime selectedDate = DateTime.now();
   var transactionDate;
-  String fromDate = 'Required By';
+  String fromDate = 'Arrival Time';
 
-  String accountRadio = "Is Finished";
+  late var address = TextEditingController();
+  late var customerName = TextEditingController();
+  var itemNumber;
+  String strToken = '';
+  String strUserID = '';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
+  String initialCustomer = '99';
+  String customerId = '';
 
-  final account_tatus = ["Is Finished", "Is Scrap","Is Process"];
+  var customerListName = [
+    '99',
+  ];
+
+  var customerListId = [
+    'Customer',
+  ];
+
+
+  ItemGroupModel? itemGroupModel;
+  VehicleModel? vehicleModel;
+  String initialAddress = 'Address';
+  String addressId = '99';
+
+  var addressListName = [
+    'Address',
+  ];
+
+  var addressListId = [
+    '99',
+
+  ];
 
   @override
   void initState() {
     super.initState();
-  //  getStringValuesSF();
-
+    getStringValuesSF();
   }
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+    itemNumber = index?.toInt() ?? 0;
+    getAddress();
+    getCustomer();
 
+    if(strEditAddOn==true){
 
+      initialCustomer=itemData[itemNumber]['customer'];
+      customerId=itemData[itemNumber]['customer'];
+      initialAddress=itemData[itemNumber]['address'];
+      fromDate=itemData[itemNumber]['estimated_arrival'];
 
-
-
-
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
     }
 
-  }*/
- /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+    setState(() {});
+  }
+  Future<void> getCustomer() async {
+
     Dio dio = Dio();
     Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCustomer+'sid='+strToken,
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            customerListName.add(itemGroupModel?.data?.response?[i].label??'');
+            customerListId.add(itemGroupModel?.data?.response?[i].value??'');
+
           }
-          _isLoading = false;
+
         });
       } else {
         setState(() {
-          _isLoading = false;
         });
       }
     }
@@ -129,10 +124,39 @@ class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
       print(e.response?.headers);
     }
 
-  }*/
+  }
+  Future<void> getAddress() async {
 
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getAddress+'sid='+strToken,
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        vehicleModel = VehicleModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<vehicleModel!.data!.response!.length;i++){
+            addressListName.add(vehicleModel?.data?.response?[i].label??'');
+            addressListId.add(vehicleModel?.data?.response?[i].value??'');
 
+          }
 
+        });
+      } else {
+        setState(() {
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
         context: context,
@@ -142,7 +166,7 @@ class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
         /* if (status == 1) {
@@ -203,91 +227,130 @@ class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
                         padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
                         child: Column(children: [
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
 
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Item'),
-                                  ),
-                                ),
+
+                          Container(
+
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: customerListId,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
 
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  customerId = value.toString();
+                                  for(int i=0;i<customerListId.length;i++){
+                                    if(customerId==customerListId[i]){
+                                      initialCustomer=customerListName[i];
+                                    }
+                                  }
 
-                            ],
+                                  setState(() {
+                                    customerName.text=initialCustomer;
+                                  });
+                                  print(initialCustomer);
+                                  print(customerId);
+                                });
+                              },
+                              selectedItem: customerId,
+                            ),
                           ),
                           const SizedBox(height: 20.0),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
 
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Quantity'),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'UOM'),
-                                  ),
-                                ),
-                              ),
-
-                            ],
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: customerName,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(
+                                          color: kBlackColor)),
+                                  labelText: 'Customer Name'),
+                            ),
                           ),
+
                           const SizedBox(height: 20.0),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Container(
 
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Picked Qty'),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: addressListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialAddress = value.toString();
+                                  for(int i=0;i<addressListName.length;i++){
+                                    if(initialAddress==addressListName[i]){
+                                      addressId=addressListId[i];
+                                    }
+                                  }
+                                  print(initialAddress);
+                                  print(addressId);
+                                });
+                              },
+                              selectedItem: initialAddress,
+                            ),
+                          ),
+
+
+                          const SizedBox(height: 20.0),
+
+
+                          GestureDetector(
+                            onTap: () {
+                              _selectDate(context, 1);
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.only(right: 0),
+                              child: Container(
+                                height: 50,
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.black38),
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                                margin: EdgeInsets.symmetric(horizontal: 0),
+                                child: TextField(
+                                  enabled: false,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                    fontFamily: 'OpenSans',
+                                    fontWeight: FontWeight.w700,
                                   ),
+                                  decoration: InputDecoration(
+                                      prefixIcon: Icon(Icons.date_range,
+                                          color: kBlackColor),
+                                      border: OutlineInputBorder(
+                                          borderSide:
+                                          BorderSide(color: appColor)),
+                                      labelText: fromDate),
                                 ),
                               ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Stock UOM'),
-                                  ),
-                                ),
-                              ),
-
-                            ],
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           Padding(
@@ -313,6 +376,22 @@ class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
                                       borderRadius: BorderRadius.circular(25)),
                                 ),
                                 onPressed: () {
+
+
+
+                                  for (int i = 0; i < itemData.length; i++) {
+                                    if(i==index){
+
+                                      (itemData[i]['customer']=customerId);
+                                      (itemData[i]['address']=initialAddress);
+                                      (itemData[i]['lock']="0");
+                                      (itemData[i]['estimated_arrival']=fromDate);
+                                      (itemData[i]['lat']="0.0");
+                                      (itemData[i]['lng']="0.0");
+                                    }
+                                  }
+
+                                  Navigator.pop(context);
 
                                 },
                               ),

@@ -51,7 +51,7 @@ class Data {
 class Response {
   String? name;
   int? docstatus;
-  Null? company;
+  String? company;
   String? supplierGroupName;
   String? parentSupplierGroup;
 
