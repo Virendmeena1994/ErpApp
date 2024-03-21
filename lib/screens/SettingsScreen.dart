@@ -24,7 +24,12 @@ import 'package:get/get.dart';
 import '../Helpers/constant.dart';
 import 'Items And Pricing/ShowItemsScreen.dart';
 import 'Items And Pricing/ShowPriceListScreen.dart';
+import 'Settings/AddressList.dart';
+import 'Settings/ContactList.dart';
 import 'Settings/CreateUomConversion.dart';
+import 'Settings/DriverList.dart';
+import 'Settings/ManufacturerList.dart';
+import 'Settings/VehicleList.dart';
 import 'Stock Request/DeliveryNoteList.dart';
 import 'Stock Request/ShowEntryStock.dart';
 
@@ -426,9 +431,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      SizedBox(
-                                        width: 20,
-                                      ),
+
                                       Expanded(
                                         child: InkWell(
                                           onTap: () {
@@ -496,9 +499,384 @@ class _SettingsScreen extends State<SettingsScreen> {
                                           ),
                                         ),
                                       ),
+                                      SizedBox(
+                                        width: 20,
+                                      ),
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.push(context, MaterialPageRoute(builder: (context) => AddressList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius:
+                                                  BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(140),
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.add_home_work_outlined,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {},
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text(
+                                                        'Address',
+                                                        textAlign:
+                                                        TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                            fontFamily:
+                                                            'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      ),
+
+
+
+
                                     ],
                                   )),
-                              //
+                              Padding(
+                                  padding: EdgeInsets.only(
+                                      left: 15, top: 10, right: 15, bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.push(context, MaterialPageRoute(builder: (context) =>
+                                                VehicleList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius:
+                                                  BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(140),
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.directions_car,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {},
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text(
+                                                        'Vehicle',
+                                                        textAlign:
+                                                        TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                            fontFamily:
+                                                            'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 20,
+                                      ),
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        DriverList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius:
+                                                  BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(140),
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.manage_accounts,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {},
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text(
+                                                        'Driver',
+                                                        textAlign:
+                                                        TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                            fontFamily:
+                                                            'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )),
+                              Padding(
+                                  padding: EdgeInsets.only(
+                                      left: 15, top: 10, right: 15, bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.push(context, MaterialPageRoute(builder: (context) =>
+                                                ManufacturerList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius:
+                                                  BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(140),
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.precision_manufacturing_outlined,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {},
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text(
+                                                        'Manufacturer',
+                                                        textAlign:
+                                                        TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                            fontFamily:
+                                                            'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 20,
+                                      ),
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        ContactList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius:
+                                                  BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(140),
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.contact_page,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {},
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text(
+                                                        'Contact',
+                                                        textAlign:
+                                                        TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                            fontFamily:
+                                                            'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )),
                             ],
                           )
                         ],

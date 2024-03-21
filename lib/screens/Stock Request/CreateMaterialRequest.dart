@@ -1026,9 +1026,8 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
-                                                  print(_rowList.length);
-                                                  if (_rowList.length < 1) {}
-                                                  itemData.clear();
+                                                  itemData.removeLast();
+
                                                 });
                                               },
                                             ),

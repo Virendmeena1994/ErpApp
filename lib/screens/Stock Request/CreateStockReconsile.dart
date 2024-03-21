@@ -943,7 +943,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
-                                                 itemData.removeLast();
+                                                  itemData.removeLast();
                                                 });
                                               },
                                             ),

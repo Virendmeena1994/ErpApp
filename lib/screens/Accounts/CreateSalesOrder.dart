@@ -1,6 +1,8 @@
+import 'dart:convert';
+
 import 'package:date_format/date_format.dart';
-import 'package:dio/dio.dart' as di;
 import 'package:dio/dio.dart';
+
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/screens/Accounts/AddSalesTeam.dart';
 import 'package:erp_next_app/screens/Accounts/models/CustomerDropdownListModel.dart';
@@ -16,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 //import '../Items And Pricing/models/ItemGroupModel.dart';
@@ -23,6 +26,7 @@ import 'AddPaymentTerm.dart';
 import 'AddSalesInvoiceItem.dart';
 import 'models/CurrencyDropdownListModel.dart';
 import 'models/PriceListDropdownModel.dart';
+import 'models/SalesOrderItemDetailModel.dart';
 
 class CreateSalesOrder extends StatefulWidget {
   final SalesOrderListModel? salesOrderListModel;
@@ -42,17 +46,11 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   int? index;
 
   _CreateSalesOrder(this.salesOrderListModel, this.index);
-
-  // String initialValue = 'Select Series';
-  // String userTypeId = '99';
-  //
-  // String initialComp = 'Select Company';
-  // String compId = '99';
+  late var quantity = TextEditingController();
+  late var total = TextEditingController();
 
   String initialItem = '99';
   String itemId = 'Customer';
-  // String initialUnit = 'Customer';
-  // String unitId = '99';
 
   String initialOrder = 'Order Type';
   String orderId = '99';
@@ -73,21 +71,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   var transactionDate;
   String fromDate = 'Date';
 
-  // var compListName = [
-  //   'Select Company',
-  // ];
-  //
-  // var compListId = [
-  //   '99',
-  // ];
-  //
-  // var itemListName = [
-  //   'Select Series',
-  // ];
-  //
-  // var itemListId = [
-  //   '99',
-  // ];
+
 
   var itemCodeName = [
     '99',
@@ -97,13 +81,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
     'Customer',
   ];
 
-  // var unitListName = [
-  //   'Customer',
-  // ];
-  //
-  // var unitListId = [
-  //   '99',
-  // ];
+
 
   var orderListName = ['Order Type', 'Sales', 'Maintenance', 'Shopping Cart'];
 
@@ -123,9 +101,25 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   String strUserID = '';
 
   CustomerDropdownListModel? customerDropdownListModel;
+  SalesOrderItemDetailModel? getitemListModel;
 
   CurrencyDropdownListModel? currencyDropdownListModel;
   PriceListDropdownModel? priceListDropdownModel;
+
+
+
+  bool editAddItem=false;
+  bool createAddItem=false;
+
+
+  bool strEditStatus=false;
+  bool strCreateStatus=false;
+  bool strSubmitStatus = false;
+  bool strCancelStatus = false;
+  bool strAmmendStatus = false;
+  bool strAdditionalCost=false;
+  var itemNumber;
+
 
   List<DataRow> _rowList = [];
   List<Map<String, dynamic>> itemData = [];
@@ -144,7 +138,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       "name": "",
       "item_code": "",
       "item_name": "",
-      "schedule_date": "",
       "description": "",
       "qty": "",
       "stock_uom": "",
@@ -152,7 +145,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       "conversion_factor": "",
       "amount": "",
       "rate": "",
-      "base_rate": "",
+
     });
     _rowList.clear();
     setState(() {
@@ -160,8 +153,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
-          DataCell(Center(child: Text(fromDate))),
-          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
@@ -187,24 +178,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       }
       print(_rowList.length);
     });
-    // // Built in Flutter Method.
-    // setState(() {
-    //   // This call to setState tells the Flutter framework that something has
-    //   // changed in this State, which causes it to rerun the build method below.
-    //   _rowList.add(DataRow(cells: <DataCell>[
-    //     DataCell(Center(child: Text('1'))),
-    //     DataCell(Center(child: Text('005'))),
-    //     DataCell(Center(child: Text('30-11-2023'))),
-    //     DataCell(Center(child: Text('5'))),
-    //     DataCell(Center(child: Text('NOS'))),
-    //     DataCell(Center(child: Text('3'))),
-    //     DataCell(Center(child: Text('500'))),
-    //     DataCell(showEditIcon: true, onTap: () {
-    //       Navigator.push(context,
-    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-    //     }, Center(child: Text('Edit'))),
-    //   ]));
-    // });
+
   }
 
   updateList(int position) {
@@ -216,8 +190,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
-          DataCell(Center(child: Text(fromDate))),
-          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
@@ -246,6 +218,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
   void _addRowAddional() {
     itemDataCost.add({
+      "type": "",
       "name": "",
       "sales_person": "",
       "account_currency": "",
@@ -345,7 +318,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
     itemPayment.add({
       "payment_term": "",
       "description": "",
-      "schedule_date": "",
+      "due_date": "",
       "invoice_portion": "",
       "payment_amount": "",
       // "rate": "",
@@ -360,7 +333,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
-          DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemPayment[i]['due_date']))),
           DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
@@ -384,23 +357,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       }
       print(_rowListPayment.length);
     });
-    // // Built in Flutter Method.
-    // setState(() {
-    //   // This call to setState tells the Flutter framework that something has
-    //   // changed in this State, which causes it to rerun the build method below.
-    //   _rowListPayment.add(DataRow(cells: <DataCell>[
-    //     DataCell(Center(child: Text('1'))),
-    //     DataCell(Center(child: Text('Discount'))),
-    //     DataCell(Center(child: Text('Desc'))),
-    //     DataCell(Center(child: Text('30-11-2023'))),
-    //     DataCell(Center(child: Text('Invoice'))),
-    //     DataCell(Center(child: Text('3'))),
-    //     DataCell(showEditIcon: true, onTap: () {
-    //       Navigator.push(context,
-    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-    //     }, Center(child: Text('Edit'))),
-    //   ]));
-    // });
+
   }
 
   updatePaymentList(int position) {
@@ -413,7 +370,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
-          DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemPayment[i]['due_date']))),
           DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
@@ -510,9 +467,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
           DataCell(Center(child: Text(itemSales[i]['sales_person']))),
           DataCell(Center(child: Text(itemSales[i]['contribution']))),
           DataCell(Center(child: Text(itemSales[i]['commission_rate']))),
-          //DataCell(Center(child: Text(itemSales[i]['schedule_date']))),
           DataCell(Center(child: Text(itemSales[i]['incentive']))),
-          //DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -569,17 +524,289 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
     strToken = prefs.getString('userToken') ?? '';
     strUserID = prefs.getString('strUserID') ?? '';
 
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+    strSubmitStatus=prefs.getBool('submitStatus') ?? false;
+    strCancelStatus=prefs.getBool('cancelStatus') ?? false;
+    strAmmendStatus=prefs.getBool('ammendStatus') ?? false;
+
+    if (strEditStatus == true) {
+      itemNumber = index?.toInt() ?? 0;
+      fromDate = salesOrderListModel?.data?.response?[itemNumber].deliveryDate ?? "";
+      itemId = salesOrderListModel?.data?.response?[itemNumber].customer ?? "";
+      currencyvalue = salesOrderListModel?.data?.response?[itemNumber].currency ?? "";
+      pricevalue = salesOrderListModel?.data?.response?[itemNumber].priceListCurrency ?? "";
+      initialOrder = salesOrderListModel?.data?.response?[itemNumber].orderType ?? "";
+      int docStatus = salesOrderListModel?.data?.response?[itemNumber].docstatus??0;
+      quantity.text = salesOrderListModel?.data?.response?[itemNumber].totalQty.toString()??'';
+      total.text = salesOrderListModel?.data?.response?[itemNumber].total.toString()??'';
+
+      if(docStatus==2){
+        strSubmitStatus=false;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=true;
+      }
+      else if(docStatus==0){
+        strSubmitStatus=true;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      else{
+        strSubmitStatus=false;
+        strCancelStatus=true;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      getItemId();
+
+    }
+
     getCustomer();
     getCurrency();
     getPriceListDropdown();
 
     setState(() {});
   }
+  Future<void> getItemId() async {
 
+    APIService service=APIService();
+    String forname='Sales Order';
+    Response response= await service.getDataItem(strToken, strUserID,forname,salesOrderListModel?.data?.response?[itemNumber].name??'');
+    try {
+      getitemListModel = SalesOrderItemDetailModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(getitemListModel?.data?.response?.items?.length);
+        if(getitemListModel?.data?.response?.items?.length!=0&&getitemListModel?.data?.response?.items?.length!=null){
+          _isLoading = false;
+          int num=getitemListModel?.data?.response?.items?.length??0;
+
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "name": getitemListModel?.data?.response?.items?[i].name??'',
+              "item_code": getitemListModel?.data?.response?.items?[i].itemCode??'',
+              "item_name": getitemListModel?.data?.response?.items?[i].itemName??'',
+              "qty": getitemListModel?.data?.response?.items?[i].qty??'',
+              "uom": getitemListModel?.data?.response?.items?[i].uom??'',
+              "rate": getitemListModel?.data?.response?.items?[i].rate.toString(),
+              "amount": getitemListModel?.data?.response?.items?[i].amount.toString(),
+              "description": getitemListModel?.data?.response?.items?[i].description,
+              "stock_uom": getitemListModel?.data?.response?.items?[i].stockUom??'',
+              "conversion_factor": getitemListModel?.data?.response?.items?[i].conversionFactor??''
+
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['item_code']))),
+                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['uom'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddSalesInvoiceItem(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+
+
+          int numCost=getitemListModel?.data?.response?.taxes?.length??0;
+
+
+          for(int i=0;i<numCost;i++){
+
+            itemDataCost.add({
+               "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
+               "name": getitemListModel?.data?.response?.taxes?[i].name??'',
+               "sales_person": "",
+              "account_currency": "",
+              "account_head": getitemListModel?.data?.response?.taxes?[i].accountHead??'',
+              "description": getitemListModel?.data?.response?.taxes?[i].description??'',
+              "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
+              "amount": getitemListModel?.data?.response?.taxes?[i].taxAmount??''.toString(),
+              "total": getitemListModel?.data?.response?.taxes?[i].total??''.toString(),
+
+
+            });
+
+
+          }
+
+          _rowListCost.clear();
+          setState(() {
+            for (int i = 0; i < itemDataCost.length; i++) {
+              _rowListCost.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemDataCost[i]['type']))),
+                DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
+                DataCell(Center(child: Text(itemDataCost[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['amount'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['total'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddDeliveryNoteCharges(
+                          itemDataCost: itemDataCost, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateCostList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+
+          int numPayment=getitemListModel?.data?.response?.paymentSchedule?.length??0;
+          for(int i=0;i<numPayment;i++){
+
+            itemPayment.add({
+              "payment_term": getitemListModel?.data?.response?.paymentSchedule?[i].paymentTerm??'',
+              "description": getitemListModel?.data?.response?.paymentSchedule?[i].description??'',
+              "due_date": getitemListModel?.data?.response?.paymentSchedule?[i].dueDate??'',
+              "invoice_portion": getitemListModel?.data?.response?.paymentSchedule?[i].invoicePortion??'',
+              "payment_amount":getitemListModel?.data?.response?.paymentSchedule?[i].paymentAmount??'',
+
+            });
+
+
+          }
+
+          _rowListPayment.clear();
+          setState(() {
+            for (int i = 0; i < itemPayment.length; i++) {
+              _rowListPayment.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
+                DataCell(Center(child: Text(itemPayment[i]['description']))),
+                DataCell(Center(child: Text(itemPayment[i]['due_date']))),
+                DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
+                DataCell(Center(child: Text(itemPayment[i]['payment_amount'].toString()))),
+
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddPaymentTerm(itemPayment: itemPayment, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updatePaymentList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowListPayment.length);
+          });
+
+
+
+          int numSales=getitemListModel?.data?.response?.salesTeam?.length??0;
+          for(int i=0;i<numSales;i++){
+
+
+
+
+            itemSales.add({
+              "sales_person": getitemListModel?.data?.response?.salesTeam?[i].salesPerson??'',
+              "contribution": getitemListModel?.data?.response?.salesTeam?[i].allocatedAmount??'',
+              "commission_rate": getitemListModel?.data?.response?.salesTeam?[i].commissionRate??'',
+              "incentive": getitemListModel?.data?.response?.salesTeam?[i].incentives??'',
+
+
+            });
+
+
+          }
+
+          _rowListSales.clear();
+          setState(() {
+            for (int i = 0; i < itemSales.length; i++) {
+              _rowListSales.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemSales[i]['sales_person']))),
+                DataCell(Center(child: Text(itemSales[i]['contribution'].toString()))),
+                DataCell(Center(child: Text(itemSales[i]['commission_rate'].toString()))),
+                DataCell(Center(child: Text(itemSales[i]['incentive'].toString()))),
+
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddSalesTeam(itemSales: itemSales, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateSalesList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowListSales.length);
+          });
+
+
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
   Future<void> getCustomer() async {
     print(BaseURL.getCustomer + 'sid=' + strToken);
     Dio dio = Dio();
-    di.Response response = await dio.get(
+    Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
       BaseURL.getCustomer + 'sid=' + strToken,
     );
@@ -617,7 +844,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   Future<void> getCurrency() async {
     print(BaseURL.getCurrencynew + 'sid=' + strToken);
     Dio dio = Dio();
-    di.Response response = await dio.get(
+    Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
       BaseURL.getCurrencynew + 'sid=' + strToken,
     );
@@ -655,7 +882,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
   Future<void> getPriceListDropdown() async {
     print(BaseURL.getPriceListDropdown + 'sid=' + strToken);
     Dio dio = Dio();
-    di.Response response = await dio.get(
+   Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
       BaseURL.getPriceListDropdown + 'sid=' + strToken,
     );
@@ -689,21 +916,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
     }
   }
 
-  /*getStringValuesSF() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    //Return String
-    strLoginId= prefs.getString('loginUserId')??'';
-    strLoginUserType= prefs.getString('loginUserTypeId')??'';
-    print(strLoginId);
-    getRoles();
-    setState(() {
-
-      departmentController = TextEditingController(text: "User");
-
-    });
-  }*/
-
-  /*Future<void> AddSystemUser() async {
+  Future<void> createItem() async {
 
 
     showDialog(
@@ -718,39 +931,66 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
           );
         });
 
-    print(BaseURL.addSystemUser);
+    var  bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+        "naming_series": "SAL-ORD-.YYYY.-",
+        "customer": itemId,
+        "order_type": initialOrder,
+        "company": "QSS Mobile App",
+       // "transaction_date": fromDate,
+        "transaction_date": "2023-11-15",
+      //  "delivery_date": fromDate,
+        "delivery_date": "2023-11-10",
+        "currency": currencyvalue,
+        "price_list_currency": currencyvalue,
+        "conversion_rate": '0.0',
+        "plc_conversion_rate": '0.0',
+        "selling_price_list": pricevalue,
+        "status": "Draft",
+        "total": total.text,
+        "items":itemData,
+        "taxes":itemDataCost,
+        "payment_schedule":itemPayment,
+        "sales_team":itemSales,
+
+      }
+    };
+
+    print(BaseURL.createSalesOrder);
+    print(bodyCreate.toString());
+
     Dio dio = Dio();
     Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
+        BaseURL.createSalesOrder,
+        data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 
       Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: "System User Added Successfully",
+          msg: 'Order Created',
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
-
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Something Went Wrong",
+          msg: resData['message'],
           toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
+          gravity: ToastGravity.BOTTOM,
         );
       }
     }
@@ -759,31 +999,87 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       print(e.response?.headers);
     }
 
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  }
+  Future<void> updateItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updateSalesOrder);
+
+    var body =  {
+      "sid": strToken,
+      "user_id":strUserID,
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+
+        "name": salesOrderListModel?.data?.response?[itemNumber].name ?? "",
+        "naming_series": "SAL-ORD-.YYYY.-",
+        "customer": itemId,
+        "order_type": initialOrder,
+        "company": "QSS Mobile App",
+      //  "transaction_date": fromDate,
+        "transaction_date": "2023-11-15",
+      //  "delivery_date": fromDate,
+        "delivery_date": "2023-11-10",
+        "currency": currencyvalue,
+        "price_list_currency": currencyvalue,
+        "conversion_rate": '0.0',
+        "plc_conversion_rate": '0.0',
+        "selling_price_list": pricevalue,
+        "status": "Draft",
+        "total": total.text,
+        "items":itemData,
+        //  "taxes":itemDataCost,
+        //  "payment_schedule":itemPayment,
+        // "sales_team":itemSales,
+
+      }
+
+    };
+    print(body);
+
     Dio dio = Dio();
-    Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+    Response response = await dio.post(
+        BaseURL.updateSalesOrder,
+        data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Order Updated',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
       } else {
-        setState(() {
-          _isLoading = false;
-        });
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
     }
     on DioError catch (e) {
@@ -791,7 +1087,238 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       print(e.response?.headers);
     }
 
-  }*/
+  }
+  Future<void> deleteItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Sales Order';
+    Response response= await service.deleteData(strToken, strUserID,forname,salesOrderListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Order Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Order Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> submitItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Sales Order';
+    Response response= await service.submitDocument(strToken, strUserID,forname,salesOrderListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Order Submitted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> cancelItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Sales Order';
+    Response response= await service.cancelDocument(strToken, strUserID,forname,salesOrderListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Order Cancelled',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> ammendItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    var   bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+        "naming_series": "SAL-ORD-.YYYY.-",
+        "customer": itemId,
+        "order_type": initialOrder,
+        "company": "QSS Mobile App",
+        "transaction_date": fromDate,
+        "delivery_date": fromDate,
+        "currency": currencyvalue,
+        "price_list_currency": currencyvalue,
+        "conversion_rate": '0.0',
+        "plc_conversion_rate": '0.0',
+        "selling_price_list": pricevalue,
+        // "total_qty": quantity.text,
+        "total": total.text,
+        "items":itemData,
+        //  "taxes":itemDataCost,
+        //  "payment_schedule":itemPayment,
+        // "sales_team":itemSales,
+
+      }
+
+    };
+
+
+    print(BaseURL.createSalesOrder);
+    print(bodyCreate.toString());
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.createSalesOrder,
+        data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Order Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -839,96 +1366,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                         padding: EdgeInsets.only(
                             top: 20.0, left: 20.0, right: 20.0, bottom: 20.0),
                         child: Column(children: [
-                          // Container(
-                          //   padding: EdgeInsets.symmetric(horizontal: 10),
-                          //   decoration: BoxDecoration(
-                          //       color: Colors.white,
-                          //       border: Border.all(color: Colors.black38),
-                          //       borderRadius:
-                          //           BorderRadius.all(Radius.circular(3))),
-                          //   margin: EdgeInsets.symmetric(horizontal: 0),
-                          //   child: DropdownButtonHideUnderline(
-                          //     child: DropdownButton(
-                          //       isExpanded: true,
-                          //       iconEnabledColor: Colors.white,
-                          //       style: TextStyle(
-                          //           color: Colors.black, fontSize: 16),
-                          //       dropdownColor: Colors.white,
-                          //       focusColor: Colors.black,
-                          //       value: initialValue,
-                          //       icon: Icon(
-                          //         Icons.keyboard_arrow_down,
-                          //         color: Colors.black,
-                          //       ),
-                          //       items: itemListName.map((String items) {
-                          //         return DropdownMenuItem(
-                          //             value: items, child: Text(items));
-                          //       }).toList(),
-                          //       onChanged: (String? newValue) {
-                          //         setState(() {
-                          //           initialValue = newValue ?? '';
-                          //
-                          //           for (int i = 0;
-                          //               i < itemListName.length;
-                          //               i++) {
-                          //             if (initialValue == itemListName[i]) {
-                          //               userTypeId = itemListId[i];
-                          //             }
-                          //           }
-                          //           print(initialValue);
-                          //           print(userTypeId);
-                          //         });
-                          //       },
-                          //     ),
-                          //   ),
-                          // ),
 
-                          //const SizedBox(height: 20.0),
-                          // Container(
-                          //   padding: EdgeInsets.symmetric(horizontal: 10),
-                          //   decoration: BoxDecoration(
-                          //       color: Colors.white,
-                          //       border: Border.all(color: Colors.black38),
-                          //       borderRadius:
-                          //           BorderRadius.all(Radius.circular(3))),
-                          //   margin: EdgeInsets.symmetric(horizontal: 0),
-                          //   child: DropdownButtonHideUnderline(
-                          //     child: DropdownButton(
-                          //       isExpanded: true,
-                          //       iconEnabledColor: Colors.white,
-                          //       style: TextStyle(
-                          //           color: Colors.black, fontSize: 16),
-                          //       dropdownColor: Colors.white,
-                          //       focusColor: Colors.black,
-                          //       value: initialComp,
-                          //       icon: Icon(
-                          //         Icons.keyboard_arrow_down,
-                          //         color: Colors.black,
-                          //       ),
-                          //       items: compListName.map((String items) {
-                          //         return DropdownMenuItem(
-                          //             value: items, child: Text(items));
-                          //       }).toList(),
-                          //       onChanged: (String? newValue) {
-                          //         setState(() {
-                          //           initialComp = newValue ?? '';
-                          //
-                          //           for (int i = 0;
-                          //               i < compListName.length;
-                          //               i++) {
-                          //             if (initialComp == compListName[i]) {
-                          //               compId = compListId[i];
-                          //             }
-                          //           }
-                          //           print(initialComp);
-                          //           print(compId);
-                          //         });
-                          //       },
-                          //     ),
-                          //   ),
-                          // ),
-
-                          //const SizedBox(height: 20.0),
 
                           Container(
                             decoration: BoxDecoration(
@@ -970,49 +1408,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                             ),
                           ),
 
-                          // Container(
-                          //   padding: EdgeInsets.symmetric(horizontal: 10),
-                          //   decoration: BoxDecoration(
-                          //       color: Colors.white,
-                          //       border: Border.all(color: Colors.black38),
-                          //       borderRadius:
-                          //           BorderRadius.all(Radius.circular(3))),
-                          //   margin: EdgeInsets.symmetric(horizontal: 0),
-                          //   child: DropdownButtonHideUnderline(
-                          //     child: DropdownButton(
-                          //       isExpanded: true,
-                          //       iconEnabledColor: Colors.white,
-                          //       style: TextStyle(
-                          //           color: Colors.black, fontSize: 16),
-                          //       dropdownColor: Colors.white,
-                          //       focusColor: Colors.black,
-                          //       value: initialUnit,
-                          //       icon: Icon(
-                          //         Icons.keyboard_arrow_down,
-                          //         color: Colors.black,
-                          //       ),
-                          //       items: unitListName.map((String items) {
-                          //         return DropdownMenuItem(
-                          //             value: items, child: Text(items));
-                          //       }).toList(),
-                          //       onChanged: (String? newValue) {
-                          //         setState(() {
-                          //           initialUnit = newValue ?? '';
-                          //
-                          //           for (int i = 0;
-                          //               i < unitListName.length;
-                          //               i++) {
-                          //             if (initialUnit == unitListName[i]) {
-                          //               unitId = unitListId[i];
-                          //             }
-                          //           }
-                          //           print(initialUnit);
-                          //           print(unitId);
-                          //         });
-                          //       },
-                          //     ),
-                          //   ),
-                          // ),
 
                           const SizedBox(height: 20.0),
                           Container(
@@ -1220,6 +1615,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: quantity,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide:
@@ -1233,6 +1629,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    controller: total,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide:
@@ -1294,9 +1691,6 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                                 label: Text('Item Code'),
                                               ),
                                               DataColumn(
-                                                label: Text('Date'),
-                                              ),
-                                              DataColumn(
                                                 label: Text('Quantity'),
                                               ),
                                               DataColumn(
@@ -1330,7 +1724,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
                                     Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
@@ -1364,12 +1758,13 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                             ),
                                           ),
                                         ),
+                                        SizedBox(width: 10,),
                                         Padding(
                                           padding: EdgeInsets.only(top: 30),
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -1391,43 +1786,13 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
                                               },
                                             ),
                                           ),
                                         ),
-                                        Padding(
-                                          padding: EdgeInsets.only(top: 30),
-                                          child: Container(
-                                            // Your Button
-                                            height: 40,
-                                            width: 100,
-                                            child: ElevatedButton(
-                                              child: const Text(
-                                                'Download',
-                                                style: TextStyle(
-                                                  fontSize: 15,
-                                                  color: Colors.white,
-                                                  fontFamily: 'OpenSans',
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              style: ElevatedButton.styleFrom(
-                                                // primary: Colors.purple,
-                                                primary: Colors.grey,
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            25)),
-                                              ),
-                                              onPressed: () {
-                                                setState(() {
-                                                  // _addRow();
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                        ),
+
                                       ],
                                     ) //SizedBox
                                   ],
@@ -1563,7 +1928,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -1585,6 +1950,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowListCost.removeLast();
+                                                  itemDataCost.removeLast();
                                                 });
                                               },
                                             ),
@@ -1723,7 +2089,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -1745,6 +2111,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowListPayment.removeLast();
+                                                  itemPayment.removeLast();
                                                 });
                                               },
                                             ),
@@ -1880,7 +2247,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -1902,6 +2269,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowListSales.removeLast();
+                                                  itemSales.removeLast();
                                                 });
                                               },
                                             ),
@@ -1915,29 +2283,205 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                             ), //SizedBox
                           ),
                           const SizedBox(height: 20.0),
-                          Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Container(
-                              // Your Button
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton(
-                                child: const Text(
-                                  'Save',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w600,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Save',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    createItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strEditStatus,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Update',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: appColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          //  updateItem();
+                                        });
+                                      },
+                                    ),
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  // primary: Colors.purple,
-                                  primary: kBlackColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(25)),
+                                SizedBox(
+                                  width: 20,
                                 ),
-                                onPressed: () {},
+                                Padding(
+                                  padding: EdgeInsets.only(top: 30),
+                                  child: Container(
+                                    // Your Button
+                                    height: 40,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          fontFamily: 'OpenSans',
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        // primary: Colors.purple,
+                                        primary: Colors.grey,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(10)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          deleteItem();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Visibility(
+                            visible: strSubmitStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Submit',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    submitItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strCancelStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    cancelItem();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          Visibility(
+                            visible: strAmmendStatus,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Container(
+                                // Your Button
+                                width: double.infinity,
+                                height: 45,
+                                child: ElevatedButton(
+                                  child: const Text(
+                                    'Ammend',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'OpenSans',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    // primary: Colors.purple,
+                                    primary: kBlackColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(25)),
+                                  ),
+                                  onPressed: () {
+                                    //  ammendItem();
+                                    createItem();
+                                  },
+                                ),
                               ),
                             ),
                           ),

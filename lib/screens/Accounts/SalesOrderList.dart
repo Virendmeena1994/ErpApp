@@ -291,13 +291,9 @@ class _SalesOrderListState extends State<SalesOrderList> {
                                           itemBuilder: (context, index) {
                                             return InkWell(
                                               onTap: () async {
-                                                SharedPreferences prefs =
-                                                    await SharedPreferences
-                                                        .getInstance();
-                                                prefs.setBool(
-                                                    'editStatus', true);
-                                                prefs.setBool(
-                                                    'createStatus', false);
+                                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                                prefs.setBool('editStatus', true);
+                                                prefs.setBool('createStatus', false);
 
                                                 Navigator.push(
                                                   context,

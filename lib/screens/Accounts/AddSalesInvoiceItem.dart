@@ -81,7 +81,7 @@ class _AddSalesInvoiceItem extends State<AddSalesInvoiceItem> {
       itemId=itemData[itemNumber]['item_code'];
       itemName.text=itemData[itemNumber]['item_name'];
 
-      //fromDate=itemData[itemNumber]['schedule_date'];
+   //   fromDate=itemData[itemNumber]['delivery_date'];
 
       quantityController.text=itemData[itemNumber]['qty'].toString();
       uomController.text=itemData[itemNumber]['uom'];
@@ -305,7 +305,7 @@ class _AddSalesInvoiceItem extends State<AddSalesInvoiceItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
-                                    readOnly: true,
+
                                     controller: amount,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
@@ -373,7 +373,7 @@ class _AddSalesInvoiceItem extends State<AddSalesInvoiceItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
-                                    readOnly: true,
+                                   // readOnly: true,
                                     controller: stockUom,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
@@ -440,7 +440,6 @@ class _AddSalesInvoiceItem extends State<AddSalesInvoiceItem> {
                                       (itemData[i]['name']='');
                                       (itemData[i]['item_code']=itemId);
                                       (itemData[i]['item_name']=itemName.text);
-                                      //(itemData[i]['schedule_date']=fromDate);
                                       (itemData[i]['qty']=quantityController.text);
                                       (itemData[i]['basic_rate']='0');
                                       (itemData[i]['description']=description.text);

@@ -183,8 +183,26 @@ class BaseURL {
   static var updateUom = "$_baseUrl/erp_mobile_api.hook.uom.update_uom";
   static var createBrand = "$_baseUrl/erp_mobile_api.hook.brand.create_brand";
   static var updateBrand = "$_baseUrl/erp_mobile_api.hook.brand.update_brand";
-  static var createItemAttr =
-      "$_baseUrl/erp_mobile_api.hook.item_attribute.create_item_attribute";
-  static var updateItemAttr =
-      "$_baseUrl/erp_mobile_api.hook.item_attribute.update_item_attribute";
+  static var createItemAttr = "$_baseUrl/erp_mobile_api.hook.item_attribute.create_item_attribute";
+  static var updateItemAttr = "$_baseUrl/erp_mobile_api.hook.item_attribute.update_item_attribute";
+  static var createSalesOrder = "$_baseUrl/erp_mobile_api.hook.sales_order.create_sales_order";
+  static var createSalesInvoice = "$_baseUrl/erp_mobile_api.hook.sales_invoice.create_sales_invoice";
+  static var updateSalesOrder = "$_baseUrl/erp_mobile_api.hook.sales_order.update_sales_order";
+  static var updateSalesInvoice = "$_baseUrl/erp_mobile_api.hook.sales_invoice.update_sales_invoice";
+  static var createPurchaseOrder = "$_baseUrl/erp_mobile_api.hook.purchase_order.create_purchase_order";
+  static var updatePurchaseOrder = "$_baseUrl/erp_mobile_api.hook.purchase_order.update_purchase_order";
+  static var createPurchaseInvoice = "$_baseUrl/erp_mobile_api.hook.purchase_invoice.create_purchase_invoice";
+  static var updatePurchaseInvoice = "$_baseUrl/erp_mobile_api.hook.purchase_invoice.update_purchase_invoice";
+  static var createAccount = "$_baseUrl/erp_mobile_api.hook.account.create_account";
+  static var updateAccount = "$_baseUrl/erp_mobile_api.hook.account.update_account";
+  static var createVehicle = "$_baseUrl/erp_mobile_api.hook.vehicle.create_vehicle";
+  static var updateVehicle = "$_baseUrl/erp_mobile_api.hook.vehicle.update_vehicle";
+  static var createDriver = "$_baseUrl/erp_mobile_api.hook.driver.create_driver";
+  static var updateDriver = "$_baseUrl/erp_mobile_api.hook.driver.update_driver";
+  static var createContact = "$_baseUrl/erp_mobile_api.hook.contact.create_contact";
+  static var updateContact = "$_baseUrl/erp_mobile_api.hook.contact.update_contact";
+  static var createAddress ="$_baseUrl/erp_mobile_api.hook.address.create_address";
+  static var updateAddress ="$_baseUrl/erp_mobile_api.hook.address.update_address";
+  static var createManufacturer= "$_baseUrl/erp_mobile_api.hook.manufacturer.create_manufacturer";
+  static var updateManufacturer = "$_baseUrl/erp_mobile_api.hook.manufacturer.update_manufacturer";
 }

@@ -921,6 +921,7 @@ class _CreatePickList extends State<CreatePickList> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
 
                                                 });
 

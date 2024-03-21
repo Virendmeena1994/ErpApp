@@ -2,6 +2,8 @@
 import 'package:erp_next_app/screens/Accounts/CostCenterList.dart';
 import 'package:erp_next_app/screens/Accounts/CustomerGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/CustomerList.dart';
+import 'package:erp_next_app/screens/Accounts/PurchaseOrderInvoiceList.dart';
+import 'package:erp_next_app/screens/Accounts/PurchaseOrderList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesOrderList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesInvoiceList.dart';
 import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
@@ -10,6 +12,7 @@ import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
 import 'package:erp_next_app/screens/Settings/UomConverionList.dart';
 import 'package:flutter/material.dart';
 import '../Helpers/constant.dart';
+import 'Accounts/AccountList.dart';
 
 
 class AccountScreen extends StatefulWidget {
@@ -361,7 +364,7 @@ class _AccountScreen extends State<AccountScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
+                                     /* Expanded(
                                         child: InkWell(
                                           onTap: (){
                                             Navigator.push(context,MaterialPageRoute(builder: (context) => SalesPartnerList()));
@@ -418,8 +421,74 @@ class _AccountScreen extends State<AccountScreen> {
                                             ),
                                           ),
                                         ),
+                                      ),*/
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.push(context, MaterialPageRoute(builder: (context) => AccountList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius:
+                                                  BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(140),
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.account_balance_outlined,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {},
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text(
+                                                        'Chart of Accounts',
+                                                        textAlign:
+                                                        TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                            fontFamily:
+                                                            'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
                                       ),
-
                                       SizedBox(width: 20,),
 
                                       Expanded(
@@ -486,7 +555,133 @@ class _AccountScreen extends State<AccountScreen> {
                                     ],
                                   )
                               ),
+                              Padding(
+                                  padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => PurchaseOrderList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius: BorderRadius.circular(140),
+                                                        border: Border.all(color: Colors.white, width: 2),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.currency_rupee,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {
 
+                                                        },
+                                                      ),),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Purchase Order',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                      SizedBox(width: 20),
+
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => PurchaseOrderInvoiceList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      height: 80,
+                                                      width: 80,
+                                                      decoration: BoxDecoration(
+                                                        color: appColor,
+                                                        borderRadius: BorderRadius.circular(140),
+                                                        border: Border.all(color: Colors.white, width: 4),
+                                                      ),
+                                                      child: IconButton(
+                                                        icon: Icon(
+                                                          size: 35.0,
+                                                          Icons.list_alt,
+                                                          color: Colors.white,
+                                                        ),
+                                                        onPressed: () {
+
+                                                        },
+                                                      ),),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Purchase Invoice',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                              ),
                               Padding(
                                   padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
                                   child: Row(

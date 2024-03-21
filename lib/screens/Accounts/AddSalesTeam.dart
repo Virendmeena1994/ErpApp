@@ -81,6 +81,7 @@ class _AddSalesTeam extends State<AddSalesTeam> {
       itemId = itemSales[itemNumber]['sales_person'];
       contribution.text=itemSales[itemNumber]['contribution'].toString();
       incentive.text = itemSales[itemNumber]['incentive'].toString();
+      commissionrate.text = itemSales[itemNumber]['commission_rate'].toString();
 
       //fromDate=itemSales[itemNumber]['schedule_date'];
 

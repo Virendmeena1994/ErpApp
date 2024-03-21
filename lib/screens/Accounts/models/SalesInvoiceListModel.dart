@@ -20,7 +20,7 @@ class Data {
   int? httpStatusCode;
   String? status;
   int? totalRecords;
-  List<Response>? response;
+  List<Responses>? response;
 
   Data({this.httpStatusCode, this.status, this.totalRecords, this.response});
 
@@ -29,9 +29,9 @@ class Data {
     status = json['status'];
     totalRecords = json['total_records'];
     if (json['response'] != null) {
-      response = <Response>[];
+      response = <Responses>[];
       json['response'].forEach((v) {
-        response!.add(new Response.fromJson(v));
+        response!.add(new Responses.fromJson(v));
       });
     }
   }
@@ -48,8 +48,9 @@ class Data {
   }
 }
 
-class Response {
+class Responses {
   String? name;
+  String? customer;
   int? docstatus;
   String? namingSeries;
   String? company;
@@ -61,9 +62,11 @@ class Response {
   double? netTotal;
   double? grandTotal;
   String? title;
-
-  Response(
+  double? conversion_rate;
+  double? plc_conversion_rate;
+  Responses(
       {this.name,
+      this.customer,
       this.docstatus,
       this.namingSeries,
       this.company,
@@ -74,10 +77,14 @@ class Response {
       this.postingDate,
       this.netTotal,
       this.grandTotal,
-      this.title});
+      this.title,
+      this.conversion_rate,
+      this.plc_conversion_rate,
+      });
 
-  Response.fromJson(Map<String, dynamic> json) {
+  Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
+    customer = json['customer'];
     docstatus = json['docstatus'];
     namingSeries = json['naming_series'];
     company = json['company'];
@@ -89,11 +96,14 @@ class Response {
     netTotal = json['net_total'];
     grandTotal = json['grand_total'];
     title = json['title'];
+    conversion_rate = json['conversion_rate'];
+    plc_conversion_rate = json['plc_conversion_rate'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
+    data['customer'] = this.customer;
     data['docstatus'] = this.docstatus;
     data['naming_series'] = this.namingSeries;
     data['company'] = this.company;
@@ -105,6 +115,8 @@ class Response {
     data['net_total'] = this.netTotal;
     data['grand_total'] = this.grandTotal;
     data['title'] = this.title;
+    data['conversion_rate'] = this.conversion_rate;
+    data['plc_conversion_rate'] = this.plc_conversion_rate;
     return data;
   }
 }
