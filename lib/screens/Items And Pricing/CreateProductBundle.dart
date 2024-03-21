@@ -719,6 +719,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
 
                                                 });
 

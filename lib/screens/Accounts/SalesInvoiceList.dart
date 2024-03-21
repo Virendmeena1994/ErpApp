@@ -50,7 +50,7 @@ class _SalesInvoiceListState extends State<SalesInvoiceList> {
     APIService service = APIService();
     var params = [
       "name",
-      "title",
+      "customer",
       "docstatus",
       "naming_series",
       "company",
@@ -60,7 +60,10 @@ class _SalesInvoiceListState extends State<SalesInvoiceList> {
       "debit_to",
       "posting_date",
       "net_total",
-      "grand_total"
+      "grand_total",
+      "title",
+      "conversion_rate",
+      "plc_conversion_rate"
     ];
     String forname = 'Sales Invoice';
     String strData = searchController.text;
@@ -90,6 +93,7 @@ class _SalesInvoiceListState extends State<SalesInvoiceList> {
     APIService service = APIService();
     var params = [
       "name",
+      "customer",
       "docstatus",
       "naming_series",
       "company",
@@ -100,7 +104,9 @@ class _SalesInvoiceListState extends State<SalesInvoiceList> {
       "posting_date",
       "net_total",
       "grand_total",
-      "title"
+      "title",
+      "conversion_rate",
+      "plc_conversion_rate"
     ];
     String forname = 'Sales Invoice';
     dio.Response response =

@@ -56,10 +56,13 @@ class Responses {
   String? supplierName;
   String? company;
   String? transactionDate;
+  String? scheduleDate;
   String? currency;
+  double? conversionRate;
+  String? buyingPriceList;
+  String? priceListCurrency;
   double? totalQty;
-  double? grandTotal;
-  String? status;
+  double? total;
 
   Responses(
       {this.name,
@@ -69,10 +72,13 @@ class Responses {
         this.supplierName,
         this.company,
         this.transactionDate,
+        this.scheduleDate,
         this.currency,
+        this.conversionRate,
+        this.buyingPriceList,
+        this.priceListCurrency,
         this.totalQty,
-        this.grandTotal,
-        this.status});
+        this.total});
 
   Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -82,10 +88,13 @@ class Responses {
     supplierName = json['supplier_name'];
     company = json['company'];
     transactionDate = json['transaction_date'];
+    scheduleDate = json['schedule_date'];
     currency = json['currency'];
+    conversionRate = json['conversion_rate'];
+    buyingPriceList = json['buying_price_list'];
+    priceListCurrency = json['price_list_currency'];
     totalQty = json['total_qty'];
-    grandTotal = json['grand_total'];
-    status = json['status'];
+    total = json['total'];
   }
 
   Map<String, dynamic> toJson() {
@@ -97,10 +106,13 @@ class Responses {
     data['supplier_name'] = this.supplierName;
     data['company'] = this.company;
     data['transaction_date'] = this.transactionDate;
+    data['schedule_date'] = this.scheduleDate;
     data['currency'] = this.currency;
+    data['conversion_rate'] = this.conversionRate;
+    data['buying_price_list'] = this.buyingPriceList;
+    data['price_list_currency'] = this.priceListCurrency;
     data['total_qty'] = this.totalQty;
-    data['grand_total'] = this.grandTotal;
-    data['status'] = this.status;
+    data['total'] = this.total;
     return data;
   }
 }

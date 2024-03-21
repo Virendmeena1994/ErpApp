@@ -65,7 +65,7 @@ class _CreateAddressState extends State<CreateAddress> {
 
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      AddName.text = itemGroupModel?.data?.response?[itemNumber].name ?? "";
+      AddName.text = itemGroupModel?.data?.response?[itemNumber].addressTitle ?? "";
       initialAddressType = itemGroupModel?.data?.response?[itemNumber].addressType ?? "";
       AddressLine.text = itemGroupModel?.data?.response?[itemNumber].addressLine1 ?? "";
       CT.text = itemGroupModel?.data?.response?[itemNumber].city ?? "";

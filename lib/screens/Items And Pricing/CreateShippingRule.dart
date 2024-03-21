@@ -1008,6 +1008,7 @@ class _CreateShippingRule extends State<CreateShippingRule> {
 
                                                   setState(() {
                                                     _rowListCondition.removeLast();
+                                                    itemData.removeLast();
                                                   });
 
                                                 },

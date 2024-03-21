@@ -12,19 +12,22 @@ import '../../services/BaseURL.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 
 class AddPurchaseOrderItem extends StatefulWidget {
+
   List<Map<String, dynamic>> itemData = [];
   final int? index;
-  AddPurchaseOrderItem({super.key,required this.itemData, @required this.index});
+
+  AddPurchaseOrderItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
-  State<AddPurchaseOrderItem> createState() => _AddPurchaseOrderItemState(this.itemData, this.index);
+  _AddPurchaseOrderItem createState() => _AddPurchaseOrderItem(this.itemData, this.index);
 }
 
-class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
+class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
   List<Map<String, dynamic>> itemData = [];
   int? index;
 
-  _AddPurchaseOrderItemState(this.itemData, this.index);
+  _AddPurchaseOrderItem(this.itemData, this.index);
+
   String fromDate = 'Required By';
   DateTime selectedDate = DateTime.now();
   var transactionDate;
@@ -42,8 +45,6 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
   String strUserID = '';
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
-
-
   ItemGroupModel? itemGroupModel;
 
   String initialItem = '99';
@@ -56,19 +57,6 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
   var itemCodeListId = [
     'Item Code',
   ];
-
-
-
-  var unitListName = [
-    'UOM',
-  ];
-
-  var unitListId = [
-    '99',
-  ];
-
-  String initialUnit = 'UOM';
-  String unitId = '99';
 
   late var itemName = TextEditingController();
 
@@ -93,12 +81,12 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
       itemId=itemData[itemNumber]['item_code'];
       itemName.text=itemData[itemNumber]['item_name'];
 
-      //fromDate=itemData[itemNumber]['schedule_date'];
+      fromDate=itemData[itemNumber]['schedule_date'];
 
       quantityController.text=itemData[itemNumber]['qty'].toString();
       uomController.text=itemData[itemNumber]['uom'];
       stockUom.text=itemData[itemNumber]['stock_uom'];
-      conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
+    //  conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
       rate.text=itemData[itemNumber]['rate'].toString();
       amount.text=itemData[itemNumber]['amount'].toString();
       description.text=itemData[itemNumber]['description'].toString();
@@ -157,7 +145,7 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
         /* if (status == 1) {
@@ -273,42 +261,41 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
                           const SizedBox(height: 20.0),
 
 
-                          // GestureDetector(
-                          //   onTap: () {
-                          //     _selectDate(context, 1);
-                          //   },
-                          //   child: Padding(
-                          //     padding: EdgeInsets.only(right: 0),
-                          //     child: Container(
-                          //       height: 50,
-                          //       decoration: BoxDecoration(
-                          //           color: Colors.white,
-                          //           border: Border.all(color: Colors.black38),
-                          //           borderRadius:
-                          //           BorderRadius.all(Radius.circular(3))),
-                          //       margin: EdgeInsets.symmetric(horizontal: 0),
-                          //       child: TextField(
-                          //         enabled: false,
-                          //         style: TextStyle(
-                          //           fontSize: 14,
-                          //           color: Colors.black,
-                          //           fontFamily: 'OpenSans',
-                          //           fontWeight: FontWeight.w700,
-                          //         ),
-                          //         decoration: InputDecoration(
-                          //             prefixIcon: Icon(Icons.date_range,
-                          //                 color: kBlackColor),
-                          //             border: OutlineInputBorder(
-                          //                 borderSide:
-                          //                 BorderSide(color: appColor)),
-                          //             labelText: fromDate),
-                          //       ),
-                          //     ),
-                          //   ),
-                          // ),
-                          // const SizedBox(height: 20.0),
+                          GestureDetector(
+                            onTap: () {
+                              _selectDate(context, 1);
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.only(right: 0),
+                              child: Container(
+                                height: 50,
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.black38),
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                                margin: EdgeInsets.symmetric(horizontal: 0),
+                                child: TextField(
+                                  enabled: false,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                    fontFamily: 'OpenSans',
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  decoration: InputDecoration(
+                                      prefixIcon: Icon(Icons.date_range,
+                                          color: kBlackColor),
+                                      border: OutlineInputBorder(
+                                          borderSide:
+                                          BorderSide(color: appColor)),
+                                      labelText: fromDate),
+                                ),
+                              ),
+                            ),
+                          ),
 
-
+                          const SizedBox(height: 20.0),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
 
@@ -317,7 +304,7 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
-                                    readOnly: true,
+
                                     controller: amount,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
@@ -361,45 +348,17 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(
-                                child:
-                                // Container(
-                                //   height: 50,
-                                //   child: TextField(
-                                //     controller: uomController,
-                                //     decoration: InputDecoration(
-                                //         border: OutlineInputBorder(
-                                //             borderSide: BorderSide(color: kBlackColor)
-                                //         ),
-                                //         labelText: 'UOM'),
-                                //   ),
-                                // ),
-                                Container(
-                                  decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius:
-                                      BorderRadius.all(Radius.circular(3))),
-                                  margin: EdgeInsets.symmetric(horizontal: 0),
-                                  child: DropdownSearch<String>(
-                                    items: unitListName,
-                                    popupProps: PopupProps.menu(
-                                      showSearchBox: true,
-                                    ),
-                                    dropdownButtonProps: DropdownButtonProps(
-                                      color: Colors.black,
-                                    ),
-                                    dropdownDecoratorProps: DropDownDecoratorProps(
-                                      textAlignVertical: TextAlignVertical.center,
-                                    ),
-                                    onChanged: (value) {
-                                      setState(() {
-                                        initialUnit = value.toString();
-                                      });
-                                    },
-                                    selectedItem: initialUnit,
-                                  ),
+                              Expanded(child:  Container(
+                                height: 50,
+                                child: TextField(
+                                  controller: uomController,
+                                  decoration: InputDecoration(
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide(color: kBlackColor)
+                                      ),
+                                      labelText: 'UOM'),
                                 ),
-                              ),
+                              ))
 
                             ],
                           ),
@@ -413,7 +372,7 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
-                                    readOnly: true,
+                                    // readOnly: true,
                                     controller: stockUom,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
@@ -424,7 +383,7 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
+                              /*Expanded(child:  Container(
                                 height: 50,
                                 child: TextField(
                                   controller: conversionFactor,
@@ -434,7 +393,7 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
                                       ),
                                       labelText: 'Conversion Factor'),
                                 ),
-                              ))
+                              ))*/
                             ],
                           ),
                           const SizedBox(height: 20.0),
@@ -477,18 +436,19 @@ class _AddPurchaseOrderItemState extends State<AddPurchaseOrderItem> {
 
                                   for (int i = 0; i < itemData.length; i++) {
                                     if(i==index){
-                                      (itemData[i]['name']='');
+
                                       (itemData[i]['item_code']=itemId);
                                       (itemData[i]['item_name']=itemName.text);
-                                      //(itemData[i]['schedule_date']=fromDate);
+                                      (itemData[i]['schedule_date']=fromDate);
                                       (itemData[i]['qty']=quantityController.text);
-                                      (itemData[i]['basic_rate']='0');
+                                      (itemData[i]['base_rate']='0');
                                       (itemData[i]['description']=description.text);
                                       (itemData[i]['amount']=amount.text);
                                       (itemData[i]['rate']=rate.text);
                                       (itemData[i]['uom']='Nos');
                                       (itemData[i]['stock_uom']='Nos');
-                                      (itemData[i]['conversion_factor']=conversionFactor.text);
+                                      (itemData[i]['stock_qty']='0');
+                                     // (itemData[i]['conversion_factor']=conversionFactor.text);
                                     }
                                   }
 

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/CountryModel.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemDetailGroupModel.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
 import 'package:erp_next_app/screens/Settings/models/BrandListModel.dart';
@@ -80,6 +81,7 @@ class _CreateUomConversion extends State<CreateUomConversion> {
   String strUserID = '';
   bool strEditStatus = false;
   bool strCreateStatus = false;
+  bool _isLoading=true;
   var itemNumber;
   @override
   void initState() {
@@ -110,8 +112,97 @@ class _CreateUomConversion extends State<CreateUomConversion> {
     print(strUserID);
     print(strCompany);
 
+    getUomCategory();
+    getFromTo();
     setState(() {});
   }
+
+  CountryModel? countryModel;
+  Future<void> getUomCategory() async {
+    print(BaseURL.getUomCategory);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getUomCategory+'sid='+strToken,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        countryModel = CountryModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<countryModel!.data!.response!.length;i++){
+            catListName.add(countryModel?.data?.response?[i].label??'');
+            catListId.add(countryModel?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+
+  Future<void> getFromTo() async {
+    print(BaseURL.getUnits);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getUnits+'sid='+strToken,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        countryModel = CountryModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<countryModel!.data!.response!.length;i++){
+            fromListName.add(countryModel?.data?.response?[i].label??'');
+            fromListId.add(countryModel?.data?.response?[i].value??'');
+            toListName.add(countryModel?.data?.response?[i].label??'');
+            toListId.add(countryModel?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+
+
+
+
 
   Future<void> deleteItem() async {
     showDialog(
@@ -188,14 +279,17 @@ class _CreateUomConversion extends State<CreateUomConversion> {
           );
         });
 
-    print(BaseURL.updateBrand);
+    print(BaseURL.updateUOMConversion);
 
     var body = {
       "sid": strToken,
       "user_id": strUserID,
       "data": {
         "name": itemGroupModel?.data?.response?[itemNumber].name ?? "",
-        "brand": value.text,
+        "category": initialCategory,
+        "from_uom":initialFrom,
+        "to_uom":initialTo,
+        "value":value.text,
         "company": strCompany,
 
 
@@ -205,7 +299,7 @@ class _CreateUomConversion extends State<CreateUomConversion> {
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.updateBrand,
+        BaseURL.updateUOMConversion,
         data: jsonEncode(body),
         options: Options(
           followRedirects: false,
@@ -252,13 +346,16 @@ class _CreateUomConversion extends State<CreateUomConversion> {
           );
         });
 
-    print(BaseURL.createBrand);
+    print(BaseURL.createUOMConversion);
 
     var body = {
       "sid": strToken,
       "user_id": strUserID,
       "data": {
-        "brand": value.text,
+        "category": initialCategory,
+        "from_uom":initialFrom,
+        "to_uom":initialTo,
+        "value":value.text,
         "company": strCompany,
 
       },
@@ -266,7 +363,7 @@ class _CreateUomConversion extends State<CreateUomConversion> {
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.createBrand,
+        BaseURL.createUOMConversion,
         data: jsonEncode(body),
         options: Options(
           followRedirects: false,
@@ -432,6 +529,10 @@ class _CreateUomConversion extends State<CreateUomConversion> {
                             height: 50,
                             child: TextField(
                               controller: value,
+                              keyboardType: TextInputType.number,
+                              // inputFormatters:<TextInputFormatter>[
+                              //   FilteringTextInputFormatter.digitsOnly
+                              // ],
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide:

@@ -1,22 +1,25 @@
 
+import 'dart:convert';
+
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:erp_next_app/screens/Accounts/models/PurchaseInvoiceListModel.dart';
+import 'package:erp_next_app/screens/Accounts/models/PurchaseOrderInvoiceModel.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Stock Request/AddDeliveryNoteCharges.dart';
 import 'AddPaymentTerm.dart';
-import 'AddPurchaseInvoiceItem.dart';
-import 'AddPurchaseTaxesAndCharges.dart';
+import 'AddPurchaseOrderItem.dart';
+import 'models/PurchaseOrderItemDetailModel.dart';
 
 class CreatePurchaseInvoice extends StatefulWidget {
-  final PurchaseInvoiceListModel? purchaseInvoiceListModel;
+  final PurchaseOrderInvoiceModel? purchaseInvoiceListModel;
   final int? index;
   const CreatePurchaseInvoice({super.key,@required this.purchaseInvoiceListModel, @required this.index});
 
@@ -25,7 +28,7 @@ class CreatePurchaseInvoice extends StatefulWidget {
 }
 
 class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
-  PurchaseInvoiceListModel? purchaseInvoiceListModel;
+  PurchaseOrderInvoiceModel? purchaseInvoiceListModel;
   int? index;
   _CreatePurchaseInvoiceState(this.purchaseInvoiceListModel, this.index);
 
@@ -93,23 +96,21 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
   List<DataRow> _rowListPayment = [];
   List<Map<String, dynamic>> itemPayment = [];
-
+  PurchaseOrderItemDetailModel? getitemListModel;
 
   void _addRow() {
     itemData.add({
-      "name": "",
+
       "item_code": "",
       "item_name": "",
       "schedule_date": "",
       "description": "",
-      "Acc_qty": "",
-      "Acc_stock_uom": "",
+      "qty": "",
+      "stock_uom": "",
+      "stock_qty": "",
       "uom": "",
-      "Uom_conversion_factor": "",
       "amount": "",
       "rate": "",
-      "amountCC": "",
-      "rateCC": "",
       "base_rate": "",
     });
     _rowList.clear();
@@ -118,9 +119,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
-         // DataCell(Center(child: Text(fromDate))),
-          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemData[i]['Acc_qty']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
           DataCell(Center(child: Text(itemData[i]['amount']))),
           DataCell(showEditIcon: true, onTap: () async {
@@ -132,7 +131,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddPurchaseInvoiceItem(itemData: itemData, index: i),
+                    AddPurchaseOrderItem(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -144,24 +143,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       }
       print(_rowList.length);
     });
-    // // Built in Flutter Method.
-    // setState(() {
-    //   // This call to setState tells the Flutter framework that something has
-    //   // changed in this State, which causes it to rerun the build method below.
-    //   _rowList.add(DataRow(cells: <DataCell>[
-    //     DataCell(Center(child: Text('1'))),
-    //     DataCell(Center(child: Text('005'))),
-    //     DataCell(Center(child: Text('30-11-2023'))),
-    //     DataCell(Center(child: Text('5'))),
-    //     DataCell(Center(child: Text('NOS'))),
-    //     DataCell(Center(child: Text('3'))),
-    //     DataCell(Center(child: Text('500'))),
-    //     DataCell(showEditIcon: true, onTap: () {
-    //       Navigator.push(context,
-    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-    //     }, Center(child: Text('Edit'))),
-    //   ]));
-    // });
+
   }
 
   updateList(int position) {
@@ -173,10 +155,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
-          //DataCell(Center(child: Text(fromDate))),
-          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          //DataCell(Center(child: Text(itemData[i]['uom']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
           DataCell(Center(child: Text(itemData[i]['amount']))),
           DataCell(showEditIcon: true, onTap: () async {
@@ -188,7 +167,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddPurchaseInvoiceItem(itemData: itemData, index: i),
+                    AddPurchaseOrderItem(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -235,7 +214,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddPurchaseTaxesAndCharges(itemDataCost: itemDataCost, index: i),
+                    AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -256,7 +235,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['actual']))),
+          DataCell(Center(child: Text(itemDataCost[i]['type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -270,7 +249,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddPurchaseTaxesAndCharges(itemDataCost: itemDataCost, index: i),
+                    AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -282,12 +261,6 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       }
     });
   }
-
-
-
-
-
-
 
 
   void _addRowPayment() {
@@ -333,23 +306,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       }
       print(_rowListPayment.length);
     });
-    // // Built in Flutter Method.
-    // setState(() {
-    //   // This call to setState tells the Flutter framework that something has
-    //   // changed in this State, which causes it to rerun the build method below.
-    //   _rowListPayment.add(DataRow(cells: <DataCell>[
-    //     DataCell(Center(child: Text('1'))),
-    //     DataCell(Center(child: Text('Discount'))),
-    //     DataCell(Center(child: Text('Desc'))),
-    //     DataCell(Center(child: Text('30-11-2023'))),
-    //     DataCell(Center(child: Text('Invoice'))),
-    //     DataCell(Center(child: Text('3'))),
-    //     DataCell(showEditIcon: true, onTap: () {
-    //       Navigator.push(context,
-    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-    //     }, Center(child: Text('Edit'))),
-    //   ]));
-    // });
+
   }
 
   updatePaymentList(int position) {
@@ -388,10 +345,6 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
     });
   }
 
-
-
-
-
   @override
   void initState() {
     super.initState();
@@ -409,14 +362,40 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      initialUnit = purchaseInvoiceListModel?.data?.response?[itemNumber].supplier??"";
+
       fromDate = purchaseInvoiceListModel?.data?.response?[itemNumber].postingDate??"";
-      initialcreditTo=purchaseInvoiceListModel?.data?.response?[itemNumber].creditTo??"";
-      // FirstName.text = itemGroupModel?.data?.response?[itemNumber].name ?? "";
-      // MidName.text = itemGroupModel?.data?.response?[itemNumber].middleName ?? "";
-      // LastName.text = itemGroupModel?.data?.response?[itemNumber].lastName ?? "";
-      // initialAddressType = itemGroupModel?.data?.response?[itemNumber].status ?? "";
+      unitId=purchaseInvoiceListModel?.data?.response?[itemNumber].supplier??"";
+      initialUnit=purchaseInvoiceListModel?.data?.response?[itemNumber].supplierName??"";
+
+
+        int docStatus = purchaseInvoiceListModel?.data?.response?[itemNumber].docstatus??0;
+        if(docStatus==2){
+          strSubmitStatus=false;
+          strCancelStatus=false;
+          strCreateStatus=false;
+          strEditStatus=false;
+          strAmmendStatus=true;
+        }
+        else if(docStatus==0){
+          strSubmitStatus=true;
+          strCancelStatus=false;
+          strCreateStatus=false;
+          strEditStatus=false;
+          strAmmendStatus=false;
+        }
+        else{
+          strSubmitStatus=false;
+          strCancelStatus=true;
+          strCreateStatus=false;
+          strEditStatus=false;
+          strAmmendStatus=false;
+        }
+        getItemId();
+
+
     }
+
+
 
     print(strEditStatus);
     print(strCreateStatus);
@@ -428,9 +407,190 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
     getSuppliers();
     setState(() {});
   }
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Purchase Invoice';
+    Response response= await service.getDataItem(strToken, strUserID,forname,purchaseInvoiceListModel?.data?.response?[itemNumber].name??'');
+    try {
+      getitemListModel = PurchaseOrderItemDetailModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(getitemListModel?.data?.response?.items?.length);
+        if(getitemListModel?.data?.response?.items?.length!=0&&getitemListModel?.data?.response?.items?.length!=null){
+          _isLoading = false;
+          int num=getitemListModel?.data?.response?.items?.length??0;
+
+          for(int i=0;i<num;i++){
 
 
 
+
+
+
+
+
+            itemData.add({
+
+              "item_code": getitemListModel?.data?.response?.items?[i].itemCode??'',
+              "item_name": getitemListModel?.data?.response?.items?[i].itemName??'',
+              "schedule_date": getitemListModel?.data?.response?.items?[i].schedule_date??'',
+              "qty": getitemListModel?.data?.response?.items?[i].qty??'',
+              "uom": getitemListModel?.data?.response?.items?[i].uom??'',
+              "rate": getitemListModel?.data?.response?.items?[i].rate.toString(),
+              "amount": getitemListModel?.data?.response?.items?[i].amount.toString(),
+              "description": getitemListModel?.data?.response?.items?[i].description,
+              "stock_uom": getitemListModel?.data?.response?.items?[i].stockUom??'',
+
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['item_code']))),
+                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddPurchaseOrderItem(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+
+
+          int numCost=getitemListModel?.data?.response?.taxes?.length??0;
+
+
+          for(int i=0;i<numCost;i++){
+
+            itemDataCost.add({
+              "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
+              "name": getitemListModel?.data?.response?.taxes?[i].name??'',
+              "sales_person": "",
+              "account_currency": "",
+              "account_head": getitemListModel?.data?.response?.taxes?[i].accountHead??'',
+              "description": getitemListModel?.data?.response?.taxes?[i].description??'',
+              "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
+              "amount": getitemListModel?.data?.response?.taxes?[i].taxAmount??''.toString(),
+              "total": getitemListModel?.data?.response?.taxes?[i].total??''.toString(),
+
+
+            });
+
+
+          }
+
+          _rowListCost.clear();
+          setState(() {
+            for (int i = 0; i < itemDataCost.length; i++) {
+              _rowListCost.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemDataCost[i]['type']))),
+                DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
+                DataCell(Center(child: Text(itemDataCost[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['amount'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['total'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddDeliveryNoteCharges(
+                          itemDataCost: itemDataCost, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateCostList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+
+          int numPayment=getitemListModel?.data?.response?.paymentSchedule?.length??0;
+          for(int i=0;i<numPayment;i++){
+
+            itemPayment.add({
+              "payment_term": getitemListModel?.data?.response?.paymentSchedule?[i].paymentTerm??'',
+              "description": getitemListModel?.data?.response?.paymentSchedule?[i].description??'',
+              "due_date": getitemListModel?.data?.response?.paymentSchedule?[i].dueDate??'',
+              "invoice_portion": getitemListModel?.data?.response?.paymentSchedule?[i].invoicePortion??'',
+              "payment_amount":getitemListModel?.data?.response?.paymentSchedule?[i].paymentAmount??'',
+
+            });
+
+
+          }
+
+          _rowListPayment.clear();
+          setState(() {
+            for (int i = 0; i < itemPayment.length; i++) {
+              _rowListPayment.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
+                DataCell(Center(child: Text(itemPayment[i]['description']))),
+                DataCell(Center(child: Text(itemPayment[i]['due_date']))),
+                DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
+                DataCell(Center(child: Text(itemPayment[i]['payment_amount'].toString()))),
+
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddPaymentTerm(itemPayment: itemPayment, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updatePaymentList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowListPayment.length);
+          });
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
   Future<void> getSuppliers() async {
     print(BaseURL.getSupplier+'sid='+strToken);
     Dio dio = Dio();
@@ -465,7 +625,300 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
   }
 
+  Future<void> createItem() async {
 
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    var  bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+        "naming_series": "PINV-.YY.-",
+        "company": "QSS Mobile App",
+        "supplier": unitId,
+        "due_date": fromDate,
+        "posting_date": fromDate,
+        "credit_to": "Creditors - QMA",
+        "items":itemData,
+         "taxes":itemDataCost,
+          "payment_schedule":itemPayment,
+        // "sales_team":itemSales,
+
+      }
+    };
+
+
+
+
+    print(BaseURL.createPurchaseInvoice);
+    print(bodyCreate.toString());
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.createPurchaseInvoice,
+        data:jsonEncode(bodyCreate),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Invoice Created',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> updateItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    print(BaseURL.updatePurchaseInvoice);
+
+    var body =  {
+      "sid": strToken,
+      "user_id":strUserID,
+      "data": {
+        "name": purchaseInvoiceListModel?.data?.response?[itemNumber].name??"",
+        "supplier": purchaseInvoiceListModel?.data?.response?[itemNumber].supplier??"",
+        "transaction_date": fromDate,
+        "company": "QSS Mobile App",
+       // "currency":initialCurrency,
+
+      }
+    };
+    print(body);
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.updatePurchaseInvoice,
+        data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+      Navigator.pop(context);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Invoice Updated',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> deleteItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Purchase Invoice';
+    Response response= await service.deleteData(strToken, strUserID,forname,purchaseInvoiceListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Request Deleted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: "Cannot Delete Because Order Is Linked",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> submitItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Purchase Invoice';
+    Response response= await service.submitDocument(strToken, strUserID,forname,purchaseInvoiceListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Invoice Submitted',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
+  Future<void> cancelItem() async {
+
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(
+              backgroundColor: Colors.grey,
+              valueColor: AlwaysStoppedAnimation(appColor),
+              strokeWidth: 3,
+            ),
+          );
+        });
+
+    APIService service=APIService();
+    String forname='Purchase Invoice';
+    Response response= await service.cancelDocument(strToken, strUserID,forname,purchaseInvoiceListModel?.data?.response?[itemNumber].name??"");
+    try{
+      var resData = response.data['data'];
+      print(resData);
+      var strStatus = resData['status'];
+      var strMessage = resData['message'];
+      print(strStatus);
+      print(strMessage);
+      Navigator.pop(context);
+      if (strStatus == 'Success') {
+        Fluttertoast.showToast(
+          msg: 'Invoice Cancelled',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+        Navigator.of(context).pop();
+      } else {
+
+
+        Fluttertoast.showToast(
+          msg: resData['message'],
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+    }
+    on DioError catch (e) {
+      Navigator.pop(context);
+      print(e.message);
+    }
+
+  }
 
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -640,7 +1093,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
                           const SizedBox(height: 20.0),
 
-                          Container(
+                         /* Container(
                             decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius:
@@ -675,7 +1128,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
 
 
-                          const SizedBox(height: 20.0),
+                          const SizedBox(height: 20.0),*/
                           Card(
                             elevation: 1,
                             //color: Colors.greenAccent[100],
@@ -855,18 +1308,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                           ),
 
 
-                          const SizedBox(height: 20.0),
-                        Container(
-                          height: 50,
-                          child: TextField(
-                            //controller: Status,
-                            decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide(color: kBlackColor)
-                                ),
-                                labelText: 'Qty to Be Consumed '),
-                          ),
-                        ),
+
 
 
                           const SizedBox(height: 20.0),
@@ -1220,7 +1662,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //createItem();
+                                    createItem();
                                   },
                                 ),
                               ),
@@ -1256,7 +1698,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),
@@ -1290,7 +1732,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //deleteItem();
+                                          deleteItem();
                                         });
                                       },
                                     ),
@@ -1325,7 +1767,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //submitItem();
+                                    submitItem();
                                   },
                                 ),
                               ),
@@ -1357,7 +1799,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //cancelItem();
+                                    cancelItem();
                                   },
                                 ),
                               ),
@@ -1389,8 +1831,8 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //  ammendItem();
-                                    //createItem();
+
+                                    createItem();
                                   },
                                 ),
                               ),

@@ -583,9 +583,6 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
     }
 
   }
-
-
-
   Future<void> updateItem() async {
 
 

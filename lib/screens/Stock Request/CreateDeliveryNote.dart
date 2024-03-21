@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Accounts/models/PurchaseOrderItemDetailModel.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 import 'Models/DeliveryNoteModal.dart';
 
@@ -49,6 +50,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
   var transactionDate;
   String fromDate = 'Required By';
   ItemGroupModel? itemGroupModel;
+  PurchaseOrderItemDetailModel? getitemListModel;
 
   List<DataRow> _rowList = [];
   List<Map<String, dynamic>> itemData = [];
@@ -290,6 +292,10 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
       itemNumber = index?.toInt() ?? 0;
       fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
       itemId = itemListModel?.data?.response?[itemNumber].customer ?? "";
+      cutomerName.text = itemListModel?.data?.response?[itemNumber].customer_name ?? "";
+      currency.text = itemListModel?.data?.response?[itemNumber].currency ?? "";
+      pricelist.text = itemListModel?.data?.response?[itemNumber].sellingPriceList ?? "";
+
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
 
 
@@ -314,13 +320,155 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
         strEditStatus=false;
         strAmmendStatus=false;
       }
-     // getItemId();
+      getItemId();
 
     }
 
     getCustomer();
 
     setState(() {});
+  }
+
+
+
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Delivery Note';
+    Response response= await service.getDataItem(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??'');
+    try {
+      getitemListModel = PurchaseOrderItemDetailModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(getitemListModel?.data?.response?.items?.length);
+        if(getitemListModel?.data?.response?.items?.length!=0&&getitemListModel?.data?.response?.items?.length!=null){
+          _isLoading = false;
+          int num=getitemListModel?.data?.response?.items?.length??0;
+
+          for(int i=0;i<num;i++){
+
+
+
+
+
+
+            itemData.add({
+
+              "item_code": getitemListModel?.data?.response?.items?[i].itemCode??'',
+              "item_name": getitemListModel?.data?.response?.items?[i].itemName??'',
+              "conversionFactor": getitemListModel?.data?.response?.items?[i].conversionFactor.toString()??'',
+              "qty": getitemListModel?.data?.response?.items?[i].qty??'',
+              "uom": getitemListModel?.data?.response?.items?[i].uom??'',
+              "rate": getitemListModel?.data?.response?.items?[i].rate.toString(),
+              "amount": getitemListModel?.data?.response?.items?[i].amount.toString(),
+              "description": getitemListModel?.data?.response?.items?[i].description,
+              "stock_uom": getitemListModel?.data?.response?.items?[i].stockUom??'',
+              "base_rate": getitemListModel?.data?.response?.items?[i].rate.toString()??'',
+
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['item_code']))),
+                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['uom']))),
+                DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddDeliveryNoteItem(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+          });
+
+
+          int numCost=getitemListModel?.data?.response?.taxes?.length??0;
+
+
+          for(int i=0;i<numCost;i++){
+
+            itemDataCost.add({
+              "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
+              "name": getitemListModel?.data?.response?.taxes?[i].name??'',
+              "sales_person": "",
+              "account_currency": "",
+              "account_head": getitemListModel?.data?.response?.taxes?[i].accountHead??'',
+              "description": getitemListModel?.data?.response?.taxes?[i].description??'',
+              "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
+              "amount": getitemListModel?.data?.response?.taxes?[i].taxAmount??''.toString(),
+              "total": getitemListModel?.data?.response?.taxes?[i].total??''.toString(),
+
+
+            });
+
+
+          }
+
+          _rowListCost.clear();
+          setState(() {
+            for (int i = 0; i < itemDataCost.length; i++) {
+              _rowListCost.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemDataCost[i]['type']))),
+                DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
+                DataCell(Center(child: Text(itemDataCost[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['amount'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['total'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateCostList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+
+
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
   }
 
   Future<void> getCustomer() async {
@@ -378,20 +526,17 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        //"stock_entry_type": initialValue,
-        "posting_date": fromDate,
+        "naming_series": "MAT-DN-.YYYY.-",
+        "customer": itemId,
         "company": "QSS Mobile App",
-        /*"items": [
-          {
-            "name": "",
-            "item_code": "60",
-            "s_warehouse": "Finished Goods - QMA",
-            "t_warehouse": "Goods In Transit - QMA",
-            "item_name": "Device",
-            "qty": "12.0",
-            "uom": "Nos"
-          }
-        ]*/
+        "posting_date": fromDate,
+        "posting_time": fromDate,
+        "currency":currency.text ,
+        "conversion_rate": "0",
+        "selling_price_list": "Standard Selling",
+        "price_list_currency": currency.text,
+        "plc_conversion_rate": 1.0,
+        "status": "Draft",
         "items":itemData,
         "sales_team":itemDataCost,
 
@@ -471,9 +616,17 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
       "user_id":strUserID,
       "data": {
         "name": itemListModel?.data?.response?[itemNumber].name??"",
-        "customer": itemListModel?.data?.response?[itemNumber].customer??"",
-        "posting_date": fromDate,
+        "naming_series": "MAT-DN-.YYYY.-",
+        "customer": itemId,
         "company": "QSS Mobile App",
+        "posting_date": fromDate,
+        "posting_time": fromDate,
+        "currency":currency.text ,
+        "conversion_rate": "0",
+        "selling_price_list": "Standard Selling",
+        "price_list_currency": currency.text,
+        "plc_conversion_rate": 1.0,
+        "status": "Draft",
         "items":itemData,
         "sales_team":itemDataCost,
       }
@@ -499,7 +652,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Updated',
+          msg: 'Note Updated',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -927,39 +1080,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 20.0),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: quantityController,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Quantity'),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: total,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Total '),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+
                           const SizedBox(height: 20.0),
                           Card(
                             elevation: 1,
@@ -1108,6 +1229,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
                                               },
                                             ),
@@ -1301,6 +1423,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowListCost.removeLast();
+                                                  itemDataCost.removeLast();
                                                 });
                                               },
                                             ),

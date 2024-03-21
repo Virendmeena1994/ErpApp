@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:erp_next_app/screens/Accounts/AddPurchaseOrderItem.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,10 +16,12 @@ import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import 'package:erp_next_app/screens/Accounts/models/PurchaseOrderListModel.dart';
 
+import '../Stock Request/AddDeliveryNoteCharges.dart';
 import 'AddPaymentTerm.dart';
-import 'AddPurchaseOrderItem.dart';
-import 'AddPurchaseTaxesAndCharges.dart';
+import 'AddSalesInvoiceItem.dart';
 import 'models/CurrencyDropdownListModel.dart';
+import 'models/PurchaseOrderItemDetailModel.dart';
+import 'models/SalesOrderItemDetailModel.dart';
 
 
 class CreatePurchaseOrder extends StatefulWidget {
@@ -64,8 +67,8 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
   String fromDate = 'Date';
   //String currentDate = 'Current Date';
 
-  late var exchangeRate = TextEditingController();
-  late var status = TextEditingController();
+  late var converisonRate = TextEditingController();
+
 
 
 
@@ -104,19 +107,19 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
   List<DataRow> _rowListPayment = [];
   List<Map<String, dynamic>> itemPayment = [];
-
+  PurchaseOrderItemDetailModel? getitemListModel;
 
   void _addRow() {
     itemData.add({
-      "name": "",
+
       "item_code": "",
       "item_name": "",
       "schedule_date": "",
       "description": "",
       "qty": "",
       "stock_uom": "",
+      "stock_qty": "",
       "uom": "",
-      "conversion_factor": "",
       "amount": "",
       "rate": "",
       "base_rate": "",
@@ -127,8 +130,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
-          DataCell(Center(child: Text(fromDate))),
-          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemData[i]['schedule_date']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
@@ -154,24 +156,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       }
       print(_rowList.length);
     });
-    // // Built in Flutter Method.
-    // setState(() {
-    //   // This call to setState tells the Flutter framework that something has
-    //   // changed in this State, which causes it to rerun the build method below.
-    //   _rowList.add(DataRow(cells: <DataCell>[
-    //     DataCell(Center(child: Text('1'))),
-    //     DataCell(Center(child: Text('005'))),
-    //     DataCell(Center(child: Text('30-11-2023'))),
-    //     DataCell(Center(child: Text('5'))),
-    //     DataCell(Center(child: Text('NOS'))),
-    //     DataCell(Center(child: Text('3'))),
-    //     DataCell(Center(child: Text('500'))),
-    //     DataCell(showEditIcon: true, onTap: () {
-    //       Navigator.push(context,
-    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-    //     }, Center(child: Text('Edit'))),
-    //   ]));
-    // });
+
   }
 
   updateList(int position) {
@@ -183,8 +168,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
-          DataCell(Center(child: Text(fromDate))),
-          //DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemData[i]['schedule_date']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
@@ -245,7 +229,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddPurchaseTaxesAndCharges(itemDataCost: itemDataCost, index: i),
+                    AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -266,7 +250,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['actual']))),
+          DataCell(Center(child: Text(itemDataCost[i]['type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -280,7 +264,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddPurchaseTaxesAndCharges(itemDataCost: itemDataCost, index: i),
+                    AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -292,12 +276,6 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       }
     });
   }
-
-
-
-
-
-
 
 
   void _addRowPayment() {
@@ -343,23 +321,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       }
       print(_rowListPayment.length);
     });
-    // // Built in Flutter Method.
-    // setState(() {
-    //   // This call to setState tells the Flutter framework that something has
-    //   // changed in this State, which causes it to rerun the build method below.
-    //   _rowListPayment.add(DataRow(cells: <DataCell>[
-    //     DataCell(Center(child: Text('1'))),
-    //     DataCell(Center(child: Text('Discount'))),
-    //     DataCell(Center(child: Text('Desc'))),
-    //     DataCell(Center(child: Text('30-11-2023'))),
-    //     DataCell(Center(child: Text('Invoice'))),
-    //     DataCell(Center(child: Text('3'))),
-    //     DataCell(showEditIcon: true, onTap: () {
-    //       Navigator.push(context,
-    //           MaterialPageRoute(builder: (context) => AddPaymentTerm()));
-    //     }, Center(child: Text('Edit'))),
-    //   ]));
-    // });
+
   }
 
   updatePaymentList(int position) {
@@ -398,6 +360,102 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
     });
   }
 
+ /* void _addRowSales() {
+    itemSales.add({
+      "sales_person": "",
+      "contribution": "",
+      "commission_rate": "",
+      "incentive": "",
+    });
+
+    _rowListSales.clear();
+
+    setState(() {
+      for (int i = 0; i < itemSales.length; i++) {
+        _rowListSales.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemSales[i]['sales_person']))),
+          DataCell(Center(child: Text(itemSales[i]['contribution']))),
+          DataCell(Center(child: Text(itemSales[i]['commission_rate']))),
+          //DataCell(Center(child: Text(itemSales[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemSales[i]['incentive']))),
+          //DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesTeam(itemSales: itemSales, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateSalesList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListSales.length);
+    });
+
+    // // Built in Flutter Method.
+    // setState(() {
+    //   // This call to setState tells the Flutter framework that something has
+    //   // changed in this State, which causes it to rerun the build method below.
+    //   _rowListSales.add(DataRow(cells: <DataCell>[
+    //     DataCell(Center(child: Text('1'))),
+    //     DataCell(Center(child: Text('Discount'))),
+    //     DataCell(Center(child: Text('10%'))),
+    //     DataCell(Center(child: Text('5%'))),
+    //     DataCell(Center(child: Text('2%'))),
+    //     DataCell(showEditIcon: true, onTap: () {
+    //       Navigator.push(
+    //           context, MaterialPageRoute(builder: (context) => AddSalesTeam()));
+    //     }, Center(child: Text('Edit'))),
+    //   ]));
+    // });
+  }
+
+  updateSalesList(int position) {
+    print(itemSales);
+
+    setState(() {
+      _rowListSales.clear();
+      for (int i = 0; i < itemSales.length; i++) {
+        _rowListSales.add(DataRow(cells: <DataCell>[
+          DataCell(Center(child: Text(i.toString()))), //s sno
+          DataCell(Center(child: Text(itemSales[i]['sales_person']))),
+          DataCell(Center(child: Text(itemSales[i]['contribution']))),
+          DataCell(Center(child: Text(itemSales[i]['commission_rate']))),
+          //DataCell(Center(child: Text(itemSales[i]['schedule_date']))),
+          DataCell(Center(child: Text(itemSales[i]['incentive']))),
+          //DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
+
+          DataCell(showEditIcon: true, onTap: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', false);
+            prefs.setBool('createAddOn', true);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddSalesTeam(itemSales: itemSales, index: i),
+              ),
+            ).then((value) {
+              setState(() {
+                updateSalesList(i);
+              });
+            });
+          }, Center(child: Text('Edit'))),
+        ]));
+      }
+      print(_rowListSales.length);
+    });
+  }*/
 
 
 
@@ -421,12 +479,35 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      initialUnit=purchaseOrderListModel?.data?.response?[itemNumber].supplier?? "";
+      initialUnit=purchaseOrderListModel?.data?.response?[itemNumber].supplierName?? "";
+      unitId=purchaseOrderListModel?.data?.response?[itemNumber].supplier?? "";
+
       fromDate=purchaseOrderListModel?.data?.response?[itemNumber].transactionDate??"";
       initialCurrency=purchaseOrderListModel?.data?.response?[itemNumber].currency??"";
-      status.text=purchaseOrderListModel?.data?.response?[itemNumber].status??"";
-      //int docStatus = purchaseOrderListModel?.data?.response?[itemNumber].docstatus??0;
-
+      converisonRate.text=purchaseOrderListModel?.data?.response?[itemNumber].conversionRate.toString()??"";
+      int docStatus = purchaseOrderListModel?.data?.response?[itemNumber].docstatus??0;
+      if(docStatus==2){
+        strSubmitStatus=false;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=true;
+      }
+      else if(docStatus==0){
+        strSubmitStatus=true;
+        strCancelStatus=false;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      else{
+        strSubmitStatus=false;
+        strCancelStatus=true;
+        strCreateStatus=false;
+        strEditStatus=false;
+        strAmmendStatus=false;
+      }
+      getItemId();
     }
 
     print(strEditStatus);
@@ -438,12 +519,190 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
     getSuppliers();
     getCurrency();
+
     setState(() {});
   }
 
+  Future<void> getItemId() async {
+
+    APIService service=APIService();
+    String forname='Purchase Order';
+    Response response= await service.getDataItem(strToken, strUserID,forname,purchaseOrderListModel?.data?.response?[itemNumber].name??'');
+    try {
+      getitemListModel = PurchaseOrderItemDetailModel.fromJson(response.data);
+      //Navigator.pop(context);
+      setState(() {
+        //  print(response.data);
+        print('Check Length');
+        print(getitemListModel?.data?.response?.items?.length);
+        if(getitemListModel?.data?.response?.items?.length!=0&&getitemListModel?.data?.response?.items?.length!=null){
+          _isLoading = false;
+          int num=getitemListModel?.data?.response?.items?.length??0;
+
+          for(int i=0;i<num;i++){
+
+            itemData.add({
+              "name": getitemListModel?.data?.response?.items?[i].name??'',
+              "item_code": getitemListModel?.data?.response?.items?[i].itemCode??'',
+              "item_name": getitemListModel?.data?.response?.items?[i].itemName??'',
+              "schedule_date": getitemListModel?.data?.response?.items?[i].schedule_date??'',
+              "qty": getitemListModel?.data?.response?.items?[i].qty??'',
+              "uom": getitemListModel?.data?.response?.items?[i].uom??'',
+              "rate": getitemListModel?.data?.response?.items?[i].rate.toString(),
+              "amount": getitemListModel?.data?.response?.items?[i].amount.toString(),
+              "description": getitemListModel?.data?.response?.items?[i].description,
+              "stock_uom": getitemListModel?.data?.response?.items?[i].stockUom??'',
+              "conversion_factor": getitemListModel?.data?.response?.items?[i].conversionFactor??''
+
+            });
+          }
+
+          _rowList.clear();
+          setState(() {
+            for (int i = 0; i < itemData.length; i++) {
+              _rowList.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemData[i]['item_code']))),
+                DataCell(Center(child: Text(itemData[i]['schedule_date']))),
+                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['uom']))),
+                DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddPurchaseOrderItem(itemData: itemData, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
 
 
+          int numCost=getitemListModel?.data?.response?.taxes?.length??0;
 
+
+          for(int i=0;i<numCost;i++){
+
+            itemDataCost.add({
+              "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
+              "name": getitemListModel?.data?.response?.taxes?[i].name??'',
+              "sales_person": "",
+              "account_currency": "",
+              "account_head": getitemListModel?.data?.response?.taxes?[i].accountHead??'',
+              "description": getitemListModel?.data?.response?.taxes?[i].description??'',
+              "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
+              "amount": getitemListModel?.data?.response?.taxes?[i].taxAmount??''.toString(),
+              "total": getitemListModel?.data?.response?.taxes?[i].total??''.toString(),
+
+
+            });
+
+
+          }
+
+          _rowListCost.clear();
+          setState(() {
+            for (int i = 0; i < itemDataCost.length; i++) {
+              _rowListCost.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemDataCost[i]['type']))),
+                DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
+                DataCell(Center(child: Text(itemDataCost[i]['rate'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['amount'].toString()))),
+                DataCell(Center(child: Text(itemDataCost[i]['total'].toString()))),
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddDeliveryNoteCharges(
+                          itemDataCost: itemDataCost, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updateCostList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowList.length);
+          });
+
+          int numPayment=getitemListModel?.data?.response?.paymentSchedule?.length??0;
+          for(int i=0;i<numPayment;i++){
+
+            itemPayment.add({
+              "payment_term": getitemListModel?.data?.response?.paymentSchedule?[i].paymentTerm??'',
+              "description": getitemListModel?.data?.response?.paymentSchedule?[i].description??'',
+              "due_date": getitemListModel?.data?.response?.paymentSchedule?[i].dueDate??'',
+              "invoice_portion": getitemListModel?.data?.response?.paymentSchedule?[i].invoicePortion??'',
+              "payment_amount":getitemListModel?.data?.response?.paymentSchedule?[i].paymentAmount??'',
+
+            });
+
+
+          }
+
+          _rowListPayment.clear();
+          setState(() {
+            for (int i = 0; i < itemPayment.length; i++) {
+              _rowListPayment.add(DataRow(cells: <DataCell>[
+                DataCell(Center(child: Text(i.toString()))), //s sno
+                DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
+                DataCell(Center(child: Text(itemPayment[i]['description']))),
+                DataCell(Center(child: Text(itemPayment[i]['due_date']))),
+                DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
+                DataCell(Center(child: Text(itemPayment[i]['payment_amount'].toString()))),
+
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AddPaymentTerm(itemPayment: itemPayment, index: i),
+                    ),
+                  ).then((value) {
+                    setState(() {
+                      updatePaymentList(i);
+                    });
+                  });
+                }, Center(child: Text('Edit'))),
+              ]));
+            }
+            print(_rowListPayment.length);
+          });
+        }
+        else{
+          _isLoading = false;
+          //itemNotFound = false;
+        }
+
+      });
+
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
   Future<void> getSuppliers() async {
     print(BaseURL.getSupplier+'sid='+strToken);
@@ -513,11 +772,6 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
   }
 
-
-
-
-
-
   Future<void> createItem() async {
 
 
@@ -533,68 +787,27 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
           );
         });
 
-    var  bodyCreate={};
+    var  bodyCreate =  {
+
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+        "naming_series": "PUR-ORD-.YYYY.-",
+        "company": "QSS Mobile App",
+        "supplier": unitId,
+        "transaction_date": "2023-11-15 00:00:00",
+        "currency": initialCurrency,
+        "conversion_rate": converisonRate.text,
+        "status": "Draft",
+        "items":itemData,
+          "taxes":itemDataCost,
+         "payment_schedule":itemPayment,
+        // "sales_team":itemSales,
+
+      }
+    };
 
 
-    // if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
-    //   bodyCreate =  {
-    //
-    //     "sid": strToken,
-    //     "user_id": strUserID,
-    //     "data":{
-    //       "stock_entry_type": initialValue,
-    //       "posting_date": fromDate,
-    //       "company": "QSS Mobile App",
-    //       /*"items": [
-    //       {
-    //         "name": "",
-    //         "item_code": "60",
-    //         "s_warehouse": "Finished Goods - QMA",
-    //         "t_warehouse": "Goods In Transit - QMA",
-    //         "item_name": "Device",
-    //         "qty": "12.0",
-    //         "uom": "Nos"
-    //       }
-    //     ]*/
-    //       "items":itemData,
-    //       "additional_costs":itemDataCost,
-    //
-    //       /*"additional_costs": [
-    //       {
-    //         "expense_account": "Direct Income - QMA",
-    //         "description": "sdsad",
-    //         "amount": 12.0
-    //
-    //       }
-    //     ]*/
-    //     }
-    //   };
-    // }
-    // else{
-    //   bodyCreate =  {
-    //
-    //     "sid": strToken,
-    //     "user_id": strUserID,
-    //     "data":{
-    //       "stock_entry_type": initialValue,
-    //       "posting_date": fromDate,
-    //       "company": "QSS Mobile App",
-    //       /*"items": [
-    //       {
-    //         "name": "",
-    //         "item_code": "60",
-    //         "s_warehouse": "Finished Goods - QMA",
-    //         "t_warehouse": "Goods In Transit - QMA",
-    //         "item_name": "Device",
-    //         "qty": "12.0",
-    //         "uom": "Nos"
-    //       }
-    //     ]*/
-    //       "items":itemData,
-    //
-    //     }
-    //   };
-    // }
 
 
     print(BaseURL.createPurchaseOrder);
@@ -619,7 +832,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Entry Created',
+          msg: 'Order Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -638,9 +851,6 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
     }
 
   }
-
-
-
   Future<void> updateItem() async {
 
 
@@ -667,7 +877,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
         "transaction_date": fromDate,
         "company": "QSS Mobile App",
         "currency":initialCurrency,
-        "status":status.text,
+
       }
     };
     print(body);
@@ -747,7 +957,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
 
         Fluttertoast.showToast(
-          msg: "Cannot Delete Because Item Is Linked",
+          msg: "Cannot Delete Because Order Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -775,7 +985,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Purchase Order';
     Response response= await service.submitDocument(strToken, strUserID,forname,purchaseOrderListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -824,7 +1034,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Purchase Order';
     Response response= await service.cancelDocument(strToken, strUserID,forname,purchaseOrderListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -836,7 +1046,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Cancelled',
+          msg: 'Order Cancelled',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -857,126 +1067,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
     }
 
   }
-  Future<void> ammendItem() async {
 
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    var  bodyCreate={};
-
-
-    // if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
-    //   bodyCreate =  {
-    //
-    //     "sid": strToken,
-    //     "user_id": strUserID,
-    //     "data":{
-    //       "stock_entry_type": initialValue,
-    //       "posting_date": fromDate,
-    //       "company": "QSS Mobile App",
-    //       /*"items": [
-    //       {
-    //         "name": "",
-    //         "item_code": "60",
-    //         "s_warehouse": "Finished Goods - QMA",
-    //         "t_warehouse": "Goods In Transit - QMA",
-    //         "item_name": "Device",
-    //         "qty": "12.0",
-    //         "uom": "Nos"
-    //       }
-    //     ]*/
-    //       "items":itemData,
-    //       "additional_costs":itemDataCost,
-    //
-    //       /*"additional_costs": [
-    //       {
-    //         "expense_account": "Direct Income - QMA",
-    //         "description": "sdsad",
-    //         "amount": 12.0
-    //
-    //       }
-    //     ]*/
-    //     }
-    //   };
-    // }
-    // else{
-    //   bodyCreate =  {
-    //
-    //     "sid": strToken,
-    //     "user_id": strUserID,
-    //     "data":{
-    //       "stock_entry_type": initialValue,
-    //       "posting_date": fromDate,
-    //       "company": "QSS Mobile App",
-    //       /*"items": [
-    //       {
-    //         "name": "",
-    //         "item_code": "60",
-    //         "s_warehouse": "Finished Goods - QMA",
-    //         "t_warehouse": "Goods In Transit - QMA",
-    //         "item_name": "Device",
-    //         "qty": "12.0",
-    //         "uom": "Nos"
-    //       }
-    //     ]*/
-    //       "items":itemData,
-    //
-    //     }
-    //   };
-    // }
-
-
-    print(BaseURL.createStockEntry);
-    print(bodyCreate.toString());
-
-    Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.createStockEntry,
-        data:jsonEncode(bodyCreate),
-        options: Options(
-          followRedirects: false,
-          validateStatus: (status) {
-            return status! < 500;
-          },
-        )
-    );
-    try{
-
-      Navigator.pop(context);
-      var resData = response.data['data'];
-      var strStatus = resData['status'];
-      print(strStatus);
-      if (strStatus == 'Success') {
-        Fluttertoast.showToast(
-          msg: 'Entry Created',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-        Navigator.of(context).pop();
-      } else {
-        Fluttertoast.showToast(
-          msg: resData['message'],
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }
 
 
 
@@ -1193,17 +1284,17 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
-                                    //controller: ExchangeRate,
+                                    controller: converisonRate,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
                                         ),
-                                        labelText: 'Exchange Rate'),
+                                        labelText: 'Conversion Rate'),
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(
+                             /* Expanded(
                                 child: Container(
                                   height: 50,
                                   child: TextField(
@@ -1216,7 +1307,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                         labelText: 'Status '),
                                   ),
                                 ),
-                              ),
+                              ),*/
 
                             ],
                           ),
@@ -1359,6 +1450,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
 
                                               },
@@ -1551,6 +1643,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
                                                 setState(() {
                                                   _rowListCost.removeLast();
+                                                  itemDataCost.removeLast();
                                                 });
 
                                               },
@@ -1695,7 +1788,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -1717,6 +1810,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowListPayment.removeLast();
+                                                  itemPayment.removeLast();
                                                 });
                                               },
                                             ),
@@ -1926,7 +2020,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                   ),
                                   onPressed: () {
                                     //  ammendItem();
-                                    //createItem();
+                                    createItem();
                                   },
                                 ),
                               ),

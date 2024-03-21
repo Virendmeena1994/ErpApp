@@ -12,6 +12,7 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import 'CreatePurchaseInvoice.dart';
+import 'models/PurchaseOrderInvoiceModel.dart';
 
 
 class PurchaseInvoiceList extends StatefulWidget {
@@ -23,7 +24,7 @@ class PurchaseInvoiceList extends StatefulWidget {
 
 class _PurchaseInvoiceListState extends State<PurchaseInvoiceList> {
 
-  PurchaseInvoiceListModel? purchaseInvoiceListModel;
+  PurchaseOrderInvoiceModel? purchaseInvoiceListModel;
   bool _isLoading = true;
   bool itemNotFound = false;
   String strToken='';
@@ -62,7 +63,7 @@ class _PurchaseInvoiceListState extends State<PurchaseInvoiceList> {
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        purchaseInvoiceListModel = PurchaseInvoiceListModel.fromJson(response.data);
+        purchaseInvoiceListModel = PurchaseOrderInvoiceModel.fromJson(response.data);
         setState(() {
           setState(() {
             print(purchaseInvoiceListModel?.data?.response?.length);
@@ -103,7 +104,7 @@ class _PurchaseInvoiceListState extends State<PurchaseInvoiceList> {
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        purchaseInvoiceListModel = PurchaseInvoiceListModel.fromJson(response.data);
+        purchaseInvoiceListModel = PurchaseOrderInvoiceModel.fromJson(response.data);
         setState(() {
           setState(() {
             print(purchaseInvoiceListModel?.data?.response?.length);

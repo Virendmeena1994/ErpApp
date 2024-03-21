@@ -354,7 +354,7 @@ class _CreateContactState extends State<CreateContact> {
 
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      FirstName.text = itemGroupModel?.data?.response?[itemNumber].name ?? "";
+      FirstName.text = itemGroupModel?.data?.response?[itemNumber].firstName ?? "";
       MidName.text = itemGroupModel?.data?.response?[itemNumber].middleName ?? "";
       LastName.text = itemGroupModel?.data?.response?[itemNumber].lastName ?? "";
       initialAddressType = itemGroupModel?.data?.response?[itemNumber].status ?? "";
@@ -713,7 +713,7 @@ class _CreateContactState extends State<CreateContact> {
                               Container(
                                 height: 50,
                                 child: TextField(
-                                  //controller: costCenterName,
+                                  controller: MidName,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide:
@@ -728,7 +728,7 @@ class _CreateContactState extends State<CreateContact> {
                                   Container(
                                     height: 50,
                                     child: TextField(
-                                      //controller: costCenterName,
+                                      controller: LastName,
                                       decoration: InputDecoration(
                                           border: OutlineInputBorder(
                                               borderSide:
@@ -791,17 +791,17 @@ class _CreateContactState extends State<CreateContact> {
                           const SizedBox(height: 20.0),
 
 
-                          Container(
-                            height: 50,
-                            child: TextField(
-                              controller: Email,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide:
-                                      BorderSide(color: kBlackColor)),
-                                  labelText: 'Email'),
-                            ),
-                          ),
+                          // Container(
+                          //   height: 50,
+                          //   child: TextField(
+                          //     controller: Email,
+                          //     decoration: InputDecoration(
+                          //         border: OutlineInputBorder(
+                          //             borderSide:
+                          //             BorderSide(color: kBlackColor)),
+                          //         labelText: 'Email'),
+                          //   ),
+                          // ),
 
 
 

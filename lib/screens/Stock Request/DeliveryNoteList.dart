@@ -84,7 +84,7 @@ class _DeliveryNoteList
   Future<void> getItemsList() async {
 
     APIService service=APIService();
-    var params=["name","naming_series","customer","company","posting_date","currency","selling_price_list","total_qty","total","docstatus"];
+    var params=["name","naming_series","customer","customer_name","company","posting_date","currency","selling_price_list","total_qty","total","docstatus"];
     String forname='Delivery Note';
     Response response= await service.getData(strToken, strUserID,forname,params);
     try {

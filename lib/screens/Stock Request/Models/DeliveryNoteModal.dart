@@ -52,6 +52,7 @@ class Responses {
   String? name;
   String? namingSeries;
   String? customer;
+  String? customer_name;
   String? company;
   String? postingDate;
   String? currency;
@@ -64,6 +65,7 @@ class Responses {
       {this.name,
         this.namingSeries,
         this.customer,
+        this.customer_name,
         this.company,
         this.postingDate,
         this.currency,
@@ -76,6 +78,7 @@ class Responses {
     name = json['name'];
     namingSeries = json['naming_series'];
     customer = json['customer'];
+    customer_name = json['customer_name'];
     company = json['company'];
     postingDate = json['posting_date'];
     currency = json['currency'];
@@ -90,6 +93,7 @@ class Responses {
     data['name'] = this.name;
     data['naming_series'] = this.namingSeries;
     data['customer'] = this.customer;
+    data['customer_name'] = this.customer_name;
     data['company'] = this.company;
     data['posting_date'] = this.postingDate;
     data['currency'] = this.currency;

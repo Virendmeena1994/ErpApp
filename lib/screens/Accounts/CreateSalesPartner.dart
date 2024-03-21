@@ -647,6 +647,7 @@ class _CreateSalesPartner extends State<CreateSalesPartner> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemGroup.removeLast();
                                                 });
                                               },
                                             ),

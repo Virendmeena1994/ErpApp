@@ -378,8 +378,7 @@ class _PurchaseReceiptList extends State<PurchaseReceiptList> {
                                                   await SharedPreferences
                                                       .getInstance();
                                               prefs.setBool('editStatus', true);
-                                              prefs.setBool(
-                                                  'createStatus', false);
+                                              prefs.setBool('createStatus', false);
 
                                               Navigator.push(
                                                 context,

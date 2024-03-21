@@ -77,7 +77,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
       description.text = itemPayment[itemNumber]['description'].toString();
       invoice.text = itemPayment[itemNumber]['invoice_portion'].toString();
       amount.text = itemPayment[itemNumber]['payment_amount'].toString();
-      fromDate = itemPayment[itemNumber]['schedule_date'];
+      fromDate = itemPayment[itemNumber]['due_date'];
     }
 
     getPaymentTerm();
@@ -449,7 +449,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                           invoice.text);
                                       (itemPayment[i]['payment_amount'] =
                                           amount.text);
-                                      (itemPayment[i]['schedule_date'] =
+                                      (itemPayment[i]['due_date'] =
                                           fromDate);
                                       (itemPayment[i]['description'] =
                                           description.text);
