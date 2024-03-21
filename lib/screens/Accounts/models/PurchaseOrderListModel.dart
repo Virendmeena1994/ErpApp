@@ -1,0 +1,106 @@
+class PurchaseOrderListModel {
+  Data? data;
+
+  PurchaseOrderListModel({this.data});
+
+  PurchaseOrderListModel.fromJson(Map<String, dynamic> json) {
+    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    if (this.data != null) {
+      data['data'] = this.data!.toJson();
+    }
+    return data;
+  }
+}
+
+class Data {
+  int? httpStatusCode;
+  String? status;
+  int? totalRecords;
+  List<Responses>? response;
+
+  Data({this.httpStatusCode, this.status, this.totalRecords, this.response});
+
+  Data.fromJson(Map<String, dynamic> json) {
+    httpStatusCode = json['http_status_code'];
+    status = json['status'];
+    totalRecords = json['total_records'];
+    if (json['response'] != null) {
+      response = <Responses>[];
+      json['response'].forEach((v) {
+        response!.add(new Responses.fromJson(v));
+      });
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['http_status_code'] = this.httpStatusCode;
+    data['status'] = this.status;
+    data['total_records'] = this.totalRecords;
+    if (this.response != null) {
+      data['response'] = this.response!.map((v) => v.toJson()).toList();
+    }
+    return data;
+  }
+}
+
+class Responses {
+  String? name;
+  int? docstatus;
+  String? namingSeries;
+  String? supplier;
+  String? supplierName;
+  String? company;
+  String? transactionDate;
+  String? currency;
+  double? totalQty;
+  double? grandTotal;
+  String? status;
+
+  Responses(
+      {this.name,
+        this.docstatus,
+        this.namingSeries,
+        this.supplier,
+        this.supplierName,
+        this.company,
+        this.transactionDate,
+        this.currency,
+        this.totalQty,
+        this.grandTotal,
+        this.status});
+
+  Responses.fromJson(Map<String, dynamic> json) {
+    name = json['name'];
+    docstatus = json['docstatus'];
+    namingSeries = json['naming_series'];
+    supplier = json['supplier'];
+    supplierName = json['supplier_name'];
+    company = json['company'];
+    transactionDate = json['transaction_date'];
+    currency = json['currency'];
+    totalQty = json['total_qty'];
+    grandTotal = json['grand_total'];
+    status = json['status'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['name'] = this.name;
+    data['docstatus'] = this.docstatus;
+    data['naming_series'] = this.namingSeries;
+    data['supplier'] = this.supplier;
+    data['supplier_name'] = this.supplierName;
+    data['company'] = this.company;
+    data['transaction_date'] = this.transactionDate;
+    data['currency'] = this.currency;
+    data['total_qty'] = this.totalQty;
+    data['grand_total'] = this.grandTotal;
+    data['status'] = this.status;
+    return data;
+  }
+}
