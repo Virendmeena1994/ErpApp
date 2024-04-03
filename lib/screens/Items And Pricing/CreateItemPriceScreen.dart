@@ -33,7 +33,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
 
   late var itemName = TextEditingController();
   late var priceList = TextEditingController();
-  late var rate = TextEditingController();
+  late var plRate = TextEditingController();
 
   String strToken = '';
   String strUserID = '';
@@ -73,34 +73,6 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
     getStringValuesSF();
   }
 
-
-
-  getStringValuesSF() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    //Return String
-    strToken = prefs.getString('userToken') ?? '';
-    strUserID = prefs.getString('strUserID') ?? '';
-    print(strToken);
-    print(strUserID);
-
-    strEditStatus = prefs.getBool('editStatus') ?? false;
-    strCreateStatus = prefs.getBool('createStatus') ?? false;
-    if (strEditStatus == true) {
-      itemNumber = index?.toInt() ?? 0;
-      itemName.text =
-          itemPriceListModel?.data?.response?[itemNumber].itemName ?? "";
-      userTypeId =
-          itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "";
-      initialUnit =
-          itemPriceListModel?.data?.response?[itemNumber].priceList ?? "";
-      rate.text=itemPriceListModel?.data?.response?[itemNumber].priceListRate.toString() ?? "";
-      //  openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
-    }
-    getItemCode();
-    getPriceList();
-  }
-
-
   Future<void> createList() async {
     showDialog(
         context: context,
@@ -122,7 +94,8 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "data": {
         "item_code": userTypeId,
         "price_list": initialUnit,
-        "price_list_rate": rate.text,
+
+        "price_list_rate": plRate.text,
         "company": "QSS Mobile App"
       },
     };
@@ -162,6 +135,29 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       print(e.response?.headers);
     }
   }
+
+  getStringValuesSF() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return String
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
+    print(strToken);
+    print(strUserID);
+
+    strEditStatus = prefs.getBool('editStatus') ?? false;
+    strCreateStatus = prefs.getBool('createStatus') ?? false;
+    if (strEditStatus == true) {
+      itemNumber = index?.toInt() ?? 0;
+      itemName.text = itemPriceListModel?.data?.response?[itemNumber].itemName ?? "";
+      userTypeId = itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "";
+      initialUnit = itemPriceListModel?.data?.response?[itemNumber].priceList ?? "";
+      plRate.text = itemPriceListModel?.data?.response?[itemNumber].priceListRate.toString() ?? "";
+      //  openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
+    }
+    getItemCode();
+    getPriceList();
+  }
+
   Future<void> updateItem() async {
     showDialog(
         context: context,
@@ -182,11 +178,9 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "user_id": strUserID,
       "data": {
         "name": itemPriceListModel?.data?.response?[itemNumber].name ?? "",
-        // "item_code":
-        //     itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "",
-        "item_code":userTypeId,
+        "item_code": itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "",
         "price_list": initialUnit,
-        "price_list_rate":rate.text
+        "price_list_rate": plRate.text
       },
     };
     print(body);
@@ -234,7 +228,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "sid": strToken,
       "user_id": strUserID,
       "data": {
-        "name": itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "",
+        "name": itemPriceListModel?.data?.response?[itemNumber].name ?? "",
         "doctype": "Item Price",
       },
     };
@@ -266,7 +260,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
         Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Cannot Delete Because List Is Linked",
+          msg: strMessage,
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -390,7 +384,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                             decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: itemListId,
@@ -432,7 +426,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide:
-                                      BorderSide(color: kBlackColor)),
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Item Name'),
                             ),
                           ),
@@ -441,7 +435,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                             decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: unitListName,
@@ -466,12 +460,11 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                           Container(
                             height: 50,
                             child: TextField(
-                              controller: rate,
-                              keyboardType: TextInputType.numberWithOptions(decimal: true),
+                              controller: plRate,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide:
-                                      BorderSide(color: kBlackColor)),
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Rate'),
                             ),
                           ),
@@ -499,7 +492,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
                                         borderRadius:
-                                        BorderRadius.circular(25)),
+                                            BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
                                     createList();
@@ -534,7 +527,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                                         primary: appColor,
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
-                                            BorderRadius.circular(10)),
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {
@@ -568,7 +561,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                                         primary: Colors.grey,
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
-                                            BorderRadius.circular(10)),
+                                                BorderRadius.circular(10)),
                                       ),
                                       onPressed: () {
                                         setState(() {

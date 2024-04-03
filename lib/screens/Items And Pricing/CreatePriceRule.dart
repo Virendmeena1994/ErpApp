@@ -163,10 +163,30 @@ class _CreatePriceRule extends State<CreatePriceRule> {
           "buying": 0,
           "company": "QSS Mobile App",
           "brands": [
-            {"idx": 1, "brand": "sad"}
+            {"idx": 1, "brand": "Start-8"}
           ]
         }
       };
+    }
+
+    if (initialValue == 'Transaction') {
+        bodyCreate = {
+          "sid": strToken,
+          "user_id": strUserID,
+          "data": {
+            "title": ruleName.text,
+            "disable": "0",
+            "apply_on": initialValue,
+            "price_or_product_discount": initialUnit,
+            "selling": 1,
+            "buying": 0,
+            "company": "QSS Mobile App",
+            "items": [
+              {"idx": 1, "item_code": "002", "uom": "Nos"}
+            ]
+          }
+        };
+
     }
     print(BaseURL.createPriceRule);
     print(bodyCreate.toString());
@@ -281,8 +301,87 @@ class _CreatePriceRule extends State<CreatePriceRule> {
         });
 
     print(BaseURL.updateShippingRule);
+    if (initialValue == 'Item Code') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "name": priceListModel?.data?.response?[itemNumber].name ?? "",
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "items": [
+            {"idx": 1, "item_code": "002", "uom": "Nos"}
+          ]
+        }
+      };
+    }
 
-    var body = {
+    if (initialValue == 'Item Group') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "name": priceListModel?.data?.response?[itemNumber].name ?? "",
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "item_groups": [
+            {"idx": 1, "item_group": "All Item Groups"}
+          ]
+        }
+      };
+    }
+
+    if (initialValue == 'Brand') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "name": priceListModel?.data?.response?[itemNumber].name ?? "",
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "brands": [
+            {"idx": 1, "brand": "Start-8"}
+          ]
+        }
+      };
+    }
+
+    if (initialValue == 'Transaction') {
+      bodyCreate = {
+        "sid": strToken,
+        "user_id": strUserID,
+        "data": {
+          "name": priceListModel?.data?.response?[itemNumber].name ?? "",
+          "title": ruleName.text,
+          "disable": "0",
+          "apply_on": initialValue,
+          "price_or_product_discount": initialUnit,
+          "selling": 1,
+          "buying": 0,
+          "company": "QSS Mobile App",
+          "items": [
+            {"idx": 1, "item_code": "002", "uom": "Nos"}
+          ]
+        }
+      };
+
+    }
+  /*  var body = {
       "sid": strToken,
       "user_id": strUserID,
       "data": {
@@ -294,12 +393,12 @@ class _CreatePriceRule extends State<CreatePriceRule> {
         "buying": 0,
         "company": "QSS Mobile App"
       }
-    };
-    print(body);
+    };*/
+    print(bodyCreate);
 
     Dio dio = Dio();
     Response response = await dio.post(BaseURL.updatePriceRule,
-        data: jsonEncode(body),
+        data: jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {

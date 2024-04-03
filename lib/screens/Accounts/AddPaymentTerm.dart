@@ -116,96 +116,35 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
     }
   }
 
-  /*Future<void> AddSystemUser() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    print(BaseURL.addSystemUser);
-    Dio dio = Dio();
-    Response response = await dio.post(
-      BaseURL.addSystemUser,
-      data: {
-
-        "firstName": firstNameController.text,
-        "mobileNumber": mobileController.text,
-        "emailId": emailController.text,
-        "department": departmentController.text,
-        "roleId": userTypeId,
-        "type":"3",
-        "parentId": strLoginId,
-        "password": passwordController.text
-      },
-    );
-    try{
-
-      Navigator.pop(context);
-      var strStatus = response.data['message'];
-      print(response.data['message']);
-      if (strStatus == 'Insert Successfully!') {
-        Fluttertoast.showToast(
-          msg: "System User Added Successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-
-      } else {
-        Fluttertoast.showToast(
-          msg: "Something Went Wrong",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.CENTER,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }*/
-  /* Future<void> getRoles() async {
-    print(BaseURL.getRoleseGroup);
+  Future<void> gettingItemValues() async {
     Dio dio = Dio();
     Response response = await dio.get(
-      BaseURL.getRoleseGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getItemsIds +
+          'sid=' +
+          strToken +
+          '&doctype=Payment Term' +
+          '&name=' +
+          initialItem,
     );
-    try{
-      var strStatus = response.data['responseCode'];
-      print(response.data['responseCode']);
-      if (strStatus == '000') {
-        userTypeModel = UserTypeModel.fromJson(response.data);
-        setState(() {
-          for(var i=0;i<userTypeModel!.data!.length;i++){
-            if(userTypeModel?.data?[i].id!=0&&userTypeModel?.data?[i].id!=5){
-              itemListName.add(userTypeModel?.data?[i].text??'');
-              itemListId.add(userTypeModel?.data?[i].id??'');
-            }
-          }
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
+
+    // Check if the request was successful (status code 200)
+    if (response.statusCode == 200) {
+      // Parse the JSON data
+      Map<String, dynamic> responseData = response.data;
+
+      // Extract values from the response and assign them to variables
+      //  itemName.text = responseData['data']['response']['name'];
+      invoice.text = responseData['data']['response']['invoice_portion'].toString();
+      setState(() {
+
+      });
+
+    } else {
+      // Handle the case where the request was not successful
+      print('Request failed with status code: ${response.statusCode}');
     }
 
-  }*/
-
+  }
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
         context: context,
@@ -313,6 +252,8 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                         setState(() {
                                           //itemName.text=initialItem;
                                         });
+
+                                        gettingItemValues();
                                       });
                                     },
                                     selectedItem: itemId,
@@ -336,6 +277,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                 height: 50,
                                 child: TextField(
                                   controller: invoice,
+                                  readOnly: true,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide:
@@ -445,12 +387,11 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                       //(itemPayment[i]['name']='');
                                       //(itemPayment[i]['payment_term']=paymentterm.text);
                                       (itemPayment[i]['payment_term'] = itemId);
-                                      (itemPayment[i]['invoice_portion'] =
-                                          invoice.text);
+                                      (itemPayment[i]['invoice_portion'] = invoice.text);
                                       (itemPayment[i]['payment_amount'] =
                                           amount.text);
-                                      (itemPayment[i]['due_date'] =
-                                          fromDate);
+                                      (itemPayment[i]['due_date'] = fromDate);
+                                      (itemPayment[i]['schedule_date'] = fromDate);
                                       (itemPayment[i]['description'] =
                                           description.text);
                                     }

@@ -37,8 +37,8 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
   final account_tatus = ["Is Finished", "Is Scrap","Is Process"];
 
   late var quantityController = TextEditingController();
-  late var uomController = TextEditingController();
-  late var stockUom = TextEditingController();
+  late var uomController = TextEditingController(text: "Nos");
+  late var stockUom = TextEditingController(text: "Nos");
   late var conversionFactor = TextEditingController();
   var itemNumber;
   String strToken = '';
@@ -417,6 +417,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                               Expanded(child:  Container(
                                 height: 50,
                                 child: TextField(
+                                  readOnly: true,
                                   controller: uomController,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
@@ -438,6 +439,7 @@ class _AddStockEntryMaterial extends State<AddStockEntryMaterial> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
+                                    readOnly: true,
                                     controller: stockUom,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(

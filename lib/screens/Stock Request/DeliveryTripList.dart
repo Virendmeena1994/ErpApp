@@ -460,7 +460,7 @@ class _DeliveryTripList extends State<DeliveryTripList> {
                                                                           ?.data
                                                                           ?.response?[
                                                                               index]
-                                                                          .driverName ??
+                                                                          .name ??
                                                                       '',
                                                                   maxLines: 1,
                                                                   overflow:

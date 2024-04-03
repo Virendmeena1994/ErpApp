@@ -315,8 +315,8 @@ class _CreateWarehouse extends State<CreateWarehouse> {
                                   labelText: 'Warehouse Name'),
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
+
                           Visibility(
                             visible: strCreateStatus,
                             child: Padding(

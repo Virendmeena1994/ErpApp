@@ -1249,158 +1249,155 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                           ),
 
                           const SizedBox(height: 20.0),
-                          Visibility(
-                            visible: strAdditionalCost,
-                            child: Card(
-                              elevation: 1,
-                              //color: Colors.greenAccent[100],
-                              child: SizedBox(
-                                width: MediaQuery.of(context).size.width,
-                                // height: 500,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(10.0),
-                                  child: Column(
-                                    children: [
-                                      //SizedBox
-                                      const Align(
-                                        alignment: Alignment.topLeft,
-                                        child: Text(
-                                          'Additional Cost',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ), //Textstyle
-                                        ),
-                                      ), //Text
-                                      const SizedBox(
-                                        height: 10,
-                                      ), //SizedBox
-                                      SingleChildScrollView(
-                                          scrollDirection: Axis.horizontal,
-                                          child: DataTable(
-                                              showCheckboxColumn: false,
-                                              sortAscending: true,
-                                              border: const TableBorder(
-                                                top:  BorderSide(width: 1,color: Colors.grey),
-                                                left:  BorderSide(width: 1,color: Colors.grey),
-                                                right:  BorderSide(width: 1,color: Colors.grey),
-                                                bottom:  BorderSide(width: 1,color: Colors.grey),
-                                                verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
-                                              ),
-                                              columns: [
-                                                DataColumn(
-                                                  label: Text('No'),
-                                                ),
-                                                DataColumn(
-                                                  label: Text('Expense Account'),
-                                                ),
-
-                                                DataColumn(
-                                                  label: Text('Description'),
-                                                ),
-                                                DataColumn(
-                                                  label: Container(
-                                                    child: Text('Amount'),
-                                                  ),
-                                                ),
-
-                                                DataColumn(
-                                                  label: IconButton(
-                                                    iconSize: 20,
-                                                    icon: const Icon(Icons.settings,color: Colors.black26,),
-                                                    onPressed: () {
-                                                      // ...
-                                                    },
-                                                  ),
-                                                ),
-                                              ],
-                                              rows: _rowListCost)
-                                      ),//Text
-                                      const SizedBox(
-                                        height: 10,
+                          Card(
+                            elevation: 1,
+                            //color: Colors.greenAccent[100],
+                            child: SizedBox(
+                              width: MediaQuery.of(context).size.width,
+                              // height: 500,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: Column(
+                                  children: [
+                                    //SizedBox
+                                    const Align(
+                                      alignment: Alignment.topLeft,
+                                      child: Text(
+                                        'Additional Cost',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                        ), //Textstyle
                                       ),
+                                    ), //Text
+                                    const SizedBox(
+                                      height: 10,
+                                    ), //SizedBox
+                                    SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: DataTable(
+                                            showCheckboxColumn: false,
+                                            sortAscending: true,
+                                            border: const TableBorder(
+                                              top:  BorderSide(width: 1,color: Colors.grey),
+                                              left:  BorderSide(width: 1,color: Colors.grey),
+                                              right:  BorderSide(width: 1,color: Colors.grey),
+                                              bottom:  BorderSide(width: 1,color: Colors.grey),
+                                              verticalInside:  BorderSide(width: 1,color: Colors.grey),
 
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Padding(
-                                            padding: EdgeInsets.only(top: 30),
-                                            child: Container(
-                                              // Your Button
-                                              height: 40,
-                                              width: 100,
-                                              child: ElevatedButton(
-                                                child: const Text(
-                                                  'Add',
-                                                  style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: Colors.white,
-                                                    fontFamily: 'OpenSans',
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                style: ElevatedButton.styleFrom(
-                                                  // primary: Colors.purple,
-                                                  primary: Colors.grey,
-                                                  shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(25)),
-                                                ),
-                                                onPressed: () {
-                                                  setState(() {
-                                                    _addRowAddional();
-                                                  });
-
-                                                },
+                                            ),
+                                            columns: [
+                                              DataColumn(
+                                                label: Text('No'),
                                               ),
+                                              DataColumn(
+                                                label: Text('Expense Account'),
+                                              ),
+
+                                              DataColumn(
+                                                label: Text('Description'),
+                                              ),
+                                              DataColumn(
+                                                label: Container(
+                                                  child: Text('Amount'),
+                                                ),
+                                              ),
+
+                                              DataColumn(
+                                                label: IconButton(
+                                                  iconSize: 20,
+                                                  icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                  onPressed: () {
+                                                    // ...
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            rows: _rowListCost)
+                                    ),//Text
+                                    const SizedBox(
+                                      height: 10,
+                                    ),
+
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 30),
+                                          child: Container(
+                                            // Your Button
+                                            height: 40,
+                                            width: 100,
+                                            child: ElevatedButton(
+                                              child: const Text(
+                                                'Add',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.white,
+                                                  fontFamily: 'OpenSans',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                // primary: Colors.purple,
+                                                primary: Colors.grey,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(25)),
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  _addRowAddional();
+                                                });
+
+                                              },
                                             ),
                                           ),
+                                        ),
 
-                                          SizedBox(
-                                            width: 20,
-                                          ),
-                                          Padding(
-                                            padding: EdgeInsets.only(top: 30),
-                                            child: Container(
-                                              // Your Button
-                                              height: 40,
-                                              width: 110,
-                                              child: ElevatedButton(
-                                                child: const Text(
-                                                  'Remove',
-                                                  style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: Colors.white,
-                                                    fontFamily: 'OpenSans',
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
+                                        SizedBox(
+                                          width: 20,
+                                        ),
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 30),
+                                          child: Container(
+                                            // Your Button
+                                            height: 40,
+                                            width: 110,
+                                            child: ElevatedButton(
+                                              child: const Text(
+                                                'Remove',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.white,
+                                                  fontFamily: 'OpenSans',
+                                                  fontWeight: FontWeight.w600,
                                                 ),
-                                                style: ElevatedButton.styleFrom(
-                                                  // primary: Colors.purple,
-                                                  primary: Colors.grey,
-                                                  shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(25)),
-                                                ),
-                                                onPressed: () {
-
-                                                  setState(() {
-                                                    _rowListCost.removeLast();
-                                                  });
-
-                                                },
                                               ),
+                                              style: ElevatedButton.styleFrom(
+                                                // primary: Colors.purple,
+                                                primary: Colors.grey,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(25)),
+                                              ),
+                                              onPressed: () {
+
+                                                setState(() {
+                                                  _rowListCost.removeLast();
+                                                });
+
+                                              },
                                             ),
                                           ),
+                                        ),
 
-                                        ],
-                                      )//SizedBox
+                                      ],
+                                    )//SizedBox
 
-                                    ],
-                                  ), //Column
-                                ), //Padding
-                              ), //SizedBox
-                            ),
+                                  ],
+                                ), //Column
+                              ), //Padding
+                            ), //SizedBox
                           ),
                           Visibility(
                             visible: strCreateStatus,

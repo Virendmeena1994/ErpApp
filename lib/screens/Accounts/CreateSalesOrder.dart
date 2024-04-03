@@ -12,6 +12,7 @@ import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteCharges.dart
 import 'package:erp_next_app/screens/Stock%20Request/AddDeliveryNoteItem.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
+import 'package:erp_next_app/screens/Stock%20Request/AddPurchageReceiptItem.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -166,7 +167,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddSalesInvoiceItem(itemData: itemData, index: i),
+                    AddPurchaseReceiptItem(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -203,7 +204,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddSalesInvoiceItem(itemData: itemData, index: i),
+                    AddPurchaseReceiptItem(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -624,7 +625,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          AddSalesInvoiceItem(itemData: itemData, index: i),
+                          AddPurchaseReceiptItem(itemData: itemData, index: i),
                     ),
                   ).then((value) {
                     setState(() {

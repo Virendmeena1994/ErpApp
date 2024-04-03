@@ -857,7 +857,7 @@ class _CreateShippingRule extends State<CreateShippingRule> {
                               height: 50,
                               child: TextField(
                                 controller: shippingAmount,
-                                keyboardType: TextInputType.phone,
+                                keyboardType: TextInputType.number,
                                 decoration: InputDecoration(
                                     border: OutlineInputBorder(
                                         borderSide: BorderSide(color: appColor)

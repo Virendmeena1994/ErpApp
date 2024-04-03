@@ -289,6 +289,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
               _rowList.add(DataRow(cells: <DataCell>[
                 DataCell(Center(child: Text(i.toString()))), //s sno
                 DataCell(Center(child: Text(itemData[i]['item_code']))),
+               // DataCell(Center(child: Text(itemData[i]['item_name']))),
                 DataCell(Center(child: Text(itemData[i]['schedule_date']))),
                 DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
                 DataCell(Center(child: Text(itemData[i]['warehouse']))),
@@ -298,6 +299,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setBool('editAddOn', true);
                   prefs.setBool('createAddOn', false);
+                  print(itemData[i]['item_name']);
                   Navigator.push(
                     context,
                     MaterialPageRoute(

@@ -101,6 +101,7 @@ class Responses {
 class DeliveryStops {
   String? name;
   String? customer;
+  String? customer_name;
   String? address;
   int? lock;
   String? estimatedArrival;
@@ -110,6 +111,7 @@ class DeliveryStops {
   DeliveryStops(
       {this.name,
         this.customer,
+        this.customer_name,
         this.address,
         this.lock,
         this.estimatedArrival,
@@ -119,6 +121,7 @@ class DeliveryStops {
   DeliveryStops.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     customer = json['customer'];
+    customer_name = json['customer_name'];
     address = json['address'];
     lock = json['lock'];
     estimatedArrival = json['estimated_arrival'];
@@ -130,6 +133,7 @@ class DeliveryStops {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['name'] = this.name;
     data['customer'] = this.customer;
+    data['customer_name'] = this.customer_name;
     data['address'] = this.address;
     data['lock'] = this.lock;
     data['estimated_arrival'] = this.estimatedArrival;

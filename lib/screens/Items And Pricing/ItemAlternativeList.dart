@@ -372,7 +372,7 @@ class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
             Column(
               children: [
                 SizedBox(height: 10.0),
-                Padding(
+                /*Padding(
                   padding: const EdgeInsets.only(left:20, right: 20, top: 30),
                   child: Container(
                     decoration: BoxDecoration(
@@ -403,7 +403,7 @@ class _ItemAlternativeListScreen extends State<ItemAlternativeListScreen> {
                       ),
                     ),
                   ),
-                ),
+                ),*/
                 Center(
                   child: Padding(
                       padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),

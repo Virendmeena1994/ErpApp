@@ -9,8 +9,7 @@ class BaseURL {
       "$_baseUrl/erp_mobile_api.hook.api.get_doctype_list_data?";
   static var getItemGroup =
       "$_baseUrl/erp_mobile_api.hook.api.get_item_group_dropdown?";
-  static var getItemCode =
-      "$_baseUrl/erp_mobile_api.hook.api.get_item_dropdown?";
+  static var getItemCode = "$_baseUrl/erp_mobile_api.hook.api.get_item_dropdown?";
   static var getEntryType =
       "$_baseUrl/erp_mobile_api.hook.api.get_stock_entry_type_dropdown?";
   static var getWareHouse =
@@ -56,8 +55,7 @@ class BaseURL {
   static var getAddress = "$_baseUrl/erp_mobile_api.hook.api.get_address_dropdown?";
   static var getVehicles = "$_baseUrl/erp_mobile_api.hook.api.get_vehicle_dropdown?";
  // static var getCostCenter = "$_baseUrl/erp_mobile_api.hook.api.get_cost_centre_dropdown?";
-  static var getShippingAccount =
-      "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
+  static var getShippingAccount = "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
   static var createShippingRule =
       "$_baseUrl/erp_mobile_api.hook.shipping_rule.create_shipping_rule";
   static var updateShippingRule =
@@ -152,8 +150,7 @@ class BaseURL {
   // static var getSupplierGroup = "$_baseUrl/erp_mobile_api.hook.api.get_supplier_group_dropdown?";
   static var getPriceListDropdown =
       "$_baseUrl/erp_mobile_api.hook.api.get_price_list_dropdown?";
-  static var getPaymentTerm =
-      "$_baseUrl/erp_mobile_api.hook.api.get_payment_term_dropdown?";
+  static var getPaymentTerm = "$_baseUrl/erp_mobile_api.hook.api.get_payment_term_dropdown?";
   static var getSalesPerson =
       "$_baseUrl/erp_mobile_api.hook.api.get_sales_person_dropdown?";
   static var submitDocument = "$_baseUrl/erp_mobile_api.hook.api.submit_doc";

@@ -51,7 +51,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
   String initialWarehouse = 'Target Warehoue';
   String warehouseId = 'Item Code';
   String initialUom = 'UOM';
-  String uomId = 'Item Code';
+  String uomId = '99';
 
   bool _isLoading = true;
 
@@ -96,21 +96,28 @@ class _AddItemMaterial extends State<AddItemMaterial> {
     strEditAddOn = prefs.getBool('editAddOn') ?? false;
     strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     itemNumber = index?.toInt() ?? 0;
+
+
+    getItemCode();
+    getWarehouse();
+    getUnits();
+
+
+
     if (strEditAddOn == true) {
       itemId = itemData[itemNumber]['item_code'];
       itemName.text = itemData[itemNumber]['item_name'];
+      print(itemId);
+      print(itemName.text);
       description.text = itemData[itemNumber]['description'];
       fromDate = itemData[itemNumber]['schedule_date'];
       quantity.text = itemData[itemNumber]['qty'].toString();
       uom.text = itemData[itemNumber]['uom'];
       stockUom.text = itemData[itemNumber]['stock_uom'];
-      conversionFactor.text =
-          itemData[itemNumber]['conversion_factor'].toString();
+      conversionFactor.text = itemData[itemNumber]['conversion_factor'].toString();
     }
 
-    getItemCode();
-    getWarehouse();
-    getUnits();
+
     setState(() {});
   }
 
@@ -239,7 +246,8 @@ class _AddItemMaterial extends State<AddItemMaterial> {
       Map<String, dynamic> responseData = response.data;
 
       // Extract values from the response and assign them to variables
-      itemName.text = responseData['data']['response']['name'];
+    //  itemName.text = responseData['data']['response']['name'];
+      itemName.text = responseData['data']['response']['item_name'];
       conversionFactor.text = responseData['data']['response']['uoms'][0]
               ['conversion_factor']
           .toString();
@@ -494,6 +502,7 @@ class _AddItemMaterial extends State<AddItemMaterial> {
                                 height: 50,
                                 child: TextField(
                                   controller: conversionFactor,
+                                  readOnly: true,
                                   decoration: InputDecoration(
                                       border: OutlineInputBorder(
                                           borderSide:

@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Accounts/models/CurrencyDropdownListModel.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 import './Models/PurchaseReceiptListModel.dart';
 
@@ -47,8 +48,11 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
   String initialUnit = 'Supplier';
   String unitId = '99';
 
-
-
+  String currencyvalue = 'Currency';
+  String currencyId = '99';
+  var currencyListName = ['Currency'];
+  var currencyListId = ['99'];
+  CurrencyDropdownListModel? currencyDropdownListModel;
   bool checkTerms = false;
   bool _isLoading = true;
 
@@ -120,7 +124,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['rejected']))),
+         // DataCell(Center(child: Text(itemData[i]['rejected']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
           DataCell(Center(child: Text(itemData[i]['amount']))),
           DataCell(showEditIcon: true, onTap: () async {
@@ -155,7 +159,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['rejected']))),
+         // DataCell(Center(child: Text(itemData[i]['rejected']))),
           DataCell(Center(child: Text(itemData[i]['rate']))),
           DataCell(Center(child: Text(itemData[i]['amount']))),
           DataCell(showEditIcon: true, onTap: () async {
@@ -305,6 +309,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
       fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
       initialUnit = itemListModel?.data?.response?[itemNumber].supplier ?? "";
       unitId = itemListModel?.data?.response?[itemNumber].supplier ?? "";
+      currencyvalue = itemListModel?.data?.response?[itemNumber].currency ?? "";
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
       quantity.text = itemListModel?.data?.response?[itemNumber].totalQty.toString()??'';
       total.text = itemListModel?.data?.response?[itemNumber].total.toString()??'';
@@ -335,11 +340,49 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
     }
 
 
-
+    getCurrency();
     getSuppliers();
+
     setState(() {
 
     });
+  }
+  Future<void> getCurrency() async {
+    print(BaseURL.getCurrencynew + 'sid=' + strToken);
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCurrencynew + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        currencyDropdownListModel =
+            CurrencyDropdownListModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+          i < currencyDropdownListModel!.data!.response!.length;
+          i++) {
+            // unitListId.add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            // unitListName.add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+            currencyListId
+                .add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            currencyListName
+                .add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
   }
   Future<void> getSuppliers() async {
     print(BaseURL.getSupplier+'sid='+strToken);
@@ -401,7 +444,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
               "rate": getitemListModel?.data?.response?.items?[i].rate.toString(),
               "amount": getitemListModel?.data?.response?.items?[i].amount.toString(),
               "description": getitemListModel?.data?.response?.items?[i].description,
-              "rejected": "Nos",
+             // "rejected": "Nos",
               "uom": getitemListModel?.data?.response?.items?[i].uom??'',
               "stock_uom": getitemListModel?.data?.response?.items?[i].stockUom??'',
               //"conversion_factor": getitemListModel?.data?.response?.items?[i].conversionFactor??''
@@ -416,7 +459,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
                 DataCell(Center(child: Text(i.toString()))), //s sno
                 DataCell(Center(child: Text(itemData[i]['item_code']))),
                 DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
-                DataCell(Center(child: Text(itemData[i]['rejected']))),
+              //  DataCell(Center(child: Text(itemData[i]['rejected']))),
                 DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
                 DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
                 DataCell(showEditIcon: true, onTap: () async {
@@ -536,8 +579,9 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
         "posting_date": fromDate,
         "total_qty": quantity.text,
         "total": total.text,
+        "currency": currencyvalue,
         "items":itemData,
-      //  "taxes":itemDataCost,
+        "taxes":itemDataCost,
 
       }
     };
@@ -614,6 +658,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
         "posting_date": fromDate,
         "total_qty": quantity.text,
         "total": total.text,
+        "currency": currencyvalue,
         "items":itemData,
         "taxes":itemDataCost,
       }
@@ -1031,41 +1076,47 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
 
                           const SizedBox(height: 20.0),
-                          Row(
-
-                            mainAxisAlignment: MainAxisAlignment.center,
-
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: currency,
-                                    readOnly: true,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Currency'),
-                                  ),
-                                ),
+                          Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                BorderRadius.all(Radius.circular(3))),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: currencyListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
                               ),
-                              SizedBox(width: 10),
-                              /*Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: pricelist,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Price List'),
-                                  ),
-                                ),
-                              ),*/
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps:
+                              DropDownDecoratorProps(
+                                textAlignVertical:
+                                TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  currencyvalue = value.toString();
+                                  for (int i = 0;
+                                  i < currencyListName.length;
+                                  i++) {
+                                    if (currencyvalue ==
+                                        currencyListName[i]) {
+                                      currencyId = currencyListId[i];
+                                    }
+                                  }
 
-                            ],
+                                  print(currencyId);
+                                  print(currencyvalue);
+
+                                  // setState(() {
+                                  //   cutomerName.text = currencyId;
+                                  // });
+                                });
+                              },
+                              selectedItem: currencyvalue,
+                            ),
                           ),
 
                           const SizedBox(height: 20.0),
@@ -1153,11 +1204,11 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
                                               DataColumn(
                                                 label: Text('Quantity'),
                                               ),
-                                              DataColumn(
+                                             /* DataColumn(
                                                 label: Container(
                                                   child: Text('Rejected'),
                                                 ),
-                                              ),
+                                              ),*/
                                               DataColumn(
                                                 label: Text('Rate'),
                                               ),
@@ -1242,6 +1293,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
 
                                               },
@@ -1434,6 +1486,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
                                                 setState(() {
                                                   _rowListCost.removeLast();
+                                                  itemDataCost.removeLast();
                                                 });
 
                                               },

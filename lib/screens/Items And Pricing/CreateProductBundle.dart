@@ -73,6 +73,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
 
       itemData.add({
         "item_code": "",
+        "item_name": "",
         "qty": "",
         "rate": "",
         "description": "",
@@ -88,7 +89,11 @@ class _CreateProductBundle extends State<CreateProductBundle> {
             DataCell(Center(child: Text(itemData[i]['qty']))),
             DataCell(Center(child: Text(itemData[i]['description']))),
             DataCell(Center(child: Text(itemData[i]['uom']))),
-            DataCell(showEditIcon: true, onTap: () {
+            DataCell(showEditIcon: true, onTap: () async {
+
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              prefs.setBool('editAddOn', false);
+              prefs.setBool('createAddOn', true);
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -120,7 +125,11 @@ class _CreateProductBundle extends State<CreateProductBundle> {
           DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(Center(child: Text(itemData[i]['description']))),
           DataCell(Center(child: Text(itemData[i]['uom']))),
-          DataCell(showEditIcon: true, onTap: () {
+          DataCell(showEditIcon: true, onTap: () async {
+
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -219,6 +228,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
 
             itemData.add({
               "item_code": productBundleItemModel?.data?.response?.items?[i].itemCode??'',
+              "item_name": productBundleItemModel?.data?.response?.items?[i].itemName??'',
               "description": productBundleItemModel?.data?.response?.items?[i].description??'',
               "qty": productBundleItemModel?.data?.response?.items?[i].qty.toString(),
               "uom": productBundleItemModel?.data?.response?.items?[i].uom??'',
@@ -236,12 +246,18 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                 DataCell(Center(child: Text(itemData[i]['description']))),
                 DataCell(Center(child: Text(itemData[i]['uom']))),
                // DataCell(Center(child: Text(itemData[i]['rate']))),
-                DataCell(showEditIcon: true, onTap: () {
+                DataCell(showEditIcon: true, onTap: () async {
+
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
+
+                  print(productBundleItemModel?.data?.response?.items?[i].itemName??'');
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          AddItemMaterial(itemData: itemData, index: i),
+                          AddProductBundleItem(itemData: itemData, index: i),
                     ),
                   ).then((value) {
                     setState(() {
@@ -548,7 +564,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                             ),
                           ),
 
-                          const SizedBox(height: 20.0),
+                         /* const SizedBox(height: 20.0),
                           Container(
                             height: 50,
                             child: TextField(
@@ -560,7 +576,7 @@ class _CreateProductBundle extends State<CreateProductBundle> {
                                   ),
                                   labelText: 'Item Name'),
                             ),
-                          ),
+                          ),*/
 
                           const SizedBox(height: 20.0),
                           Row(

@@ -37,6 +37,9 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
   String strUserID = '';
   String initialValue = '99';
   String userTypeId = 'Item Code';
+  bool strEditAddOn=false;
+  bool strCreateAddOn=false;
+
   var itemListName = [
     '99',
   ];
@@ -59,7 +62,20 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
     //Return String
     strToken = prefs.getString('userToken') ?? '';
     strUserID = prefs.getString('strUserID') ?? '';
+    strEditAddOn = prefs.getBool('editAddOn')??false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
+
     itemNumber = index?.toInt() ?? 0;
+    if(strEditAddOn==true){
+
+
+      userTypeId=itemData[itemNumber]['item_code'];
+      itemName.text=itemData[itemNumber]['item_name'];
+      quantity.text=itemData[itemNumber]['qty'].toString();
+      description.text=itemData[itemNumber]['description'];
+
+
+    }
 
     getItemCode();
     setState(() {});
@@ -119,7 +135,7 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
                   ),
                 )),
             title: Text(
-              'Product Bundle',
+              'Product Bundle Item',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -178,7 +194,7 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
                               selectedItem: userTypeId,
                             ),
                           ),
-                          const SizedBox(height: 20.0),
+                          /*const SizedBox(height: 20.0),
 
                           Container(
                             height: 50,
@@ -191,7 +207,7 @@ class _AddProductBundleItem extends State<AddProductBundleItem> {
                                   ),
                                   labelText: 'Item Name'),
                             ),
-                          ),
+                          ),*/
                           const SizedBox(height: 20.0),
                           Container(
                             height: 50,

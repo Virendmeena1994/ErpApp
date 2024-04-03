@@ -1,6 +1,7 @@
 
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,6 +10,7 @@ import 'package:group_radio_button/group_radio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Items And Pricing/models/ShippingAccountModel.dart';
 
 class AddAdditionalCost extends StatefulWidget {
   List<Map<String, dynamic>> itemDataCost = [];
@@ -36,6 +38,17 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
   String strUserID = '';
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
+  ShippingAccountModel? shippingAccountModel;
+  String initialAccount = 'Expense Account';
+  String accountId = '99';
+
+  var accountListName = [
+    'Expense Account',
+  ];
+
+  var accountListId = [
+    '99',
+  ];
   @override
   void initState() {
     super.initState();
@@ -60,10 +73,48 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
     }
 
 
-   // getItemCode();
+    getAccount();
     setState(() {});
   }
+  Future<void> getAccount() async {
+    print(BaseURL.getShippingAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getShippingAccount+'sid='+strToken,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        shippingAccountModel = ShippingAccountModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<shippingAccountModel!.data!.response!.length;i++){
+            accountListName.add(shippingAccountModel?.data?.response?[i].label??'');
+            accountListId.add(shippingAccountModel?.data?.response?[i].value??'');
 
+          }
+         // _isLoading = false;
+        });
+      } else {
+        setState(() {
+        //  _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -114,14 +165,29 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                         padding: EdgeInsets.only(top: 10.0,left: 20.0,right: 20.0,bottom: 20.0),
                         child: Column(children: [
                           Container(
-                            height: 50,
-                            child: TextField(
-                              controller: expenseAccount,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
-                                  labelText: 'Expense Account'),
+
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: accountListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialAccount = value.toString();
+                                });
+                              },
+                              selectedItem: initialAccount,
                             ),
                           ),
                           SizedBox(height: 20),
@@ -224,7 +290,7 @@ class _AddAdditionalCost extends State<AddAdditionalCost> {
                                   for (int i = 0; i < itemDataCost.length; i++) {
                                     if(i==index){
                                       (itemDataCost[i]['name']='');
-                                      (itemDataCost[i]['expense_account']=expenseAccount.text);
+                                      (itemDataCost[i]['expense_account']=initialAccount);
                                       (itemDataCost[i]['account_currency']=currency.text);
                                       (itemDataCost[i]['exchange_rate']=exchangeRate.text);
                                       (itemDataCost[i]['description']=description.text);
