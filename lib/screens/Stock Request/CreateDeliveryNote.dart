@@ -162,7 +162,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -190,23 +190,29 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
   }
 
   void _addRowAddional() {
+
+
+
+
+
     itemDataCost.add({
+      "charge_type": "",
       "name": "",
       "sales_person": "",
       "account_currency": "",
-      "type": "",
       "account_head": "",
       "description": "",
       "amount": "",
       "rate": "",
       "total": "",
+
     });
     _rowListCost.clear();
     setState(() {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -496,7 +502,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
           for(int i=0;i<numCost;i++){
 
             itemDataCost.add({
-              "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
+              "charge_type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "name": getitemListModel?.data?.response?.taxes?[i].name??'',
               "sales_person": "",
               "account_currency": "",
@@ -517,7 +523,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
             for (int i = 0; i < itemDataCost.length; i++) {
               _rowListCost.add(DataRow(cells: <DataCell>[
                 DataCell(Center(child: Text(i.toString()))), //s sno
-                DataCell(Center(child: Text(itemDataCost[i]['type']))),
+                DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
                 DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
                 DataCell(Center(child: Text(itemDataCost[i]['rate'].toString()))),
                 DataCell(Center(child: Text(itemDataCost[i]['amount'].toString()))),
@@ -620,22 +626,14 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
         "posting_date": fromDate,
         "posting_time": fromDate,
         "currency":currencyvalue ,
-        "conversion_rate": "0",
+        "conversion_rate": "1.0",
         "selling_price_list": "Standard Selling",
         "price_list_currency": pricevalue,
         "plc_conversion_rate": 1.0,
         "status": "Draft",
         "items":itemData,
-        "sales_team":itemDataCost,
+        "taxes":itemDataCost,
 
-        /*"additional_costs": [
-          {
-            "expense_account": "Direct Income - QMA",
-            "description": "sdsad",
-            "amount": 12.0
-
-          }
-        ]*/
       }
     };
 
@@ -710,13 +708,13 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
         "posting_date": fromDate,
         "posting_time": fromDate,
         "currency":currencyvalue ,
-        "conversion_rate": "0",
+        "conversion_rate": "1.0",
         "selling_price_list": "Standard Selling",
-        "price_list_currency":pricevalue,
+        "price_list_currency": pricevalue,
         "plc_conversion_rate": 1.0,
         "status": "Draft",
         "items":itemData,
-        "sales_team":itemDataCost,
+        "taxes":itemDataCost,
       }
     };
     print(body);

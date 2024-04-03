@@ -503,8 +503,20 @@ class _CreateStockEntry extends State<CreateStockEntry> {
 
     var  bodyCreate={};
 
+    bodyCreate =  {
 
-    if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
+      "sid": strToken,
+      "user_id": strUserID,
+      "data":{
+        "stock_entry_type": initialValue,
+        "posting_date": fromDate,
+        "company": "QSS Mobile App",
+        "items":itemData,
+        "additional_costs":itemDataCost,
+
+      }
+    };
+   /* if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
       bodyCreate =  {
 
         "sid": strToken,
@@ -513,28 +525,9 @@ class _CreateStockEntry extends State<CreateStockEntry> {
           "stock_entry_type": initialValue,
           "posting_date": fromDate,
           "company": "QSS Mobile App",
-          /*"items": [
-          {
-            "name": "",
-            "item_code": "60",
-            "s_warehouse": "Finished Goods - QMA",
-            "t_warehouse": "Goods In Transit - QMA",
-            "item_name": "Device",
-            "qty": "12.0",
-            "uom": "Nos"
-          }
-        ]*/
           "items":itemData,
           "additional_costs":itemDataCost,
 
-          /*"additional_costs": [
-          {
-            "expense_account": "Direct Income - QMA",
-            "description": "sdsad",
-            "amount": 12.0
-
-          }
-        ]*/
         }
       };
     }
@@ -547,23 +540,12 @@ class _CreateStockEntry extends State<CreateStockEntry> {
           "stock_entry_type": initialValue,
           "posting_date": fromDate,
           "company": "QSS Mobile App",
-          /*"items": [
-          {
-            "name": "",
-            "item_code": "60",
-            "s_warehouse": "Finished Goods - QMA",
-            "t_warehouse": "Goods In Transit - QMA",
-            "item_name": "Device",
-            "qty": "12.0",
-            "uom": "Nos"
-          }
-        ]*/
           "items":itemData,
 
         }
       };
     }
-
+*/
 
     print(BaseURL.createStockEntry);
     print(bodyCreate.toString());
@@ -631,7 +613,7 @@ class _CreateStockEntry extends State<CreateStockEntry> {
       "user_id":strUserID,
       "data": {
         "name": itemListModel?.data?.response?[itemNumber].name??"",
-        "stock_entry_type": itemListModel?.data?.response?[itemNumber].stockEntryType??"",
+        "stock_entry_type": initialValue,
         "posting_date": fromDate,
         "company": "QSS Mobile App",
         "items":itemData,

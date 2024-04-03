@@ -185,6 +185,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
   void _addRowAddional() {
     itemDataCost.add({
 
+      "charge_type": "",
       "type": "",
       "valuation": "",
       "deduct": "",
@@ -200,7 +201,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -235,7 +236,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -268,7 +269,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       "payment_term": "",
       "description": "",
       "schedule_date": "",
-      "invoice_portion": "",
+      "invoice_portion": 0,
       "payment_amount": "",
       // "rate": "",
       // "total": "",
@@ -283,7 +284,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
@@ -320,7 +321,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {

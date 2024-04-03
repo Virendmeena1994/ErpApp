@@ -110,12 +110,11 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
       "item_name": "",
       "qty": "",
       "rate": "",
-      "rejected": "",
       "amount": "",
       "description": "",
       "uom": "",
       "stock_uom": "",
-      "conversion_factor": 0
+      "conversion_factor": ""
     });
     _rowList.clear();
     setState(() {
@@ -342,7 +341,6 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
     getCurrency();
     getSuppliers();
-
     setState(() {
 
     });
@@ -581,7 +579,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
         "total": total.text,
         "currency": currencyvalue,
         "items":itemData,
-        "taxes":itemDataCost,
+      //  "taxes":itemDataCost,
 
       }
     };
@@ -612,7 +610,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
-        Navigator.of(context).pop();
+       // Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
           msg: resData['message'],

@@ -219,11 +219,10 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
   void _addRowAddional() {
     itemDataCost.add({
-      "type": "",
+      "charge_type": "",
       "name": "",
       "sales_person": "",
       "account_currency": "",
-      "type": "",
       "account_head": "",
       "description": "",
       "amount": "",
@@ -235,7 +234,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -289,7 +288,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -320,7 +319,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       "payment_term": "",
       "description": "",
       "due_date": "",
-      "invoice_portion": "",
+      "invoice_portion": 0,
       "payment_amount": "",
       // "rate": "",
       // "total": "",
@@ -335,7 +334,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['due_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
@@ -372,13 +371,13 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['due_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setBool('editAddOn', false);
-            prefs.setBool('createAddOn', true);
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -402,6 +401,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       "sales_person": "",
       "contribution": "",
       "commission_rate": "",
+      "allocated_percentage": "100.0",
       "incentive": "",
     });
 
@@ -472,8 +472,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setBool('editAddOn', false);
-            prefs.setBool('createAddOn', true);
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -884,8 +884,8 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
     print(BaseURL.getPriceListDropdown + 'sid=' + strToken);
     Dio dio = Dio();
    Response response = await dio.get(
-      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getPriceListDropdown + 'sid=' + strToken,
+
+      BaseURL.getPriceListDropdown + 'sid=' + strToken+'&filters=[["selling", "=", 1]]',
     );
     try {
       var resData = response.data['data'];
@@ -1030,9 +1030,9 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         "customer": itemId,
         "order_type": initialOrder,
         "company": "QSS Mobile App",
-      //  "transaction_date": fromDate,
+        // "transaction_date": fromDate,
         "transaction_date": "2023-11-15",
-      //  "delivery_date": fromDate,
+        //  "delivery_date": fromDate,
         "delivery_date": "2023-11-10",
         "currency": currencyvalue,
         "price_list_currency": currencyvalue,
@@ -1042,9 +1042,9 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
         "status": "Draft",
         "total": total.text,
         "items":itemData,
-        //  "taxes":itemDataCost,
-        //  "payment_schedule":itemPayment,
-        // "sales_team":itemSales,
+        "taxes":itemDataCost,
+        "payment_schedule":itemPayment,
+        "sales_team":itemSales,
 
       }
 

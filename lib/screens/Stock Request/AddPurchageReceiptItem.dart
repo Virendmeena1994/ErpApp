@@ -43,10 +43,10 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
   ItemGroupModel? itemGroupModel;
-  ItemUnit? itemUnit;
+
   String initialItem = '99';
   String itemId = 'Item Code';
-
+  ItemUnit? itemUnit;
   String initialUom = 'UOM';
   String uomId = '99';
   var uomCodeName = [

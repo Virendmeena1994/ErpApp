@@ -154,7 +154,7 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
         /* if (status == 1) {
@@ -387,9 +387,9 @@ class _AddPaymentTerm extends State<AddPaymentTerm> {
                                       //(itemPayment[i]['name']='');
                                       //(itemPayment[i]['payment_term']=paymentterm.text);
                                       (itemPayment[i]['payment_term'] = itemId);
-                                      (itemPayment[i]['invoice_portion'] = invoice.text);
-                                      (itemPayment[i]['payment_amount'] =
-                                          amount.text);
+                                    //  (itemPayment[i]['invoice_portion'] = invoice.text);
+                                      (itemPayment[i]['invoice_portion'] = 2);
+                                      (itemPayment[i]['payment_amount'] =amount.text);
                                       (itemPayment[i]['due_date'] = fromDate);
                                       (itemPayment[i]['schedule_date'] = fromDate);
                                       (itemPayment[i]['description'] =

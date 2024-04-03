@@ -292,7 +292,7 @@ class _DeliveryNoteList
                                                       SizedBox(
                                                         width:270.0,
                                                         child: Text(
-                                                          itemListModel?.data?.response?[index].customer??'',
+                                                          itemListModel?.data?.response?[index].customer_name??'',
                                                           maxLines: 1,
                                                           overflow: TextOverflow.ellipsis,
                                                           softWrap: false,
