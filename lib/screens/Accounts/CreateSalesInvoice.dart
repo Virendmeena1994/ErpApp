@@ -1969,7 +1969,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowList.removeLast();
-                                                  itemData.clear();
+                                                   itemData.removeLast();
 
                                                 });
                                               },

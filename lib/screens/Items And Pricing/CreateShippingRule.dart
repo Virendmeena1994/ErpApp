@@ -135,7 +135,11 @@ class _CreateShippingRule extends State<CreateShippingRule> {
             DataCell(Center(child: Text(itemData[i]['from_value']))),
             DataCell(Center(child: Text(itemData[i]['to_value']))),
             DataCell(Center(child: Text(itemData[i]['shipping_amount']))),
-            DataCell(showEditIcon: true, onTap: () {
+            DataCell(showEditIcon: true, onTap: () async {
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              prefs.setBool('editAddOn', false);
+              prefs.setBool('createAddOn', true);
+
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -165,7 +169,11 @@ class _CreateShippingRule extends State<CreateShippingRule> {
           DataCell(Center(child: Text(itemData[i]['from_value']))),
           DataCell(Center(child: Text(itemData[i]['to_value']))),
           DataCell(Center(child: Text(itemData[i]['shipping_amount']))),
-          DataCell(showEditIcon: true, onTap: () {
+          DataCell(showEditIcon: true, onTap: () async {
+
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -256,7 +264,10 @@ class _CreateShippingRule extends State<CreateShippingRule> {
                 DataCell(Center(child: Text(itemData[i]['from_value']))),
                 DataCell(Center(child: Text(itemData[i]['to_value']))),
                 DataCell(Center(child: Text(itemData[i]['shipping_amount']))),
-                DataCell(showEditIcon: true, onTap: () {
+                DataCell(showEditIcon: true, onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  prefs.setBool('editAddOn', true);
+                  prefs.setBool('createAddOn', false);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -624,6 +635,12 @@ class _CreateShippingRule extends State<CreateShippingRule> {
     Response response = await dio.post(
       BaseURL.updateShippingRule,
       data:jsonEncode(body),
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
 
@@ -639,7 +656,11 @@ class _CreateShippingRule extends State<CreateShippingRule> {
         );
         Navigator.of(context).pop();
       } else {
-
+        Fluttertoast.showToast(
+          msg: response.data['exc_type']+": "+resData['message'],
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+        );
       }
     }
     on DioError catch (e) {

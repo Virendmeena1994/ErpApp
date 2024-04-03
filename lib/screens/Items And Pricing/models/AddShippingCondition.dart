@@ -37,6 +37,8 @@ class _AddShippingCondition extends State<AddShippingCondition> {
   String strToken='';
   String strUserID='';
   var itemNumber;
+  bool strEditAddOn = false;
+  bool strCreateAddOn = false;
   @override
   void initState() {
     super.initState();
@@ -50,9 +52,19 @@ class _AddShippingCondition extends State<AddShippingCondition> {
     //Return String
     strToken= prefs.getString('userToken')??'';
     strUserID= prefs.getString('strUserID')??'';
-
+    strEditAddOn = prefs.getBool('editAddOn') ?? false;
+    strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     print(strToken);
     print(strUserID);
+    itemNumber = index?.toInt() ?? 0;
+
+    if (strEditAddOn == true) {
+
+      fromVal.text = itemData[itemNumber]['from_value'];
+      toVal.text = itemData[itemNumber]['to_value'];
+      shipAmount.text = itemData[itemNumber]['shipping_amount'];
+
+    }
 
 
     setState(() {
