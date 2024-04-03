@@ -86,7 +86,7 @@ class Responses {
     orderType = json['order_type'];
     deliveryDate = json['delivery_date'];
     currency = json['currency'];
-    priceListCurrency = json['price_list_currency'];
+    priceListCurrency = json['selling_price_list'];
     totalQty = json['total_qty']?.toDouble(); // Convert to double
     total = json['total']?.toDouble();
   }
@@ -102,7 +102,7 @@ class Responses {
     data['order_type'] = this.orderType;
     data['delivery_date'] = this.deliveryDate;
     data['currency'] = this.currency;
-    data['price_list_currency'] = this.priceListCurrency;
+    data['selling_price_list'] = this.priceListCurrency;
     data['total'] = this.total;
     data['total_qty'] = this.totalQty;
     return data;

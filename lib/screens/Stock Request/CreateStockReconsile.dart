@@ -34,6 +34,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
   StockReconciliationListModel? itemListModel;
   int? index;
   _CreateStockReconsile(this.itemListModel, this.index);
+  String strAmmend = 'Ammend';
   String initialUnit = 'Purpose';
   String unitId = '99';
   var unitListName = [
@@ -178,7 +179,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
     print(strEditStatus);
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-   //   initialUnit = itemListModel?.data?.response?[itemNumber].purpose ?? "";
+      initialUnit = itemListModel?.data?.response?[itemNumber].purpose ?? "";
       fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
       print(docStatus);
@@ -1135,8 +1136,8 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                 width: double.infinity,
                                 height: 45,
                                 child: ElevatedButton(
-                                  child: const Text(
-                                    'Ammend',
+                                  child:  Text(
+                                    strAmmend,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,
@@ -1152,8 +1153,17 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //  ammendItem();
-                                    createItem();
+                                    setState(() {
+                                      if(strAmmend=='Create'){
+                                        createItem();
+                                      }
+                                      else{
+                                        strAmmend='Create';
+                                        initialUnit = 'Purpose';
+                                      }
+                                    }
+                                    );
+
                                   },
                                 ),
                               ),

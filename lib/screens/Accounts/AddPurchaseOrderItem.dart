@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
+import '../Items And Pricing/models/ItemUnit.dart';
 
 class AddPurchaseOrderItem extends StatefulWidget {
 
@@ -57,7 +58,16 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
   var itemCodeListId = [
     'Item Code',
   ];
+  String initialUom = 'UOM';
+  String uomId = '99';
+  var uomCodeName = [
+    'UOM',
+  ];
 
+  var uomCodeListId = [
+    '99',
+  ];
+  ItemUnit? itemUnit;
   late var itemName = TextEditingController();
 
   @override
@@ -84,7 +94,7 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
       fromDate=itemData[itemNumber]['schedule_date'];
 
       quantityController.text=itemData[itemNumber]['qty'].toString();
-      uomController.text=itemData[itemNumber]['uom'];
+      initialUom=itemData[itemNumber]['uom'];
       stockUom.text=itemData[itemNumber]['stock_uom'];
     //  conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
       rate.text=itemData[itemNumber]['rate'].toString();
@@ -95,6 +105,7 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
 
 
     getItemCode();
+    getUnits();
     setState(() {});
   }
 
@@ -130,10 +141,80 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
     }
 
   }
+  Future<void> getUnits() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getUnits + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemUnit = ItemUnit.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < itemUnit!.data!.response!.length; i++) {
+            uomCodeName.add(itemUnit?.data?.response?[i].label ?? '');
+            uomCodeListId.add(itemUnit?.data?.response?[i].value ?? '');
+          }
+          //_isLoading = false;
+        });
+      } else {
+        setState(() {
+          // _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
 
+  Future<void> gettingItemValues() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      BaseURL.getItemsIds +
+          'sid=' +
+          strToken +
+          '&doctype=Item' +
+          '&name=' +
+          itemId,
+    );
 
+    // Check if the request was successful (status code 200)
+    if (response.statusCode == 200) {
+      // Parse the JSON data
+      Map<String, dynamic> responseData = response.data;
 
+      // Extract values from the response and assign them to variables
+      //  itemName.text = responseData['data']['response']['name'];
+      itemName.text = responseData['data']['response']['item_name'];
+      conversionFactor.text = responseData['data']['response']['uoms'][0]
+      ['conversion_factor']
+          .toString();
+      stockUom.text = responseData['data']['response']['stock_uom'];
+      initialUom = responseData['data']['response']['stock_uom'];
+
+      print(initialUom);
+
+      quantityController.text = '1';
+      setState(() {
+
+      });
+      // print(responseData['data']['response']['name']);
+      // Now, you can use these variables as needed
+      // print('Item Name:' itemName.text);
+      // print('UOM: $uom');
+      // print('Stock UOM: $stockUom');
+      // print('Conversion Factor: $conversionFactor');
+    } else {
+      // Handle the case where the request was not successful
+      print('Request failed with status code: ${response.statusCode}');
+    }
+
+  }
 
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -239,6 +320,8 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
                                   setState(() {
                                     itemName.text=initialItem;
                                   });
+
+                                  gettingItemValues();
                                 });
                               },
                               selectedItem: itemId,
@@ -348,15 +431,32 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  controller: uomController,
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'UOM'),
+                              Expanded(child:
+                              Container(
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                                margin: EdgeInsets.symmetric(horizontal: 0),
+                                child: DropdownSearch<String>(
+                                  items: uomCodeName,
+                                  popupProps: PopupProps.menu(
+                                    showSearchBox: true,
+                                  ),
+                                  dropdownButtonProps: DropdownButtonProps(
+                                    color: Colors.black,
+                                  ),
+                                  dropdownDecoratorProps:
+                                  DropDownDecoratorProps(
+                                    textAlignVertical:
+                                    TextAlignVertical.center,
+                                  ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      initialUom = value.toString();
+                                    });
+                                  },
+                                  selectedItem: initialUom,
                                 ),
                               ))
 
@@ -364,37 +464,17 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
                           ),
                           const SizedBox(height: 20.0),
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    // readOnly: true,
-                                    controller: stockUom,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Stock UOM'),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              // readOnly: true,
+                              controller: stockUom,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
                                   ),
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              /*Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  controller: conversionFactor,
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'Conversion Factor'),
-                                ),
-                              ))*/
-                            ],
+                                  labelText: 'Stock UOM'),
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           Container(
@@ -445,7 +525,7 @@ class _AddPurchaseOrderItem extends State<AddPurchaseOrderItem> {
                                       (itemData[i]['description']=description.text);
                                       (itemData[i]['amount']=amount.text);
                                       (itemData[i]['rate']=rate.text);
-                                      (itemData[i]['uom']='Nos');
+                                      (itemData[i]['uom']=initialUom);
                                       (itemData[i]['stock_uom']='Nos');
                                       (itemData[i]['stock_qty']='0');
                                      // (itemData[i]['conversion_factor']=conversionFactor.text);

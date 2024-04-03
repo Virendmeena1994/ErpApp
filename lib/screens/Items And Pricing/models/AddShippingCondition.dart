@@ -114,6 +114,7 @@ class _AddShippingCondition extends State<AddShippingCondition> {
                             height: 50,
                             child: TextField(
                               controller: fromVal,
+                              keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -127,6 +128,7 @@ class _AddShippingCondition extends State<AddShippingCondition> {
                             height: 50,
                             child: TextField(
                               controller: toVal,
+                              keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -141,6 +143,7 @@ class _AddShippingCondition extends State<AddShippingCondition> {
                             height: 100,
                             child: TextField(
                               controller: shipAmount,
+                              keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)

@@ -58,7 +58,7 @@ class _SalesOrderListState extends State<SalesOrderList> {
       "order_type",
       "delivery_date",
       "currency",
-      "price_list_currency",
+      "selling_price_list",
       "total",
       "total_qty"
     ];
@@ -98,7 +98,7 @@ class _SalesOrderListState extends State<SalesOrderList> {
       "order_type",
       "delivery_date",
       "currency",
-      "price_list_currency",
+      "selling_price_list",
       "total",
       "total_qty"
     ];

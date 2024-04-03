@@ -76,6 +76,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
   String strUserID = '';
   bool strEditStatus = false;
   bool strCreateStatus = false;
+  bool boolMainStock = true;
   var itemNumber;
   var jsonCreatebody;
 
@@ -114,6 +115,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
     strCreateStatus = prefs.getBool('createStatus') ?? false;
 
     if (strEditStatus == true) {
+      boolMainStock=false;
       itemNumber = index?.toInt() ?? 0;
       itemName.text = itemListModel?.data?.response?[itemNumber].itemName ?? "";
       initialValue = itemListModel?.data?.response?[itemNumber].itemGroup ?? "";
@@ -124,8 +126,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         checkTerms = false;
       }
       initialUnit = itemListModel?.data?.response?[itemNumber].stockUom ?? "";
-      openingStock.text =
-          itemListModel?.data?.response?[itemNumber].openingStock.toString() ??
+      openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString() ??
               '0';
     }
 
@@ -219,7 +220,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
         "item_group": initialValue,
         "stock_uom": initialUnit,
         /* "is_stock_item": strMaintainStock,*/
-        "is_stock_item": 1,
+       /* "is_stock_item": 1,*/
         "opening_stock": openingStock.text,
         "company": "QSS Mobile App"
       },
@@ -272,7 +273,9 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           "item_name": itemName.text,
           "item_group": initialValue,
           "stock_uom": initialUnit,
+          "is_stock_item": initialUnit,
           "company": "QSS Mobile App",
+          "is_stock_item": strMaintainStock,
           /* "valuation_rate": valRate.text,
           "opening_stock": openingStock.text,*/
         },
@@ -285,7 +288,9 @@ class _CreateItemScreen extends State<CreateItemScreen> {
           "item_group": initialValue,
           "stock_uom": initialUnit,
           "company": "QSS Mobile App",
+          "is_stock_item": strMaintainStock,
           "valuation_rate": valOpeningRate.text,
+          "is_stock_item": valOpeningRate.text,
           "opening_stock": openingStock.text,
         },
       };
@@ -561,34 +566,37 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                           ),
                           const SizedBox(height: 10.0),*/
 
-                          Padding(
-                              padding: const EdgeInsets.only(right: 0),
-                              child: CheckboxListTile(
-                                checkColor: Colors.white,
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  "Maintain Stock",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.black,
-                                    fontFamily: 'Roboto',
-                                    fontWeight: FontWeight.w300,
+                          Visibility(
+                            visible: strCreateStatus,
+                            child: Padding(
+                                padding: const EdgeInsets.only(right: 0),
+                                child: CheckboxListTile(
+                                  checkColor: Colors.white,
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    "Maintain Stock",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.black,
+                                      fontFamily: 'Roboto',
+                                      fontWeight: FontWeight.w300,
+                                    ),
                                   ),
-                                ),
-                                value: checkTerms,
-                                onChanged: (newValue) {
-                                  setState(() {
-                                    checkTerms = newValue ?? true;
-                                    if (checkTerms == true) {
-                                      strMaintainStock = 1;
-                                    } else {
-                                      strMaintainStock = 0;
-                                    }
-                                  });
-                                },
-                                controlAffinity: ListTileControlAffinity
-                                    .leading, //  <-- leading Checkbox
-                              )),
+                                  value: checkTerms,
+                                  onChanged: (newValue) {
+                                    setState(() {
+                                      checkTerms = newValue ?? true;
+                                      if (checkTerms == true) {
+                                        strMaintainStock = 1;
+                                      } else {
+                                        strMaintainStock = 0;
+                                      }
+                                    });
+                                  },
+                                  controlAffinity: ListTileControlAffinity
+                                      .leading, //  <-- leading Checkbox
+                                )),
+                          ),
                           Visibility(
                             visible: strCreateStatus,
                             child: Padding(

@@ -138,6 +138,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
   void _addRow() {
     itemData.add({
       "customer": "",
+      "customer_name": "",
       "address": "",
       "lock": "",
       "estimated_arrival": "",
@@ -354,6 +355,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
 
             itemData.add({
               "customer": getitemListModel?.data?.response?.deliveryStops?[i].customer??'',
+              "customer_name": getitemListModel?.data?.response?.deliveryStops?[i].customer_name??'',
               "address": getitemListModel?.data?.response?.deliveryStops?[i].address??'',
               "lock": getitemListModel?.data?.response?.deliveryStops?[i].lock.toString()??'',
               "estimated_arrival": getitemListModel?.data?.response?.deliveryStops?[i].estimatedArrival??'',
@@ -428,7 +430,8 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
       "user_id": strUserID,
       "data": {
         "company": "QSS Mobile App",
-        "driver": initialDriver,
+        "driver": driverId,
+        "driver_name": driverName.text,
         "vehicle": initialVehicle,
         "departure_time": fromDate,
         "delivery_stops":itemData

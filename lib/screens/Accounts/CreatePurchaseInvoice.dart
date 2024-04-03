@@ -325,8 +325,8 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setBool('editAddOn', false);
-            prefs.setBool('createAddOn', true);
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -1261,6 +1261,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
 
                                               },
@@ -1457,6 +1458,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
                                                 setState(() {
                                                   _rowListCost.removeLast();
+                                                  itemDataCost.removeLast();
                                                 });
 
                                               },
@@ -1601,7 +1603,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                           child: Container(
                                             // Your Button
                                             height: 40,
-                                            width: 100,
+                                            width: 110,
                                             child: ElevatedButton(
                                               child: const Text(
                                                 'Remove',
@@ -1623,6 +1625,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                                               onPressed: () {
                                                 setState(() {
                                                   _rowListPayment.removeLast();
+                                                  itemPayment.removeLast();
                                                 });
                                               },
                                             ),

@@ -1,6 +1,7 @@
 
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,6 +9,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Accounts/models/ParentAccountListModel.dart';
 
 class AddDeliveryNoteCharges extends StatefulWidget {
 
@@ -27,7 +29,8 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
 
   late var type = TextEditingController();
   late var description = TextEditingController();
-  late var accountHead = TextEditingController(text: 'INR');
+  late var rate = TextEditingController();
+  late var accountHead = TextEditingController();
 
 
   var itemNumber;
@@ -35,6 +38,37 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
   String strUserID = '';
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
+  String initialUnit = 'Type';
+  String unitId = '99';
+  var unitListName = [
+    'Type',
+    'Actual',
+    'On Net Total',
+    'On Previous Row Amount',
+    'On Previous Row Total',
+    'On Item Quantity',
+  ];
+
+  var unitListId = [
+    '99',
+    '98',
+    '97',
+    '96',
+    '95',
+    '94',
+  ];
+  var parentAcctListName = [
+    'Account Head',
+  ];
+
+  var parentAcctListId = [
+    '99',
+  ];
+
+  String initialParentAcct = 'Account Head';
+  String ParentAcctId = '99';
+  ParentAccountListModel? shippingAccountModel;
+
   @override
   void initState() {
     super.initState();
@@ -54,16 +88,57 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
     if(strEditAddOn==true){
 
       description.text=itemDataCost[itemNumber]['description'];
-      type.text=itemDataCost[itemNumber]['type'];
-      accountHead.text=itemDataCost[itemNumber]['account_head'];
+      initialUnit=itemDataCost[itemNumber]['type'];
+     // accountHead.text=itemDataCost[itemNumber]['account_head'];
+      initialParentAcct=itemDataCost[itemNumber]['account_head'];
+      rate.text=itemDataCost[itemNumber]['rate'];
 
     }
 
 
-    // getItemCode();
+    getParentAcct();
     setState(() {});
   }
 
+  Future<void> getParentAcct() async {
+    print(BaseURL.getShippingAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getShippingAccount+'sid='+strToken+'&filters={ "company": "QSS Mobile App"}',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        shippingAccountModel = ParentAccountListModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<shippingAccountModel!.data!.response!.length;i++){
+            parentAcctListName.add(shippingAccountModel?.data?.response?[i].label??'');
+            parentAcctListId.add(shippingAccountModel?.data?.response?[i].value??'');
+
+          }
+        //  _isLoading = false;
+        });
+      } else {
+        setState(() {
+        //  _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
   @override
   Widget build(BuildContext context) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -118,32 +193,74 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
 
                             children: [
                               Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: type,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Type'),
+                                child:  Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: unitListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps: DropDownDecoratorProps(
+                                      textAlignVertical: TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        initialUnit = value.toString();
+                                      });
+                                    },
+                                    selectedItem: initialUnit,
                                   ),
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  controller: accountHead,
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'Account Head'),
+                              Expanded(child:
+                              Container(
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
+                                margin: EdgeInsets.symmetric(horizontal: 0),
+                                child: DropdownSearch<String>(
+                                  items: parentAcctListName,
+                                  popupProps: PopupProps.menu(
+                                    showSearchBox: true,
+                                  ),
+                                  dropdownButtonProps: DropdownButtonProps(
+                                    color: Colors.black,
+                                  ),
+                                  dropdownDecoratorProps: DropDownDecoratorProps(
+                                    textAlignVertical: TextAlignVertical.center,
+                                  ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      initialParentAcct = value.toString();
+                                    });
+                                  },
+                                  selectedItem: initialParentAcct,
                                 ),
-                              ))
+                              ),)
 
                             ],
+                          ),
+
+                          const SizedBox(height: 20.0),
+                          Container(
+
+                            child: TextField(
+                              controller: rate,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Rate'),
+                            ),
                           ),
                           const SizedBox(height: 20.0),
                           Container(
@@ -187,11 +304,11 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
                                       (itemDataCost[i]['name']='');
                                       (itemDataCost[i]['sales_person']='');
                                       (itemDataCost[i]['account_currency']='INR');
-                                      (itemDataCost[i]['type']=type.text);
-                                      (itemDataCost[i]['account_head']=accountHead.text);
+                                      (itemDataCost[i]['type']=initialUnit);
+                                      (itemDataCost[i]['account_head']=initialParentAcct);
                                       (itemDataCost[i]['description']=description.text);
                                       (itemDataCost[i]['amount']='0');
-                                      (itemDataCost[i]['rate']='0');
+                                      (itemDataCost[i]['rate']=rate.text);
                                       (itemDataCost[i]['total']='0');
                                     }
                                   }

@@ -42,7 +42,7 @@ class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
   String initialCustomer = '99';
-  String customerId = '';
+  String customerId = 'Customer';
 
   var customerListName = [
     '99',
@@ -84,8 +84,8 @@ class _AddDeliveryTripLocation extends State<AddDeliveryTripLocation> {
 
     if(strEditAddOn==true){
 
-      initialCustomer=itemData[itemNumber]['customer'];
       customerId=itemData[itemNumber]['customer'];
+      customerName.text=itemData[itemNumber]['customer_name'];
       initialAddress=itemData[itemNumber]['address'];
       fromDate=itemData[itemNumber]['estimated_arrival'];
 

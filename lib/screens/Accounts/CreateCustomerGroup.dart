@@ -32,7 +32,7 @@ class _CreateCustomerGroup extends State<CreateCustomerGroup> {
   CustomerGroupDropdownModel? parentCustomerGroupList;
   _CreateCustomerGroup(this.customerGroupList, this.index);
 
-  String initialUnit = 'Parent Supplier Group';
+  String initialUnit = 'Parent Customer Group';
   String unitId = '99';
   String strToken = '';
   String strUserID = '';
@@ -45,7 +45,7 @@ class _CreateCustomerGroup extends State<CreateCustomerGroup> {
   bool _isLoading = true;
   late var customerGroupName = TextEditingController();
   var unitListName = [
-    'Parent Supplier Group',
+    'Parent Customer Group',
   ];
 
   var unitListId = [

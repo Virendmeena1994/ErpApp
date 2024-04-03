@@ -55,7 +55,7 @@ class Responses {
   String? namingSeries;
   String? purpose;
   String? parentWarehouse;
-  Null? workOrder;
+ // Null? workOrder;
 
   Responses(
       {this.name,
@@ -64,7 +64,7 @@ class Responses {
       this.namingSeries,
       this.purpose,
       this.parentWarehouse,
-      this.workOrder});
+      /*this.workOrder*/});
 
   Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -73,7 +73,7 @@ class Responses {
     namingSeries = json['naming_series'];
     purpose = json['purpose'];
     parentWarehouse = json['parent_warehouse'];
-    workOrder = json['work_order'];
+    //workOrder = json['work_order'];
   }
 
   Map<String, dynamic> toJson() {
@@ -84,7 +84,7 @@ class Responses {
     data['naming_series'] = this.namingSeries;
     data['purpose'] = this.purpose;
     data['parent_warehouse'] = this.parentWarehouse;
-    data['work_order'] = this.workOrder;
+   // data['work_order'] = this.workOrder;
     return data;
   }
 }

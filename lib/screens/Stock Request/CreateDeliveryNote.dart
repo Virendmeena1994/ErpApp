@@ -17,6 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Accounts/models/CurrencyDropdownListModel.dart';
+import '../Accounts/models/PriceListDropdownModel.dart';
 import '../Accounts/models/PurchaseOrderItemDetailModel.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 import 'Models/DeliveryNoteModal.dart';
@@ -57,7 +59,19 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
 
   List<DataRow> _rowListCost = [];
   List<Map<String, dynamic>> itemDataCost = [];
+  String currencyvalue = 'Currency';
+  String currencyId = '99';
+  var currencyListName = ['Currency'];
+  var currencyListId = ['99'];
+  String pricevalue = 'Price List';
+  String priceId = '99';
 
+
+  var priceListName = ['Price List'];
+
+  var priceListId = ['99'];
+  CurrencyDropdownListModel? currencyDropdownListModel;
+  PriceListDropdownModel? priceListDropdownModel;
   void _addRow() {
     itemData.add({
       "name": "",
@@ -246,8 +260,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
   late var cutomerName = TextEditingController();
 
   late var quantityController = TextEditingController();
-  late var pricelist = TextEditingController();
-  late var currency = TextEditingController(text: "INR");
+
   late var total = TextEditingController();
 
   Future<void> _selectDate(BuildContext context, int status) async {
@@ -293,8 +306,8 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
       fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
       itemId = itemListModel?.data?.response?[itemNumber].customer ?? "";
       cutomerName.text = itemListModel?.data?.response?[itemNumber].customer_name ?? "";
-      currency.text = itemListModel?.data?.response?[itemNumber].currency ?? "";
-      pricelist.text = itemListModel?.data?.response?[itemNumber].sellingPriceList ?? "";
+      currencyvalue = itemListModel?.data?.response?[itemNumber].currency ?? "";
+      pricevalue = itemListModel?.data?.response?[itemNumber].sellingPriceList ?? "";
 
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
 
@@ -325,11 +338,86 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
     }
 
     getCustomer();
+    getCurrency();
+    getPriceListDropdown();
 
     setState(() {});
   }
 
+  Future<void> getCurrency() async {
+    print(BaseURL.getCurrencynew + 'sid=' + strToken);
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCurrencynew + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        currencyDropdownListModel =
+            CurrencyDropdownListModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+          i < currencyDropdownListModel!.data!.response!.length;
+          i++) {
+            // unitListId.add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            // unitListName.add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+            currencyListId
+                .add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            currencyListName
+                .add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
+  Future<void> getPriceListDropdown() async {
+    print(BaseURL.getPriceListDropdown + 'sid=' + strToken);
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getPriceListDropdown + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        priceListDropdownModel = PriceListDropdownModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+          i < priceListDropdownModel!.data!.response!.length;
+          i++) {
+            // unitListId.add(currencyDropdownListModel?.data?.response?[i].label ?? '');
+            // unitListName.add(currencyDropdownListModel?.data?.response?[i].value ?? '');
+            priceListId
+                .add(priceListDropdownModel?.data?.response?[i].label ?? '');
+            priceListName
+                .add(priceListDropdownModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
   Future<void> getItemId() async {
 
@@ -531,10 +619,10 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
         "company": "QSS Mobile App",
         "posting_date": fromDate,
         "posting_time": fromDate,
-        "currency":currency.text ,
+        "currency":currencyvalue ,
         "conversion_rate": "0",
         "selling_price_list": "Standard Selling",
-        "price_list_currency": currency.text,
+        "price_list_currency": pricevalue,
         "plc_conversion_rate": 1.0,
         "status": "Draft",
         "items":itemData,
@@ -621,10 +709,10 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
         "company": "QSS Mobile App",
         "posting_date": fromDate,
         "posting_time": fromDate,
-        "currency":currency.text ,
+        "currency":currencyvalue ,
         "conversion_rate": "0",
         "selling_price_list": "Standard Selling",
-        "price_list_currency": currency.text,
+        "price_list_currency":pricevalue,
         "plc_conversion_rate": 1.0,
         "status": "Draft",
         "items":itemData,
@@ -1051,32 +1139,115 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Expanded(
+                                //Ccurrency
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: currency,
-                                    readOnly: true,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Currency'),
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: currencyListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                    DropDownDecoratorProps(
+                                      textAlignVertical:
+                                      TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        currencyvalue = value.toString();
+                                        for (int i = 0;
+                                        i < currencyListName.length;
+                                        i++) {
+                                          if (currencyvalue ==
+                                              currencyListName[i]) {
+                                            currencyId = currencyListId[i];
+                                          }
+                                        }
+
+                                        print(currencyId);
+                                        print(currencyvalue);
+
+                                        // setState(() {
+                                        //   cutomerName.text = currencyId;
+                                        // });
+                                      });
+                                    },
+                                    selectedItem: currencyvalue,
                                   ),
                                 ),
+
+                                // Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide:
+                                //                 BorderSide(color: kBlackColor)),
+                                //         labelText: 'Currency'),
+                                //   ),
+                                // ),
                               ),
                               SizedBox(width: 10),
                               Expanded(
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: pricelist,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide:
-                                                BorderSide(color: kBlackColor)),
-                                        labelText: 'Price List'),
+                                  //price list
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: priceListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                    DropDownDecoratorProps(
+                                      textAlignVertical:
+                                      TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        pricevalue = value.toString();
+                                        for (int i = 0;
+                                        i < priceListName.length;
+                                        i++) {
+                                          if (pricevalue == priceListName[i]) {
+                                            priceId = priceListId[i];
+                                          }
+                                        }
+
+                                        print(priceId);
+                                        print(pricevalue);
+
+                                        // setState(() {
+                                        //   cutomerName.text = priceId;
+                                        // });
+                                      });
+                                    },
+                                    selectedItem: pricevalue,
                                   ),
                                 ),
+                                // child: Container(
+                                //   height: 50,
+                                //   child: TextField(
+                                //     decoration: InputDecoration(
+                                //         border: OutlineInputBorder(
+                                //             borderSide:
+                                //                 BorderSide(color: kBlackColor)),
+                                //         labelText: 'Price List'),
+                                //   ),
+                                // ),
                               ),
                             ],
                           ),

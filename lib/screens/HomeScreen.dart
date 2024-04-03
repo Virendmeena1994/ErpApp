@@ -134,7 +134,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   crossAxisAlignment: CrossAxisAlignment.center,
                                                   children: [
-                                                    Container(
+                                                   Container(
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
@@ -142,16 +142,14 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 25.0,
-                                                          Icons.inventory,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
+                                                      child: SvgPicture.asset(
+                                                        'assets/images/item_manufacture.svg',
+                                                        // semanticsLabel: 'My SVG Image',
+                                                        height: 120,
+                                                        width: 120,
                                                       ),),
+
+
                                                     SizedBox(
                                                       height: 10,
                                                     ),

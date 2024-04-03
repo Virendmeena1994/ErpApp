@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
+import '../Items And Pricing/models/ItemUnit.dart';
 
 class AddPurchaseReceiptItem extends StatefulWidget {
 
@@ -25,6 +26,7 @@ class AddPurchaseReceiptItem extends StatefulWidget {
 class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
   List<Map<String, dynamic>> itemData = [];
   int? index;
+
   _AddPurchaseReceiptItem(this.itemData, this.index);
 
   String fromDate = 'Required By';
@@ -41,10 +43,19 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
   ItemGroupModel? itemGroupModel;
-
+  ItemUnit? itemUnit;
   String initialItem = '99';
   String itemId = 'Item Code';
 
+  String initialUom = 'UOM';
+  String uomId = '99';
+  var uomCodeName = [
+    'UOM',
+  ];
+
+  var uomCodeListId = [
+    '99',
+  ];
   var itemCodeName = [
     '99',
   ];
@@ -57,25 +68,26 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
   @override
   void initState() {
     super.initState();
-   getStringValuesSF();
+    getStringValuesSF();
 
   }
 
 
- getStringValuesSF() async {
+  getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     strToken = prefs.getString('userToken') ?? '';
     strUserID = prefs.getString('strUserID') ?? '';
     strEditAddOn = prefs.getBool('editAddOn')??false;
     strCreateAddOn = prefs.getBool('createAddOn') ?? false;
-   itemNumber = index?.toInt() ?? 0;
+    itemNumber = index?.toInt() ?? 0;
 
-   if(strEditAddOn==true){
+    if(strEditAddOn==true){
 
       itemId=itemData[itemNumber]['item_code'];
       itemName.text=itemData[itemNumber]['item_name'];
       quantityController.text=itemData[itemNumber]['qty'].toString();
-      uomController.text=itemData[itemNumber]['uom'];
+      //uomController.text=itemData[itemNumber]['uom'];
+      initialUom=itemData[itemNumber]['uom'];
       stockUom.text=itemData[itemNumber]['stock_uom'];
       conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
       rate.text=itemData[itemNumber]['rate'].toString();
@@ -86,8 +98,85 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
 
 
     getItemCode();
+    getUnits();
     setState(() {});
   }
+
+  Future<void> getUnits() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getUnits + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemUnit = ItemUnit.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < itemUnit!.data!.response!.length; i++) {
+            uomCodeName.add(itemUnit?.data?.response?[i].label ?? '');
+            uomCodeListId.add(itemUnit?.data?.response?[i].value ?? '');
+          }
+          //_isLoading = false;
+        });
+      } else {
+        setState(() {
+          // _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+  Future<void> gettingItemValues() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      BaseURL.getItemsIds +
+          'sid=' +
+          strToken +
+          '&doctype=Item' +
+          '&name=' +
+          itemId,
+    );
+
+    // Check if the request was successful (status code 200)
+    if (response.statusCode == 200) {
+      // Parse the JSON data
+      Map<String, dynamic> responseData = response.data;
+
+      // Extract values from the response and assign them to variables
+      //  itemName.text = responseData['data']['response']['name'];
+      itemName.text = responseData['data']['response']['item_name'];
+      conversionFactor.text = responseData['data']['response']['uoms'][0]
+      ['conversion_factor']
+          .toString();
+      stockUom.text = responseData['data']['response']['stock_uom'];
+      initialUom = responseData['data']['response']['stock_uom'];
+
+      print(initialUom);
+
+      quantityController.text = '1';
+      setState(() {
+
+      });
+      // print(responseData['data']['response']['name']);
+      // Now, you can use these variables as needed
+      // print('Item Name:' itemName.text);
+      // print('UOM: $uom');
+      // print('Stock UOM: $stockUom');
+      // print('Conversion Factor: $conversionFactor');
+    } else {
+      // Handle the case where the request was not successful
+      print('Request failed with status code: ${response.statusCode}');
+    }
+
+  }
+
+
+
   Future<void> getItemCode() async {
 
     Dio dio = Dio();
@@ -203,6 +292,8 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
                                   setState(() {
                                     itemName.text=initialItem;
                                   });
+
+                                  gettingItemValues();
                                 });
                               },
                               selectedItem: itemId,
@@ -274,17 +365,35 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Expanded(child:  Container(
-                                height: 50,
-                                child: TextField(
-                                  controller: uomController,
-                                  decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide(color: kBlackColor)
-                                      ),
-                                      labelText: 'UOM'),
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: uomCodeName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                    DropDownDecoratorProps(
+                                      textAlignVertical:
+                                      TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        initialUom = value.toString();
+                                      });
+                                    },
+                                    selectedItem: initialUom,
+                                  ),
                                 ),
-                              ))
+                              ),
 
                             ],
                           ),
@@ -358,20 +467,20 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
                                 ),
                                 onPressed: () {
 
+
                                   for (int i = 0; i < itemData.length; i++) {
                                     if(i==index){
-
+                                      (itemData[i]['name']='');
                                       (itemData[i]['item_code']=itemId);
                                       (itemData[i]['item_name']=itemName.text);
                                       (itemData[i]['qty']=quantityController.text);
+                                      (itemData[i]['basic_rate']='0');
                                       (itemData[i]['description']=description.text);
                                       (itemData[i]['amount']=amount.text);
-                                      (itemData[i]['rejected']='Nos');
                                       (itemData[i]['rate']=rate.text);
-                                      (itemData[i]['uom']='Nos');
+                                      (itemData[i]['uom']=initialUom);
                                       (itemData[i]['stock_uom']='Nos');
-                                    //  (itemData[i]['conversion_factor']=conversionFactor.text);
-                                      (itemData[i]['conversion_factor']=0);
+                                      (itemData[i]['conversion_factor']=conversionFactor.text);
                                     }
                                   }
 
@@ -393,3 +502,4 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
     );
   }
 }
+

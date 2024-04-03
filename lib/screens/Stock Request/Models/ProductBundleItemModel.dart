@@ -137,6 +137,7 @@ class Items {
   int? idx;
   int? docstatus;
   String? itemCode;
+  String? itemName;
   double? qty;
   String? description;
   double? rate;
@@ -155,6 +156,7 @@ class Items {
         this.idx,
         this.docstatus,
         this.itemCode,
+        this.itemName,
         this.qty,
         this.description,
         this.rate,
@@ -173,6 +175,7 @@ class Items {
     idx = json['idx'];
     docstatus = json['docstatus'];
     itemCode = json['item_code'];
+    itemName = json['item_name'];
     qty = json['qty'];
     description = json['description'];
     rate = json['rate'];
@@ -193,6 +196,7 @@ class Items {
     data['idx'] = this.idx;
     data['docstatus'] = this.docstatus;
     data['item_code'] = this.itemCode;
+    data['item_name'] = this.itemName;
     data['qty'] = this.qty;
     data['description'] = this.description;
     data['rate'] = this.rate;

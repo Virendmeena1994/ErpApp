@@ -79,9 +79,8 @@ class _StockReconsileList extends State<StockReconsileList> {
 
   Future<void> getItemsList() async {
     APIService service = APIService();
-    var params = ["name"];
-    String forname =
-        'Stock Reconciliation'; // Update the API endpoint for Stock Reconciliation
+    var params = ["name","purpose","posting_date","docstatus"];
+    String forname = 'Stock Reconciliation'; // Update the API endpoint for Stock Reconciliation
     dio.Response response =
         await service.getData(strToken, strUserID, forname, params);
 
@@ -106,59 +105,6 @@ class _StockReconsileList extends State<StockReconsileList> {
     }
   }
 
-// Add the UI build method based on your specific requirements
-
-  /*Future<void> getRechargeList() async {
-    print(toDate);
-    print(fromDate);
-    print(strLoginId);
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-
-    print(BaseURL.getHistoryRecharge);
-    Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.getHistoryRecharge,
-        data: {
-          "Platform": "Android",
-          "PartyId": strLoginId,
-          "Type": "MyWalletRechargeHistory",
-          "ToDate": toDate,
-          "FromDate": fromDate
-        },
-        options: Options(headers: {
-          'Accept': 'application/json',
-          'LoginID': strLoginId
-        }));
-    try {
-      approveRejectModel = MyWalletHIstoryModel.fromJson(response.data);
-      Navigator.pop(context);
-      setState(() {
-        print(approveRejectModel?.walletRechargeLst?.length);
-        if(approveRejectModel?.walletRechargeLst?.length!=0&&approveRejectModel?.walletRechargeLst?.length!=null){
-          historyFound = true;
-        }
-        else{
-          historyFound = false;
-        }
-
-      });
-
-    } on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-  }*/
 
   @override
   Widget build(BuildContext context) {

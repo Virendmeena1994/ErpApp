@@ -33,7 +33,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
 
   late var itemName = TextEditingController();
   late var priceList = TextEditingController();
-  late var rate = TextEditingController();
+  late var plRate = TextEditingController();
 
   String strToken = '';
   String strUserID = '';
@@ -94,7 +94,8 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "data": {
         "item_code": userTypeId,
         "price_list": initialUnit,
-        "price_list_rate": 100.0,
+
+        "price_list_rate": plRate.text,
         "company": "QSS Mobile App"
       },
     };
@@ -147,12 +148,10 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
     strCreateStatus = prefs.getBool('createStatus') ?? false;
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      itemName.text =
-          itemPriceListModel?.data?.response?[itemNumber].itemName ?? "";
-      userTypeId =
-          itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "";
-      initialUnit =
-          itemPriceListModel?.data?.response?[itemNumber].priceList ?? "";
+      itemName.text = itemPriceListModel?.data?.response?[itemNumber].itemName ?? "";
+      userTypeId = itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "";
+      initialUnit = itemPriceListModel?.data?.response?[itemNumber].priceList ?? "";
+      plRate.text = itemPriceListModel?.data?.response?[itemNumber].priceListRate.toString() ?? "";
       //  openingStock.text = itemListModel?.data?.response?[itemNumber].openingStock.toString()??'0';
     }
     getItemCode();
@@ -179,9 +178,9 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "user_id": strUserID,
       "data": {
         "name": itemPriceListModel?.data?.response?[itemNumber].name ?? "",
-        "item_code":
-            itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "",
-        "price_list": initialUnit
+        "item_code": itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "",
+        "price_list": initialUnit,
+        "price_list_rate": plRate.text
       },
     };
     print(body);
@@ -229,7 +228,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
       "sid": strToken,
       "user_id": strUserID,
       "data": {
-        "name": itemPriceListModel?.data?.response?[itemNumber].itemCode ?? "",
+        "name": itemPriceListModel?.data?.response?[itemNumber].name ?? "",
         "doctype": "Item Price",
       },
     };
@@ -261,7 +260,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
         Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
-          msg: "Cannot Delete Because List Is Linked",
+          msg: strMessage,
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -461,6 +460,7 @@ class _CreateItemPriceScreen extends State<CreateItemPriceScreen> {
                           Container(
                             height: 50,
                             child: TextField(
+                              controller: plRate,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide:

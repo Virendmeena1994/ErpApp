@@ -20,10 +20,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Stock Request/AddPurchageReceiptItem.dart';
 import 'AddPaymentTerm.dart';
 import 'AddSalesInvoiceItem.dart';
 import 'models/CurrencyDropdownListModel.dart';
 import 'models/CustomerDropdownListModel.dart';
+import 'models/ParentAccountListModel.dart';
 import 'models/PriceListDropdownModel.dart';
 import 'models/SalesOrderItemDetailModel.dart';
 
@@ -171,6 +173,17 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
   bool strAmmendStatus = false;
   bool strAdditionalCost=false;
   var itemNumber;
+  var parentAcctListName = [
+    'Debit To',
+  ];
+
+  var parentAcctListId = [
+    '99',
+  ];
+
+  String initialParentAcct = 'Debit To';
+  String ParentAcctId = '99';
+  ParentAccountListModel? shippingAccountModel;
 
   void _addRow() {
     itemData.add({
@@ -205,7 +218,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddSalesInvoiceItem(itemData: itemData, index: i),
+                    AddPurchaseReceiptItem(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -242,7 +255,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddSalesInvoiceItem(itemData: itemData, index: i),
+                    AddPurchaseReceiptItem(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -396,8 +409,8 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setBool('editAddOn', false);
-            prefs.setBool('createAddOn', true);
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -593,7 +606,49 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
     getCurrency();
     getPriceListDropdown();
     getCustomer();
+    getParentAcct();
     setState(() {});
+  }
+
+
+  Future<void> getParentAcct() async {
+    print(BaseURL.getShippingAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getShippingAccount+'sid='+strToken+'&filters=[["company","=","QSS Mobile App"],["account_type","=","Receivable"]]',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        shippingAccountModel = ParentAccountListModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<shippingAccountModel!.data!.response!.length;i++){
+            parentAcctListName.add(shippingAccountModel?.data?.response?[i].label??'');
+            parentAcctListId.add(shippingAccountModel?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
   }
   Future<void> getItemId() async {
 
@@ -647,7 +702,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          AddSalesInvoiceItem(itemData: itemData, index: i),
+                          AddPurchaseReceiptItem(itemData: itemData, index: i),
                     ),
                   ).then((value) {
                     setState(() {
@@ -860,7 +915,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
         "base_net_total":  netTotal.text,
         "base_grand_total": grandTotal.text,
         "grand_total": grandTotal.text,
-        "debit_to": "Debtors - QMA",
+        "debit_to": initialParentAcct,
         "items":itemData,
           "taxes":itemDataCost,
           "payment_schedule":itemPayment,
@@ -949,7 +1004,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
         "base_net_total":  netTotal.text,
         "base_grand_total": grandTotal.text,
         "grand_total": grandTotal.text,
-        "debit_to": "Debtors - QMA",
+        "debit_to": initialParentAcct,
         "items":itemData,
         //  "taxes":itemDataCost,
         //  "payment_schedule":itemPayment,
@@ -1551,7 +1606,32 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                               selectedItem: initialPriceList,
                             ),
                           ),
-
+                          const SizedBox(height: 20.0),
+                          Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                BorderRadius.all(Radius.circular(3))),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: parentAcctListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialParentAcct = value.toString();
+                                });
+                              },
+                              selectedItem: initialParentAcct,
+                            ),
+                          ),
                          /* const SizedBox(height: 20.0),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
