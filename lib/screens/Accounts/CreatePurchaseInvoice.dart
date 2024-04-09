@@ -57,7 +57,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
   String initialDebitTo = 'Credit To';
   String debitToId = '99';
   var debitToList = [
-    'Debit To',
+    'Credit To',
   ];
 
   var debitToListId = [

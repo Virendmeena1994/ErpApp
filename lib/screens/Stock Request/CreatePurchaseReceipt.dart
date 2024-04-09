@@ -614,7 +614,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
-       // Navigator.of(context).pop();
+        Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
           msg: resData['message'],

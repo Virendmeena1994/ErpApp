@@ -201,7 +201,7 @@ class _DeliveryNoteList extends State<DeliveryNoteList> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => CreateItemScreen(),
+                          builder: (context) => CreateDeliveryNote(),
                         ),
                       ).then((value) {
                         getItemsList();
