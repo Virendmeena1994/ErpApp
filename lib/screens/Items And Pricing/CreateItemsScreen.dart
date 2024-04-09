@@ -55,6 +55,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
   var valOpeningRate = TextEditingController();
   bool? valuationRate = false;
 
+
   var itemListName = [
     'Select Group',
   ];
@@ -77,6 +78,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
   bool strEditStatus = false;
   bool strCreateStatus = false;
   bool boolMainStock = true;
+  bool boolOpeningStock = true;
   var itemNumber;
   var jsonCreatebody;
 
@@ -116,6 +118,7 @@ class _CreateItemScreen extends State<CreateItemScreen> {
 
     if (strEditStatus == true) {
       boolMainStock=false;
+      boolOpeningStock=false;
       itemNumber = index?.toInt() ?? 0;
       itemName.text = itemListModel?.data?.response?[itemNumber].itemName ?? "";
       initialValue = itemListModel?.data?.response?[itemNumber].itemGroup ?? "";
@@ -502,19 +505,22 @@ class _CreateItemScreen extends State<CreateItemScreen> {
                             ),
                           ),
                           const SizedBox(height: 20.0),
-                          Container(
-                            height: 50,
-                            child: TextField(
-                                controller: openingStock,
-                                keyboardType: TextInputType.phone,
-                                decoration: InputDecoration(
-                                    border: OutlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: appColor)),
-                                    labelText: 'Opening Stock'),
-                                onChanged: (val) {
-                                  setState(() {});
-                                }),
+                          Visibility(
+                            visible:boolOpeningStock,
+                            child: Container(
+                              height: 50,
+                              child: TextField(
+                                  controller: openingStock,
+                                  keyboardType: TextInputType.phone,
+                                  decoration: InputDecoration(
+                                      border: OutlineInputBorder(
+                                          borderSide:
+                                              BorderSide(color: appColor)),
+                                      labelText: 'Opening Stock'),
+                                  onChanged: (val) {
+                                    setState(() {});
+                                  }),
+                            ),
                           ),
 
                           /* const SizedBox(height: 20.0),

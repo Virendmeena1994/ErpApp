@@ -125,8 +125,11 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
          // DataCell(Center(child: Text(itemData[i]['rejected']))),
-          DataCell(Center(child: Text(itemData[i]['rate']))),
-          DataCell(Center(child: Text(itemData[i]['amount']))),
+         //  DataCell(Center(child: Text(itemData[i]['rate']))),
+         //  DataCell(Center(child: Text(itemData[i]['amount']))),
+          DataCell(Center(child: Text(itemData[i]['uom']))),
+          DataCell(Center(child: Text(itemData[i]['stock_uom']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             prefs.setBool('editAddOn', false);
@@ -160,8 +163,11 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
          // DataCell(Center(child: Text(itemData[i]['rejected']))),
-          DataCell(Center(child: Text(itemData[i]['rate']))),
-          DataCell(Center(child: Text(itemData[i]['amount']))),
+          //  DataCell(Center(child: Text(itemData[i]['rate']))),
+          //  DataCell(Center(child: Text(itemData[i]['amount']))),
+          DataCell(Center(child: Text(itemData[i]['uom']))),
+          DataCell(Center(child: Text(itemData[i]['stock_uom']))),
+          DataCell(Center(child: Text(itemData[i]['qty']))),
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             prefs.setBool('editAddOn', true);
@@ -1210,10 +1216,13 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
                                                 ),
                                               ),*/
                                               DataColumn(
-                                                label: Text('Rate'),
+                                                label: Text('UOM'),
                                               ),
                                               DataColumn(
-                                                label: Text('Amount'),
+                                                label: Text('Stock UOM'),
+                                              ),
+                                              DataColumn(
+                                                label: Text('Accepted Qty in Stock UOM'),
                                               ),
 
                                               DataColumn(

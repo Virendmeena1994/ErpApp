@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:erp_next_app/screens/Accounts/AddPurchaseTaxesAndCharges.dart';
 import 'package:erp_next_app/screens/Accounts/models/PurchaseOrderInvoiceModel.dart';
 import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
 import 'package:flutter/material.dart';
@@ -214,7 +215,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
+                    AddPurchaseTaxesAndCharges(itemDataCost: itemDataCost, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -249,7 +250,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    AddDeliveryNoteCharges(itemDataCost: itemDataCost, index: i),
+                    AddPurchaseTaxesAndCharges(itemDataCost: itemDataCost, index: i),
               ),
             ).then((value) {
               setState(() {

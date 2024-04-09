@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:erp_next_app/helpers/APIService.dart';
+import 'package:erp_next_app/screens/Items%20And%20Pricing/models/ItemGroupModel.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddAdditionalCost.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddPickListItem.dart';
@@ -66,6 +67,50 @@ class _CreatePickList extends State<CreatePickList> {
 
   ];
 
+
+
+
+  ItemGroupModel? itemGroupModel;
+  String initialValue = 'Parent Warehouse';
+  String userTypeId = '99';
+  var itemListName = [
+    'Parent Warehouse',
+  ];
+
+  var itemListId = [
+    '99',
+  ];
+  Future<void> getWarehouse() async {
+
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getWarehouse+'sid='+strToken+'&filters={ "is_group":1, "company": "QSS Mobile App"}',
+    );
+    try{
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
+            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
+            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+
   late var parentWarehouse = TextEditingController(text: 'All Warehouses - QMA');
   bool editAddItem=false;
   bool createAddItem=false;
@@ -91,8 +136,8 @@ class _CreatePickList extends State<CreatePickList> {
       "item_name": "",
       "qty": "",
       "warehouse": "",
-      "stockqty": "",
-      "pickedqty": "",
+      "stock_qty": "",
+      "picked_qty": "",
       "uom": "",
       "stock_uom": "",
       "conversion_factor": "",
@@ -105,8 +150,8 @@ class _CreatePickList extends State<CreatePickList> {
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['warehouse']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['stockqty']))),
-          DataCell(Center(child: Text(itemData[i]['pickedqty']))),
+          DataCell(Center(child: Text(itemData[i]['stock_qty']))),
+          DataCell(Center(child: Text(itemData[i]['picked_qty']))),
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -141,8 +186,8 @@ class _CreatePickList extends State<CreatePickList> {
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['warehouse']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['stockqty']))),
-          DataCell(Center(child: Text(itemData[i]['pickedqty']))),
+          DataCell(Center(child: Text(itemData[i]['stock_qty']))),
+          DataCell(Center(child: Text(itemData[i]['picked_qty']))),
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             prefs.setBool('editAddOn', true);
@@ -184,7 +229,8 @@ class _CreatePickList extends State<CreatePickList> {
     if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
       initialUnit = itemListModel?.data?.response?[itemNumber].purpose ?? "";
-      parentWarehouse.text = itemListModel?.data?.response?[itemNumber].parentWarehouse ?? "";
+      //parentWarehouse.text = itemListModel?.data?.response?[itemNumber].parentWarehouse ?? "";
+      initialValue= itemListModel?.data?.response?[itemNumber].parentWarehouse ?? "";
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
 
       if(docStatus==2){
@@ -213,6 +259,7 @@ class _CreatePickList extends State<CreatePickList> {
     }
 
 
+    getWarehouse();
     setState(() {
 
     });
@@ -243,8 +290,8 @@ class _CreatePickList extends State<CreatePickList> {
               "item_name": getitemListModel?.data?.response?.locations?[i].itemName??'',
               "qty": getitemListModel?.data?.response?.locations?[i].qty.toString()??'',
               "warehouse": getitemListModel?.data?.response?.locations?[i].warehouse??'',
-              "stockqty": getitemListModel?.data?.response?.locations?[i].stockQty.toString()??'',
-              "pickedqty":getitemListModel?.data?.response?.locations?[i].pickedQty.toString()??'',
+              "stock_qty": getitemListModel?.data?.response?.locations?[i].stockQty.toString()??'',
+              "picked_qty":getitemListModel?.data?.response?.locations?[i].pickedQty.toString()??'',
               "uom": getitemListModel?.data?.response?.locations?[i].uom??'',
               "stock_uom": getitemListModel?.data?.response?.locations?[i].stockUom.toString()??'',
               //"conversion_factor": getitemListModel?.data?.response?.items?[i].conversionFactor??''
@@ -260,8 +307,8 @@ class _CreatePickList extends State<CreatePickList> {
                 DataCell(Center(child: Text(itemData[i]['item_code']))),
                 DataCell(Center(child: Text(itemData[i]['warehouse']))),
                 DataCell(Center(child: Text(itemData[i]['qty']))),
-                DataCell(Center(child: Text(itemData[i]['stockqty']))),
-                DataCell(Center(child: Text(itemData[i]['pickedqty']))),
+                DataCell(Center(child: Text(itemData[i]['stock_qty']))),
+                DataCell(Center(child: Text(itemData[i]['picked_qty']))),
                 DataCell(showEditIcon: true, onTap: () async {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setBool('editAddOn', true);
@@ -321,7 +368,8 @@ class _CreatePickList extends State<CreatePickList> {
       "data": {
         "company": "QSS Mobile App",
         "purpose": initialUnit,
-        "parent_warehouse": parentWarehouse.text,
+        //"parent_warehouse": parentWarehouse.text,
+        "parent_warehouse": initialValue,
         "locations":itemData
         /*"locations": [
           {
@@ -395,20 +443,19 @@ class _CreatePickList extends State<CreatePickList> {
           );
         });
 
-    print(BaseURL.updateStockEntry);
+    print(BaseURL.updatePickList);
 
     var body =  {
       "sid": strToken,
       "user_id":strUserID,
-      "sid": strToken,
-      "user_id": strUserID,
       "data":{
 
         "name": itemListModel?.data?.response?[itemNumber].name ?? "",
-        "title":initialUnit,
-        "supplier": unitId,
         "company": "QSS Mobile App",
-        "items":itemData,
+        "purpose": initialUnit,
+        //"parent_warehouse": parentWarehouse.text,
+        "parent_warehouse": initialValue,
+        "locations":itemData
 
       }
 
@@ -417,7 +464,7 @@ class _CreatePickList extends State<CreatePickList> {
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.updatePurchaseReceipt,
+        BaseURL.updatePickList,
         data:jsonEncode(body),
         options: Options(
           followRedirects: false,
@@ -620,10 +667,11 @@ class _CreatePickList extends State<CreatePickList> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        "title": initialUnit,
-        "supplier": unitId,
         "company": "QSS Mobile App",
-        "items":itemData,
+        "purpose": initialUnit,
+        //"parent_warehouse": parentWarehouse.text,
+        "parent_warehouse": initialValue,
+        "locations":itemData
         //  "taxes":itemDataCost,
 
       }
@@ -631,12 +679,12 @@ class _CreatePickList extends State<CreatePickList> {
     };
 
 
-    print(BaseURL.createPurchaseReceipt);
+    print(BaseURL.createPickList);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.createPurchaseReceipt,
+        BaseURL.createPickList,
         data:jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
@@ -653,7 +701,7 @@ class _CreatePickList extends State<CreatePickList> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Receipt Created',
+          msg: 'Pick List Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -752,18 +800,46 @@ class _CreatePickList extends State<CreatePickList> {
 
                             children: [
                               Expanded(
-                                child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: parentWarehouse,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'Parent Warehouse'),
+                                child:  Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: itemListName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps: DropDownDecoratorProps(
+                                      textAlignVertical: TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        initialValue = value.toString();
+
+                                      });
+                                    },
+                                    selectedItem: initialValue,
                                   ),
                                 ),
                               ),
+                              // Expanded(
+                              //   child: Container(
+                              //     height: 50,
+                              //     child: TextField(
+                              //       controller: parentWarehouse,
+                              //       decoration: InputDecoration(
+                              //           border: OutlineInputBorder(
+                              //               borderSide: BorderSide(color: kBlackColor)
+                              //           ),
+                              //           labelText: 'Parent Warehouse'),
+                              //     ),
+                              //   ),
+                              // ),
                               // SizedBox(width: 10),
                               // Expanded(
                               //   child: Container(
@@ -1001,7 +1077,7 @@ class _CreatePickList extends State<CreatePickList> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),
