@@ -596,11 +596,34 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
           for(int i=0;i<numCost;i++){
 
+
             itemDataCost.add({
+              "charge_type": "",
+              "type": "",
+              "valuation": "",
+              "deduct": "",
+              "add_deduct_tax": "",
+              "actual": "",
+              "account_head": "",
+              "rate": "",
+              "description": "",
+              "amount": "",
+              "total": "",
+            });
+
+
+
+
+
+
+
+            itemDataCost.add({
+              "charge_type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "name": getitemListModel?.data?.response?.taxes?[i].name??'',
+              "add_deduct_tax": getitemListModel?.data?.response?.taxes?[i].add_deduct_tax??'',
               "sales_person": "",
-              "account_currency": "",
+              "account_currency": getitemListModel?.data?.response?.taxes?[i].account_currency??'',
               "account_head": getitemListModel?.data?.response?.taxes?[i].accountHead??'',
               "description": getitemListModel?.data?.response?.taxes?[i].description??'',
               "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
@@ -873,10 +896,17 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       "user_id":strUserID,
       "data": {
         "name": purchaseOrderListModel?.data?.response?[itemNumber].name??"",
-        "supplier": purchaseOrderListModel?.data?.response?[itemNumber].supplier??"",
-        "transaction_date": fromDate,
+        "naming_series": "PUR-ORD-.YYYY.-",
         "company": "QSS Mobile App",
-        "currency":initialCurrency,
+        "supplier": unitId,
+        "transaction_date": "2023-11-15 00:00:00",
+        "currency": initialCurrency,
+        "conversion_rate": converisonRate.text,
+        "status": "Draft",
+        "items":itemData,
+        "taxes":itemDataCost,
+        "payment_schedule":itemPayment,
+        // "sales_team":itemSales,
 
       }
     };
@@ -1886,7 +1916,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

@@ -2346,7 +2346,7 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

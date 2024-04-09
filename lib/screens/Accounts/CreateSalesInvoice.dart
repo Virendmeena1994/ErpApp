@@ -74,8 +74,6 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
   String initialPriceListCurrency = 'Price List Currency';
   String priceListCurrencyId = '99';
 
-  String initialDebitTo = 'Debit To';
-  String debitToId = '99';
 
   bool checkTerms = false;
   bool _isLoading = true;
@@ -139,13 +137,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
   var priceListCurrencyNameId = [
     '99',
   ];
-  var debitToList = [
-    'Debit To',
-  ];
 
-  var debitToListId = [
-    '99',
-  ];
 
   CurrencyDropdownListModel? currencyDropdownListModel;
   PriceListDropdownModel? priceListDropdownModel;
@@ -1628,98 +1620,9 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                               selectedItem: initialParentAcct,
                             ),
                           ),
-                         /* const SizedBox(height: 20.0),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialPriceListCurrency,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items:
-                                    priceListCurrencyName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialPriceListCurrency = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < priceListCurrencyName.length;
-                                        i++) {
-                                      if (initialPriceListCurrency ==
-                                          priceListCurrencyName[i]) {
-                                        priceListCurrencyId =
-                                            priceListCurrencyNameId[i];
-                                      }
-                                    }
-                                    print(initialPriceListCurrency);
-                                    print(priceListCurrencyId);
-                                  });
-                                },
-                              ),
-                            ),
-                          ),*/
                           const SizedBox(height: 20.0),
-                         /* Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialDebitTo,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: debitToList.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialDebitTo = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < debitToList.length;
-                                        i++) {
-                                      if (initialDebitTo == debitToList[i]) {
-                                        debitToId = debitToListId[i];
-                                      }
-                                    }
-                                    print(initialDebitTo);
-                                    print(debitToId);
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20.0),*/
                           GestureDetector(
                             onTap: () {
                               _selectDate(context, 1);
@@ -2526,7 +2429,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

@@ -498,15 +498,15 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
     print(BaseURL.updateDeliveryTrip);
 
     var body =  {
-      "sid": strToken,
-      "user_id":strUserID,
+
       "sid": strToken,
       "user_id": strUserID,
       "data":{
 
         "name": itemListModel?.data?.response?[itemNumber].name ?? "",
         "company": "QSS Mobile App",
-        "driver": initialDriver,
+        "driver": driverId,
+        "driver_name": driverName.text,
         "vehicle": initialVehicle,
         "departure_time": fromDate,
         "delivery_stops":itemData
@@ -1190,7 +1190,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

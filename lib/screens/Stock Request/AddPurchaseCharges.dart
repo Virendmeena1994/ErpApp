@@ -114,11 +114,11 @@ class _AddPurchaseCharges extends State<AddPurchaseCharges> {
     if(strEditAddOn==true){
       initialValue=itemDataCost[itemNumber]['valuation'];
       initialComp=itemDataCost[itemNumber]['deduct'];
-      initialUnit=itemDataCost[itemNumber]['actual'];
+     // initialUnit=itemDataCost[itemNumber]['actual'];
      // accountHead.text=itemDataCost[itemNumber]['account_head'];
       initialParentAcct=itemDataCost[itemNumber]['account_head'];
       description.text=itemDataCost[itemNumber]['description'];
-      rate.text=itemDataCost[itemNumber]['rate'];
+      rate.text=itemDataCost[itemNumber]['rate'].toString();
 
     }
     getParentAcct();
@@ -426,6 +426,7 @@ class _AddPurchaseCharges extends State<AddPurchaseCharges> {
                                       (itemDataCost[i]['name']='');
                                       (itemDataCost[i]['type']=initialValue);
                                       (itemDataCost[i]['valuation']=initialValue);
+                                      (itemDataCost[i]['add_deduct_tax']=initialComp);
                                       (itemDataCost[i]['deduct']=initialComp);
                                       (itemDataCost[i]['description']=description.text);
                                       (itemDataCost[i]['rate']=rate.text);

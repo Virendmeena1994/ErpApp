@@ -114,7 +114,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
       "description": "",
       "uom": "",
       "stock_uom": "",
-      "conversion_factor": ""
+      "conversion_factor": 0
     });
     _rowList.clear();
     setState(() {
@@ -222,6 +222,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
       "type": "",
       "valuation": "",
+      "add_deduct_tax": "",
       "deduct": "",
       "actual": "",
       "account_head": "",
@@ -489,7 +490,8 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           for(int i=0;i<numCost;i++){
 
             itemDataCost.add({
-              "type": 'Nos',
+
+              "type": getitemListModel?.data?.response?.taxes?[i].category??'',
              // "name": getitemListModel?.data?.response?.taxes?[i].name??'',
               "actual": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "valuation": getitemListModel?.data?.response?.taxes?[i].category??'',
@@ -499,11 +501,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
               "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
               "amount": getitemListModel?.data?.response?.taxes?[i].baseTotal??''.toString(),
               "total": getitemListModel?.data?.response?.taxes?[i].total??''.toString(),
-
-
             });
-
-
           }
 
           _rowListCost.clear();
@@ -579,7 +577,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
         "total": total.text,
         "currency": currencyvalue,
         "items":itemData,
-      //  "taxes":itemDataCost,
+        "taxes":itemDataCost,
 
       }
     };
@@ -650,7 +648,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
       "data":{
 
         "name": itemListModel?.data?.response?[itemNumber].name ?? "",
-        "title":initialUnit,
+        "title": initialUnit,
         "supplier": unitId,
         "company": "QSS Mobile App",
         "posting_date": fromDate,
@@ -1564,7 +1562,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

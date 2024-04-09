@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
+import '../Items And Pricing/models/ItemUnit.dart';
 
 class AddPickListItem extends StatefulWidget {
 
@@ -18,7 +19,7 @@ class AddPickListItem extends StatefulWidget {
   final int? index;
 
 
-   AddPickListItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
+  AddPickListItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
   _AddPickListItem createState() => _AddPickListItem(this.itemData, this.index);
@@ -30,12 +31,13 @@ class _AddPickListItem extends State<AddPickListItem> {
   int? index;
   _AddPickListItem(this.itemData, this.index);
   late var quantityController = TextEditingController();
-  late var uomController = TextEditingController();
+  // late var uomController = TextEditingController();
   late var stockQty = TextEditingController();
+  late var stockUom = TextEditingController();
   late var parentQty = TextEditingController();
-  late var description = TextEditingController();
-  late var amount = TextEditingController();
-  late var rate = TextEditingController();
+  //late var description = TextEditingController();
+  //late var amount = TextEditingController();
+  //late var rate = TextEditingController();
   var itemNumber;
   String strToken = '';
   String strUserID = '';
@@ -52,6 +54,20 @@ class _AddPickListItem extends State<AddPickListItem> {
 
   var itemCodeListId = [
     'Item Code',
+  ];
+
+
+
+
+  ItemUnit? itemUnit;
+  String initialUom = 'UOM';
+  String uomId = '99';
+  var uomCodeName = [
+    'UOM',
+  ];
+
+  var uomCodeListId = [
+    '99',
   ];
   late var itemName = TextEditingController();
   @override
@@ -80,14 +96,18 @@ class _AddPickListItem extends State<AddPickListItem> {
       itemId=itemData[itemNumber]['item_code'];
       itemName.text=itemData[itemNumber]['item_name'];
       quantityController.text=itemData[itemNumber]['qty'].toString();
-      uomController.text=itemData[itemNumber]['uom'];
-      stockQty.text=itemData[itemNumber]['stockqty'];
-      parentQty.text=itemData[itemNumber]['pickedqty'];
+      // uomController.text=itemData[itemNumber]['uom'];
+      //stockQty.text=itemData[itemNumber]['stock_qty'];
+      parentQty.text=itemData[itemNumber]['picked_qty'];
+      stockUom.text=itemData[itemNumber]['stock_uom'];
+      initialUom=itemData[itemNumber]['uom'];
+
 
     }
 
 
     getItemCode();
+    getUnits();
     setState(() {});
   }
   Future<void> getItemCode() async {
@@ -123,6 +143,83 @@ class _AddPickListItem extends State<AddPickListItem> {
 
   }
 
+
+  Future<void> getUnits() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getUnits + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        itemUnit = ItemUnit.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < itemUnit!.data!.response!.length; i++) {
+            uomCodeName.add(itemUnit?.data?.response?[i].label ?? '');
+            uomCodeListId.add(itemUnit?.data?.response?[i].value ?? '');
+          }
+          //_isLoading = false;
+        });
+      } else {
+        setState(() {
+          // _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+
+
+
+
+  Future<void> gettingItemValues() async {
+    Dio dio = Dio();
+    Response response = await dio.get(
+      BaseURL.getItemsIds +
+          'sid=' +
+          strToken +
+          '&doctype=Item' +
+          '&name=' +
+          itemId,
+    );
+
+    // Check if the request was successful (status code 200)
+    if (response.statusCode == 200) {
+      // Parse the JSON data
+      Map<String, dynamic> responseData = response.data;
+
+      // Extract values from the response and assign them to variables
+      //  itemName.text = responseData['data']['response']['name'];
+      itemName.text = responseData['data']['response']['item_name'];
+      // conversionFactor.text = responseData['data']['response']['uoms'][0]
+      // ['conversion_factor']
+      //     .toString();
+      stockUom.text = responseData['data']['response']['stock_uom'];
+      initialUom = responseData['data']['response']['stock_uom'];
+
+      print(initialUom);
+
+      quantityController.text = '1';
+      setState(() {
+
+      });
+      // print(responseData['data']['response']['name']);
+      // Now, you can use these variables as needed
+      // print('Item Name:' itemName.text);
+      // print('UOM: $uom');
+      // print('Stock UOM: $stockUom');
+      // print('Conversion Factor: $conversionFactor');
+    } else {
+      // Handle the case where the request was not successful
+      print('Request failed with status code: ${response.statusCode}');
+    }
+
+  }
 
 
   @override
@@ -208,6 +305,8 @@ class _AddPickListItem extends State<AddPickListItem> {
                                   setState(() {
                                     itemName.text=initialItem;
                                   });
+                                  gettingItemValues();
+
                                 });
                               },
                               selectedItem: itemId,
@@ -248,14 +347,30 @@ class _AddPickListItem extends State<AddPickListItem> {
                               SizedBox(width: 10),
                               Expanded(
                                 child: Container(
-                                  height: 50,
-                                  child: TextField(
-                                    controller: uomController,
-                                    decoration: InputDecoration(
-                                        border: OutlineInputBorder(
-                                            borderSide: BorderSide(color: kBlackColor)
-                                        ),
-                                        labelText: 'UOM'),
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(3))),
+                                  margin: EdgeInsets.symmetric(horizontal: 0),
+                                  child: DropdownSearch<String>(
+                                    items: uomCodeName,
+                                    popupProps: PopupProps.menu(
+                                      showSearchBox: true,
+                                    ),
+                                    dropdownButtonProps: DropdownButtonProps(
+                                      color: Colors.black,
+                                    ),
+                                    dropdownDecoratorProps:
+                                    DropDownDecoratorProps(
+                                      textAlignVertical:
+                                      TextAlignVertical.center,
+                                    ),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        initialUom = value.toString();
+                                      });
+                                    },
+                                    selectedItem: initialUom,
                                   ),
                                 ),
                               ),
@@ -285,7 +400,8 @@ class _AddPickListItem extends State<AddPickListItem> {
                                 child: Container(
                                   height: 50,
                                   child: TextField(
-                                    controller: stockQty,
+                                    controller: stockUom,
+                                    readOnly: true,
                                     decoration: InputDecoration(
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide(color: kBlackColor)
@@ -329,11 +445,11 @@ class _AddPickListItem extends State<AddPickListItem> {
                                       (itemData[i]['item_code']=itemId);
                                       (itemData[i]['item_name']=itemName.text);
                                       (itemData[i]['qty']=quantityController.text);
-                                      (itemData[i]['uom']='Nos');
-                                      (itemData[i]['warehouse']='All Warehouses - QMA');
-                                      (itemData[i]['stockqty']=stockQty.text);
-                                      (itemData[i]['pickedqty']=parentQty.text);
-                                      (itemData[i]['stock_uom']='Nos');
+                                      (itemData[i]['uom']=initialUom);
+                                      (itemData[i]['warehouse']='');
+                                      (itemData[i]['stock_qty']=int.parse(quantityController.text));
+                                      (itemData[i]['picked_qty']=parentQty.text);
+                                      (itemData[i]['stock_uom']=stockUom.text);
                                       //  (itemData[i]['conversion_factor']=conversionFactor.text);
                                       (itemData[i]['conversion_factor']=0);
                                     }

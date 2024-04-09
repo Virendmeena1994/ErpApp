@@ -16,6 +16,7 @@ import '../../services/BaseURL.dart';
 import '../Stock Request/AddDeliveryNoteCharges.dart';
 import 'AddPaymentTerm.dart';
 import 'AddPurchaseOrderItem.dart';
+import 'models/ParentAccountListModel.dart';
 import 'models/PurchaseOrderItemDetailModel.dart';
 
 class CreatePurchaseInvoice extends StatefulWidget {
@@ -52,8 +53,15 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
   bool strAmmendStatus = false;
   bool strAdditionalCost=false;
   var itemNumber;
+  String initialDebitTo = 'Credit To';
+  String debitToId = '99';
+  var debitToList = [
+    'Debit To',
+  ];
 
-
+  var debitToListId = [
+    '99',
+  ];
 
   DateTime selectedDate = DateTime.now();
   var transactionDate;
@@ -74,17 +82,17 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
   String unitId = '99';
   ItemGroupModel? itemGroupModel;
 
-  var creditToListName = [
-    'Credit To',
+  var parentAcctListName = [
+    'Debit To',
   ];
 
-  var creditToListId = [
+  var parentAcctListId = [
     '99',
   ];
-  String initialcreditTo = 'Credit To';
-  String creditToId = '99';
 
-
+  String initialParentAcct = 'Credit To';
+  String ParentAcctId = '99';
+  ParentAccountListModel? shippingAccountModel;
 
 
 
@@ -406,7 +414,49 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
 
 
     getSuppliers();
+    getParentAcct();
     setState(() {});
+  }
+
+
+  Future<void> getParentAcct() async {
+    print(BaseURL.getShippingAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getShippingAccount+'sid='+strToken+'&filters=[["company","=","QSS Mobile App"],["account_type","=","Payable"]]',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        shippingAccountModel = ParentAccountListModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<shippingAccountModel!.data!.response!.length;i++){
+            parentAcctListName.add(shippingAccountModel?.data?.response?[i].label??'');
+            parentAcctListId.add(shippingAccountModel?.data?.response?[i].value??'');
+
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
   }
   Future<void> getItemId() async {
 
@@ -651,7 +701,7 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
         "supplier": unitId,
         "due_date": fromDate,
         "posting_date": fromDate,
-        "credit_to": "Creditors - QMA",
+        "credit_to": initialParentAcct,
         "items":itemData,
          "taxes":itemDataCost,
           "payment_schedule":itemPayment,
@@ -726,10 +776,15 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
       "user_id":strUserID,
       "data": {
         "name": purchaseInvoiceListModel?.data?.response?[itemNumber].name??"",
-        "supplier": purchaseInvoiceListModel?.data?.response?[itemNumber].supplier??"",
-        "transaction_date": fromDate,
+        "naming_series": "PINV-.YY.-",
         "company": "QSS Mobile App",
-       // "currency":initialCurrency,
+        "supplier": unitId,
+        "due_date": fromDate,
+        "posting_date": fromDate,
+        "credit_to": initialParentAcct,
+        "items":itemData,
+        "taxes":itemDataCost,
+        "payment_schedule":itemPayment,
 
       }
     };
@@ -1023,6 +1078,34 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                           ),
 
                           const SizedBox(height: 20.0),
+
+                          Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                BorderRadius.all(Radius.circular(3))),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: parentAcctListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialParentAcct = value.toString();
+                                });
+                              },
+                              selectedItem: initialParentAcct,
+                            ),
+                          ),
+
+                          const SizedBox(height: 20.0),
                           GestureDetector(
                             onTap: () {
                               _selectDate(context, 1);
@@ -1056,80 +1139,11 @@ class _CreatePurchaseInvoiceState extends State<CreatePurchaseInvoice> {
                               ),
                             ),
                           ),
-                          /*const SizedBox(height: 20.0),
-                          GestureDetector(
-                            onTap: () {
-                              _selectDate(context, 1);
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(right: 0),
-                              child: Container(
-                                height: 50,
-                                decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black38),
-                                    borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                                margin: EdgeInsets.symmetric(horizontal: 0),
-                                child: TextField(
-                                  enabled: false,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  decoration: InputDecoration(
-                                      prefixIcon: Icon(Icons.date_range,
-                                          color: kBlackColor),
-                                      border: OutlineInputBorder(
-                                          borderSide:
-                                          BorderSide(color: appColor)),
-                                      labelText: currentDate),
-                                ),
-                              ),
-                            ),
-                          ),*/
 
 
                           const SizedBox(height: 20.0),
 
-                         /* Container(
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius:
-                                BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownSearch<String>(
-                              items: creditToListName,
-                              popupProps: PopupProps.menu(
-                                showSearchBox: true,
-                              ),
-                              dropdownButtonProps: DropdownButtonProps(
-                                color: Colors.black,
-                              ),
-                              dropdownDecoratorProps: DropDownDecoratorProps(
-                                textAlignVertical: TextAlignVertical.center,
-                              ),
-                              onChanged: (value) {
-                                setState(() {
-                                  initialcreditTo = value.toString();
-                                  for(int i=0;i<creditToListName.length;i++){
-                                    if(initialcreditTo==creditToListName[i]){
-                                      creditToId=creditToListId[i];
-                                    }
-                                  }
-                                });
-                              },
-                              selectedItem: initialcreditTo,
-                            ),
-                          ),
 
-                          const SizedBox(height: 20.0),
-
-
-
-                          const SizedBox(height: 20.0),*/
                           Card(
                             elevation: 1,
                             //color: Colors.greenAccent[100],

@@ -1443,7 +1443,7 @@ class _CreateStockEntry extends State<CreateStockEntry> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

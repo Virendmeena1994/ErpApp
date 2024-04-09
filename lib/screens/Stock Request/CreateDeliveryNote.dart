@@ -1668,7 +1668,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

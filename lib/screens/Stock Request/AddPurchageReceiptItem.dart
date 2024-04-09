@@ -1,4 +1,6 @@
 
+import 'dart:ffi';
+
 import 'package:date_format/date_format.dart';
 import 'package:dio/dio.dart';
 import 'package:dropdown_search/dropdown_search.dart';
@@ -470,17 +472,15 @@ class _AddPurchaseReceiptItem extends State<AddPurchaseReceiptItem> {
 
                                   for (int i = 0; i < itemData.length; i++) {
                                     if(i==index){
-                                      (itemData[i]['name']='');
                                       (itemData[i]['item_code']=itemId);
                                       (itemData[i]['item_name']=itemName.text);
                                       (itemData[i]['qty']=quantityController.text);
-                                      (itemData[i]['basic_rate']='0');
                                       (itemData[i]['description']=description.text);
                                       (itemData[i]['amount']=amount.text);
                                       (itemData[i]['rate']=rate.text);
                                       (itemData[i]['uom']=initialUom);
                                       (itemData[i]['stock_uom']='Nos');
-                                      (itemData[i]['conversion_factor']=conversionFactor.text);
+                                      (itemData[i]['conversion_factor']=double.parse(conversionFactor.text));
                                     }
                                   }
 
