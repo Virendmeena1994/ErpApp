@@ -19,7 +19,7 @@ class AddPickListItem extends StatefulWidget {
   final int? index;
 
 
-   AddPickListItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
+  AddPickListItem({Key? key,required this.itemData, @required this.index}) : super(key: key);
 
   @override
   _AddPickListItem createState() => _AddPickListItem(this.itemData, this.index);
@@ -31,7 +31,7 @@ class _AddPickListItem extends State<AddPickListItem> {
   int? index;
   _AddPickListItem(this.itemData, this.index);
   late var quantityController = TextEditingController();
- // late var uomController = TextEditingController();
+  // late var uomController = TextEditingController();
   late var stockQty = TextEditingController();
   late var stockUom = TextEditingController();
   late var parentQty = TextEditingController();
@@ -98,7 +98,7 @@ class _AddPickListItem extends State<AddPickListItem> {
       quantityController.text=itemData[itemNumber]['qty'].toString();
       // uomController.text=itemData[itemNumber]['uom'];
       //stockQty.text=itemData[itemNumber]['stock_qty'];
-      parentQty.text=itemData[itemNumber]['picked_qty'].toString();
+      parentQty.text=itemData[itemNumber]['picked_qty'];
       stockUom.text=itemData[itemNumber]['stock_uom'];
       initialUom=itemData[itemNumber]['uom'];
 
@@ -447,7 +447,7 @@ class _AddPickListItem extends State<AddPickListItem> {
                                       (itemData[i]['qty']=quantityController.text);
                                       (itemData[i]['uom']=initialUom);
                                       (itemData[i]['warehouse']='');
-                                      (itemData[i]['stock_qty']=quantityController.text);
+                                      (itemData[i]['stock_qty']=int.parse(quantityController.text));
                                       (itemData[i]['picked_qty']=parentQty.text);
                                       (itemData[i]['stock_uom']=stockUom.text);
                                       //  (itemData[i]['conversion_factor']=conversionFactor.text);

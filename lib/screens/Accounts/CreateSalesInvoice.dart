@@ -74,8 +74,6 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
   String initialPriceListCurrency = 'Price List Currency';
   String priceListCurrencyId = '99';
 
-  String initialDebitTo = 'Debit To';
-  String debitToId = '99';
 
   bool checkTerms = false;
   bool _isLoading = true;
@@ -139,13 +137,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
   var priceListCurrencyNameId = [
     '99',
   ];
-  var debitToList = [
-    'Debit To',
-  ];
 
-  var debitToListId = [
-    '99',
-  ];
 
   CurrencyDropdownListModel? currencyDropdownListModel;
   PriceListDropdownModel? priceListDropdownModel;
@@ -270,6 +262,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
 
   void _addRowAddional() {
     itemDataCost.add({
+      "charge_type": "",
       "name": "",
       "sales_person": "",
       "account_currency": "",
@@ -352,7 +345,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
       "payment_term": "",
       "description": "",
       "schedule_date": "",
-      "invoice_portion": "",
+      "invoice_portion": 0,
       "payment_amount": "",
       // "rate": "",
       // "total": "",
@@ -367,7 +360,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
@@ -404,7 +397,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
@@ -506,8 +499,8 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setBool('editAddOn', false);
-            prefs.setBool('createAddOn', true);
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -535,7 +528,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
         /* if (status == 1) {
@@ -778,12 +771,8 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
               "due_date": getitemListModel?.data?.response?.paymentSchedule?[i].dueDate??'',
               "invoice_portion": getitemListModel?.data?.response?.paymentSchedule?[i].invoicePortion??'',
               "payment_amount":getitemListModel?.data?.response?.paymentSchedule?[i].paymentAmount??'',
-
             });
-
-
           }
-
           _rowListPayment.clear();
           setState(() {
             for (int i = 0; i < itemPayment.length; i++) {
@@ -993,7 +982,6 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
         "naming_series": "SINV-.YY.-",
         "company": "QSS Mobile App",
         "customer": itemId,
-       // "posting_date": fromDate,
         "posting_date": "2023-12-07",
         "currency": initialCurrency,
         "conversion_rate": converisonRate.text,
@@ -1006,9 +994,9 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
         "grand_total": grandTotal.text,
         "debit_to": initialParentAcct,
         "items":itemData,
-        //  "taxes":itemDataCost,
-        //  "payment_schedule":itemPayment,
-        // "sales_team":itemSales,
+        "taxes":itemDataCost,
+        "payment_schedule":itemPayment,
+        "sales_team":itemSales,
       }
 
     };
@@ -1243,7 +1231,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
     Dio dio = Dio();
     di.Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getPriceListDropdown + 'sid=' + strToken,
+      BaseURL.getPriceListDropdown + 'sid=' + strToken+'&filters=[["selling", "=", 1]]',
     );
     try {
       var resData = response.data['data'];
@@ -1632,98 +1620,9 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                               selectedItem: initialParentAcct,
                             ),
                           ),
-                         /* const SizedBox(height: 20.0),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialPriceListCurrency,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items:
-                                    priceListCurrencyName.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialPriceListCurrency = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < priceListCurrencyName.length;
-                                        i++) {
-                                      if (initialPriceListCurrency ==
-                                          priceListCurrencyName[i]) {
-                                        priceListCurrencyId =
-                                            priceListCurrencyNameId[i];
-                                      }
-                                    }
-                                    print(initialPriceListCurrency);
-                                    print(priceListCurrencyId);
-                                  });
-                                },
-                              ),
-                            ),
-                          ),*/
                           const SizedBox(height: 20.0),
-                         /* Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black38),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
-                            margin: EdgeInsets.symmetric(horizontal: 0),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                isExpanded: true,
-                                iconEnabledColor: Colors.white,
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: 16),
-                                dropdownColor: Colors.white,
-                                focusColor: Colors.black,
-                                value: initialDebitTo,
-                                icon: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.black,
-                                ),
-                                items: debitToList.map((String items) {
-                                  return DropdownMenuItem(
-                                      value: items, child: Text(items));
-                                }).toList(),
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    initialDebitTo = newValue ?? '';
 
-                                    for (int i = 0;
-                                        i < debitToList.length;
-                                        i++) {
-                                      if (initialDebitTo == debitToList[i]) {
-                                        debitToId = debitToListId[i];
-                                      }
-                                    }
-                                    print(initialDebitTo);
-                                    print(debitToId);
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20.0),*/
                           GestureDetector(
                             onTap: () {
                               _selectDate(context, 1);
@@ -2530,7 +2429,7 @@ class _CreateSalesInvoice extends State<CreateSalesInvoice> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

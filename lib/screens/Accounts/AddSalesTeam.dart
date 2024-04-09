@@ -365,7 +365,7 @@ class _AddSalesTeam extends State<AddSalesTeam> {
                           Container(
                             height: 50,
                             child: TextField(
-                              readOnly: true,
+                            //  readOnly: true,
                               controller: commissionrate,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
@@ -415,6 +415,7 @@ class _AddSalesTeam extends State<AddSalesTeam> {
                                     if(i==index){
                                       //(itemPayment[i]['name']='');
                                       (itemSales[i]['sales_person']=itemId);
+                                      (itemSales[i]['allocated_percentage']="100.0");
                                       //(itemSales[i]['sales_person']=salesperson.text);
                                       (itemSales[i]['contribution']=contribution.text);
                                       (itemSales[i]['commission_rate']=commissionrate.text);

@@ -331,6 +331,8 @@ class Taxes {
   String? accountHead;
   String? description;
   String? costCenter;
+  String? account_currency;
+  String? add_deduct_tax;
   double? rate;
   double? taxAmount;
   double? total;
@@ -341,6 +343,8 @@ class Taxes {
         this.accountHead,
         this.description,
         this.costCenter,
+        this.account_currency,
+        this.add_deduct_tax,
         this.rate,
         this.taxAmount,
         this.total});
@@ -351,6 +355,8 @@ class Taxes {
     accountHead = json['account_head'];
     description = json['description'];
     costCenter = json['cost_center'];
+    account_currency = json['account_currency'];
+    add_deduct_tax = json['add_deduct_tax'];
     rate = json['rate'];
     taxAmount = json['tax_amount'];
     total = json['total'];
@@ -363,6 +369,8 @@ class Taxes {
     data['account_head'] = this.accountHead;
     data['description'] = this.description;
     data['cost_center'] = this.costCenter;
+    data['account_currency'] = this.account_currency;
+    data['add_deduct_tax'] = this.add_deduct_tax;
     data['rate'] = this.rate;
     data['tax_amount'] = this.taxAmount;
     data['total'] = this.total;

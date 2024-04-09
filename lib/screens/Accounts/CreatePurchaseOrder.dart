@@ -200,7 +200,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
   void _addRowAddional() {
     itemDataCost.add({
-
+      "charge_type": "",
       "type": "",
       "valuation": "",
       "deduct": "",
@@ -216,7 +216,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -251,7 +251,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       for (int i = 0; i < itemDataCost.length; i++) {
         _rowListCost.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemDataCost[i]['type']))),
+          DataCell(Center(child: Text(itemDataCost[i]['charge_type']))),
           DataCell(Center(child: Text(itemDataCost[i]['account_head']))),
           DataCell(Center(child: Text(itemDataCost[i]['rate']))),
           DataCell(Center(child: Text(itemDataCost[i]['amount']))),
@@ -284,7 +284,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       "payment_term": "",
       "description": "",
       "schedule_date": "",
-      "invoice_portion": "",
+      "invoice_portion": 0,
       "payment_amount": "",
       // "rate": "",
       // "total": "",
@@ -299,7 +299,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
@@ -336,13 +336,13 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
           DataCell(Center(child: Text(itemPayment[i]['payment_term']))),
           DataCell(Center(child: Text(itemPayment[i]['description']))),
           DataCell(Center(child: Text(itemPayment[i]['schedule_date']))),
-          DataCell(Center(child: Text(itemPayment[i]['invoice_portion']))),
+          DataCell(Center(child: Text(itemPayment[i]['invoice_portion'].toString()))),
           DataCell(Center(child: Text(itemPayment[i]['payment_amount']))),
 
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setBool('editAddOn', false);
-            prefs.setBool('createAddOn', true);
+            prefs.setBool('editAddOn', true);
+            prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -597,11 +597,34 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
           for(int i=0;i<numCost;i++){
 
+
             itemDataCost.add({
+              "charge_type": "",
+              "type": "",
+              "valuation": "",
+              "deduct": "",
+              "add_deduct_tax": "",
+              "actual": "",
+              "account_head": "",
+              "rate": "",
+              "description": "",
+              "amount": "",
+              "total": "",
+            });
+
+
+
+
+
+
+
+            itemDataCost.add({
+              "charge_type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "type": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "name": getitemListModel?.data?.response?.taxes?[i].name??'',
+              "add_deduct_tax": getitemListModel?.data?.response?.taxes?[i].add_deduct_tax??'',
               "sales_person": "",
-              "account_currency": "",
+              "account_currency": getitemListModel?.data?.response?.taxes?[i].account_currency??'',
               "account_head": getitemListModel?.data?.response?.taxes?[i].accountHead??'',
               "description": getitemListModel?.data?.response?.taxes?[i].description??'',
               "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
@@ -874,10 +897,17 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
       "user_id":strUserID,
       "data": {
         "name": purchaseOrderListModel?.data?.response?[itemNumber].name??"",
-        "supplier": purchaseOrderListModel?.data?.response?[itemNumber].supplier??"",
-        "transaction_date": fromDate,
+        "naming_series": "PUR-ORD-.YYYY.-",
         "company": "QSS Mobile App",
-        "currency":initialCurrency,
+        "supplier": unitId,
+        "transaction_date": "2023-11-15 00:00:00",
+        "currency": initialCurrency,
+        "conversion_rate": converisonRate.text,
+        "status": "Draft",
+        "items":itemData,
+        "taxes":itemDataCost,
+        "payment_schedule":itemPayment,
+        // "sales_team":itemSales,
 
       }
     };
@@ -1887,7 +1917,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

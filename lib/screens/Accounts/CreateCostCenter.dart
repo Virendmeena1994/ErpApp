@@ -89,8 +89,7 @@ class _CreateCostCenter extends State<CreateCostCenter> {
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
       BaseURL.getCostCenter +
           'sid=' +
-          strToken +
-          '&filters=[["is_group", "=", 1],["company","=","QSS Mobile App"]]',
+          strToken + '&filters=[["is_group", "=", 1],["company","=","QSS Mobile App"]]',
     );
     try {
       var resData = response.data['data'];

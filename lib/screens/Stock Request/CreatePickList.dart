@@ -21,8 +21,8 @@ import '../../services/BaseURL.dart';
 import './Models/PickListModel.dart';
 
 class CreatePickList extends StatefulWidget {
-   final PickListModel? itemListModel;
-    final int? index;
+  final PickListModel? itemListModel;
+  final int? index;
 
   const CreatePickList(
       {Key? key, @required this.itemListModel, @required this.index})
@@ -37,7 +37,7 @@ class _CreatePickList extends State<CreatePickList> {
   PickListAddItemsModel? getitemListModel;
   int? index;
   _CreatePickList(this.itemListModel,this.index);
-  
+
 
 
   String initialUnit = 'Purpose';
@@ -136,7 +136,7 @@ class _CreatePickList extends State<CreatePickList> {
       "item_name": "",
       "qty": "",
       "warehouse": "",
-      "stock_qty": "",
+      "stock_qty": 0,
       "picked_qty": "",
       "uom": "",
       "stock_uom": "",
@@ -150,7 +150,7 @@ class _CreatePickList extends State<CreatePickList> {
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['warehouse']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['stock_qty']))),
+          DataCell(Center(child: Text(itemData[i]['stock_qty'].toString()))),
           DataCell(Center(child: Text(itemData[i]['picked_qty']))),
 
           DataCell(showEditIcon: true, onTap: () async {
@@ -186,7 +186,7 @@ class _CreatePickList extends State<CreatePickList> {
           DataCell(Center(child: Text(itemData[i]['item_code']))),
           DataCell(Center(child: Text(itemData[i]['warehouse']))),
           DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['stock_qty']))),
+          DataCell(Center(child: Text(itemData[i]['stock_qty'].toString()))),
           DataCell(Center(child: Text(itemData[i]['picked_qty']))),
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -212,7 +212,7 @@ class _CreatePickList extends State<CreatePickList> {
   @override
   void initState() {
     super.initState();
-     getStringValuesSF();
+    getStringValuesSF();
   }
 
   getStringValuesSF() async {
@@ -244,7 +244,7 @@ class _CreatePickList extends State<CreatePickList> {
         strSubmitStatus=true;
         strCancelStatus=false;
         strCreateStatus=false;
-        strEditStatus=false;
+        strEditStatus=true;
         strAmmendStatus=false;
       }
       else{
@@ -290,7 +290,7 @@ class _CreatePickList extends State<CreatePickList> {
               "item_name": getitemListModel?.data?.response?.locations?[i].itemName??'',
               "qty": getitemListModel?.data?.response?.locations?[i].qty.toString()??'',
               "warehouse": getitemListModel?.data?.response?.locations?[i].warehouse??'',
-              "stock_qty": getitemListModel?.data?.response?.locations?[i].stockQty.toString()??'',
+              "stock_qty": getitemListModel?.data?.response?.locations?[i].stockQty??'',
               "picked_qty":getitemListModel?.data?.response?.locations?[i].pickedQty.toString()??'',
               "uom": getitemListModel?.data?.response?.locations?[i].uom??'',
               "stock_uom": getitemListModel?.data?.response?.locations?[i].stockUom.toString()??'',
@@ -307,7 +307,7 @@ class _CreatePickList extends State<CreatePickList> {
                 DataCell(Center(child: Text(itemData[i]['item_code']))),
                 DataCell(Center(child: Text(itemData[i]['warehouse']))),
                 DataCell(Center(child: Text(itemData[i]['qty']))),
-                DataCell(Center(child: Text(itemData[i]['stock_qty']))),
+                DataCell(Center(child: Text(itemData[i]['stock_qty'].toString()))),
                 DataCell(Center(child: Text(itemData[i]['picked_qty']))),
                 DataCell(showEditIcon: true, onTap: () async {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -368,22 +368,9 @@ class _CreatePickList extends State<CreatePickList> {
       "data": {
         "company": "QSS Mobile App",
         "purpose": initialUnit,
-        //"parent_warehouse": parentWarehouse.text,
         "parent_warehouse": initialValue,
         "locations":itemData
-        /*"locations": [
-          {
-            "item_code": "60",
-            "item_name": "Device",
-            "warehouse": "All Warehouses - QMA",
-            "qty": 1.0,
-            "stock_qty": 1.0,
-            "picked_qty": 1.0,
-            "uom": "Nos",
-            "conversion_factor": 1.0,
-            "stock_uom": "Nos"
-          }
-        ]*/
+
       }
     };
 
@@ -453,7 +440,6 @@ class _CreatePickList extends State<CreatePickList> {
         "name": itemListModel?.data?.response?[itemNumber].name ?? "",
         "company": "QSS Mobile App",
         "purpose": initialUnit,
-        //"parent_warehouse": parentWarehouse.text,
         "parent_warehouse": initialValue,
         "locations":itemData
 
@@ -481,7 +467,7 @@ class _CreatePickList extends State<CreatePickList> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Receipt Updated',
+          msg: 'Pick List Updated',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -528,7 +514,7 @@ class _CreatePickList extends State<CreatePickList> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Receipt Deleted',
+          msg: 'List Deleted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -577,7 +563,7 @@ class _CreatePickList extends State<CreatePickList> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Submitted',
+          msg: 'List Submitted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -626,7 +612,7 @@ class _CreatePickList extends State<CreatePickList> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Cancelled',
+          msg: 'List Cancelled',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -667,11 +653,10 @@ class _CreatePickList extends State<CreatePickList> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
+        "title": initialUnit,
+        "supplier": unitId,
         "company": "QSS Mobile App",
-        "purpose": initialUnit,
-        //"parent_warehouse": parentWarehouse.text,
-        "parent_warehouse": initialValue,
-        "locations":itemData
+        "items":itemData,
         //  "taxes":itemDataCost,
 
       }
@@ -679,12 +664,12 @@ class _CreatePickList extends State<CreatePickList> {
     };
 
 
-    print(BaseURL.createPickList);
+    print(BaseURL.createPurchaseReceipt);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.createPickList,
+        BaseURL.createPurchaseReceipt,
         data:jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
@@ -701,7 +686,7 @@ class _CreatePickList extends State<CreatePickList> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Pick List Created',
+          msg: 'List Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -1077,7 +1062,7 @@ class _CreatePickList extends State<CreatePickList> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                            updateItem();
+                                          updateItem();
                                         });
                                       },
                                     ),

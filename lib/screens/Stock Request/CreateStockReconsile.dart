@@ -397,8 +397,6 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
     var body =  {
       "sid": strToken,
       "user_id":strUserID,
-      "sid": strToken,
-      "user_id": strUserID,
       "data":{
 
         "name": itemListModel?.data?.response?[itemNumber].name ?? "",
@@ -1020,7 +1018,7 @@ class _CreateStockReconsile extends State<CreateStockReconsile> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

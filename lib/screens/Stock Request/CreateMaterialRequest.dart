@@ -362,17 +362,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
         "schedule_date": fromDate,
         "company": "QSS Mobile App",
         "items":itemData
-       /* "items": [
-          {
-            "item_code": "60",
-            "schedule_date": "2024-01-03",
-            "description": "loren epsum",
-            "qty": 12.0,
-            "stock_uom": "Nos",
-            "uom": "Nos",
-            "conversion_factor": 1.0
-          }
-        ]*/
+
       }
     };
     print(BaseURL.createMaterialReq);
@@ -489,10 +479,11 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
       "user_id":strUserID,
       "data": {
         "name": itemListModel?.data?.response?[itemNumber].name??"",
-        "item_code": initialValue,
-        "manufacturer": initialUnit,
-      //  "manufacturer_part_no": partNumber.text,
-        "company": "QSS Mobile App"
+        "title": "",
+        "material_request_type": initialUnit,
+        "transaction_date": fromDate,
+        "schedule_date": fromDate,
+        "company": "QSS Mobile App",
       }
     };
     print(body);
@@ -1135,7 +1126,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

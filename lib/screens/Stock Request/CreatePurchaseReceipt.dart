@@ -110,7 +110,6 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
       "item_name": "",
       "qty": "",
       "rate": "",
-      "rejected": "",
       "amount": "",
       "description": "",
       "uom": "",
@@ -229,6 +228,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
       "type": "",
       "valuation": "",
+      "add_deduct_tax": "",
       "deduct": "",
       "actual": "",
       "account_head": "",
@@ -348,7 +348,6 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
 
     getCurrency();
     getSuppliers();
-
     setState(() {
 
     });
@@ -497,7 +496,8 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           for(int i=0;i<numCost;i++){
 
             itemDataCost.add({
-              "type": 'Nos',
+
+              "type": getitemListModel?.data?.response?.taxes?[i].category??'',
              // "name": getitemListModel?.data?.response?.taxes?[i].name??'',
               "actual": getitemListModel?.data?.response?.taxes?[i].chargeType??'',
               "valuation": getitemListModel?.data?.response?.taxes?[i].category??'',
@@ -507,11 +507,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
               "rate": getitemListModel?.data?.response?.taxes?[i].rate??''.toString(),
               "amount": getitemListModel?.data?.response?.taxes?[i].baseTotal??''.toString(),
               "total": getitemListModel?.data?.response?.taxes?[i].total??''.toString(),
-
-
             });
-
-
           }
 
           _rowListCost.clear();
@@ -618,7 +614,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
-        Navigator.of(context).pop();
+       // Navigator.of(context).pop();
       } else {
         Fluttertoast.showToast(
           msg: resData['message'],
@@ -658,7 +654,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
       "data":{
 
         "name": itemListModel?.data?.response?[itemNumber].name ?? "",
-        "title":initialUnit,
+        "title": initialUnit,
         "supplier": unitId,
         "company": "QSS Mobile App",
         "posting_date": fromDate,
@@ -1575,7 +1571,7 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          //  updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),

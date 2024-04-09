@@ -88,10 +88,10 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
     if(strEditAddOn==true){
 
       description.text=itemDataCost[itemNumber]['description'];
-      initialUnit=itemDataCost[itemNumber]['type'];
+      initialUnit=itemDataCost[itemNumber]['charge_type'];
      // accountHead.text=itemDataCost[itemNumber]['account_head'];
       initialParentAcct=itemDataCost[itemNumber]['account_head'];
-      rate.text=itemDataCost[itemNumber]['rate'];
+      rate.text=itemDataCost[itemNumber]['rate'].toString();
 
     }
 
@@ -304,7 +304,7 @@ class _AddDeliveryNoteCharges extends State<AddDeliveryNoteCharges> {
                                       (itemDataCost[i]['name']='');
                                       (itemDataCost[i]['sales_person']='');
                                       (itemDataCost[i]['account_currency']='INR');
-                                      (itemDataCost[i]['type']=initialUnit);
+                                      (itemDataCost[i]['charge_type']=initialUnit);
                                       (itemDataCost[i]['account_head']=initialParentAcct);
                                       (itemDataCost[i]['description']=description.text);
                                       (itemDataCost[i]['amount']='0');
