@@ -155,7 +155,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(140),
@@ -164,7 +164,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             width: 2),
                                                       ),
                                                       child: SvgPicture.asset(
-                                                        'assets/images/note.svg',
+                                                        'assets/images/warehouse.svg',
                                                         // semanticsLabel: 'My SVG Image',
                                                         height: 150,
                                                         width: 150,
@@ -226,7 +226,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(140),
@@ -235,7 +235,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/uom.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -304,7 +304,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(140),
@@ -313,7 +313,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             width: 2),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/item_attribute.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -376,7 +376,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(140),
@@ -385,7 +385,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/brand.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -451,7 +451,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(140),
@@ -460,7 +460,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/uom_conversion.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -519,7 +519,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                         BorderRadius
                                                             .circular(140),
@@ -598,7 +598,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                         BorderRadius
                                                             .circular(140),
@@ -670,7 +670,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                         BorderRadius
                                                             .circular(140),
@@ -745,7 +745,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                         BorderRadius
                                                             .circular(140),
@@ -817,7 +817,7 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                         BorderRadius
                                                             .circular(140),
