@@ -791,6 +791,4 @@ class _AccountScreen extends State<AccountScreen> {
       ),
     );
   }
-
-
 }

@@ -200,6 +200,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
 
   void _addRowAddional() {
     itemDataCost.add({
+      "category": "",
       "charge_type": "",
       "type": "",
       "valuation": "",
@@ -498,7 +499,7 @@ class _CreatePurchaseOrderState extends State<CreatePurchaseOrder> {
         strSubmitStatus=true;
         strCancelStatus=false;
         strCreateStatus=false;
-        strEditStatus=false;
+        strEditStatus=true;
         strAmmendStatus=false;
       }
       else{

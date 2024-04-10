@@ -263,7 +263,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -320,7 +320,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -382,7 +382,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -439,7 +439,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -505,7 +505,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -562,7 +562,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -624,7 +624,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -730,7 +730,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -788,7 +788,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -850,7 +850,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -907,7 +907,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -969,7 +969,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -1026,7 +1026,7 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -1089,11 +1089,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   crossAxisAlignment: CrossAxisAlignment.center,
                                                   children: [
+
                                                     Container(
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -1102,7 +1103,8 @@ class _HomeScreen extends State<HomeScreen> {
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
-                                                        )),
+                                                        )
+                                                    ),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
