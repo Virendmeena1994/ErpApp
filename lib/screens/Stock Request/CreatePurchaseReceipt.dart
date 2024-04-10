@@ -465,8 +465,11 @@ class _CreatePurchaseReceipt extends State<CreatePurchaseReceipt> {
                 DataCell(Center(child: Text(itemData[i]['item_code']))),
                 DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
               //  DataCell(Center(child: Text(itemData[i]['rejected']))),
-                DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
-                DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
+              //   DataCell(Center(child: Text(itemData[i]['rate'].toString()))),
+              //   DataCell(Center(child: Text(itemData[i]['amount'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['uom']))),
+                DataCell(Center(child: Text(itemData[i]['stock_uom']))),
+                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
                 DataCell(showEditIcon: true, onTap: () async {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setBool('editAddOn', true);
