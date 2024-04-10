@@ -134,12 +134,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/cost_center.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -192,12 +192,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/supplier.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -255,12 +255,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/supplier_group.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -312,12 +312,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/sales_order.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -435,7 +435,7 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius:
                                                         BorderRadius
                                                             .circular(140),
@@ -499,12 +499,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/sales_invoice.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -564,7 +564,7 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
@@ -621,7 +621,7 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
@@ -683,12 +683,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
                                                         child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
+                                                          'assets/images/customer.svg',
                                                           // semanticsLabel: 'My SVG Image',
                                                           height: 150,
                                                           width: 150,
@@ -740,20 +740,26 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.build_circle,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/customer_group.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                      // child: IconButton(
+                                                      //   icon: Icon(
+                                                      //     size: 35.0,
+                                                      //     Icons.build_circle,
+                                                      //     color: Colors.white,
+                                                      //   ),
+                                                      //   onPressed: () {
+                                                      //
+                                                      //   },
+                                                      // ),),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
