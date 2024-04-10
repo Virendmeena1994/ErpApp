@@ -138,16 +138,17 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
                                                       child: SvgPicture.asset(
-                                                        'assets/images/item_manufacture.svg',
+                                                        'assets/images/items.svg',
                                                         // semanticsLabel: 'My SVG Image',
-                                                        height: 120,
-                                                        width: 120,
-                                                      ),),
+                                                        height: 150,
+                                                        width: 150,
+                                                      )
+                                                   ),
 
 
                                                     SizedBox(
@@ -198,20 +199,17 @@ class _HomeScreen extends State<HomeScreen> {
                                                       height: 80,
                                                       width: 80,
                                                       decoration: BoxDecoration(
-                                                        color: appColor,
+                                                        color: Colors.white,
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.group,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/item_group.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
+                                                    ),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -269,16 +267,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.currency_rupee,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/price_list.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -330,16 +324,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.list_alt,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/item_price.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -396,16 +386,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.local_shipping,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/shipping_rule.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -457,16 +443,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.rule,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/price_rule.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -527,16 +509,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.alternate_email,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/item_alter.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -588,16 +566,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.build_circle,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/item_manufacture.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -654,16 +628,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.alternate_email,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/item_price.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -764,16 +734,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.request_quote,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/material_req.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -826,16 +792,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.transit_enterexit_outlined,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/stock_entry.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -892,16 +854,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.note,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -953,16 +911,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.receipt,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/p_receipt.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -1019,16 +973,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.wheelchair_pickup,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/pick_list.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -1080,16 +1030,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.route,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/delivery_trip.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -1151,16 +1097,12 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.alternate_email,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/stock_recon.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),

@@ -163,15 +163,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 25.0,
-                                                          Icons.warehouse,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
-                                                    ),
+                                                      child: SvgPicture.asset(
+                                                        'assets/images/note.svg',
+                                                        // semanticsLabel: 'My SVG Image',
+                                                        height: 150,
+                                                        width: 150,
+                                                      )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -237,14 +234,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 30.0,
-                                                          Icons.ac_unit_rounded,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -317,14 +312,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.local_shipping,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -391,14 +384,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.list_alt,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -468,14 +459,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.rule,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -538,14 +527,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.add_home_work_outlined,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -619,14 +606,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.directions_car,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -693,14 +678,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.manage_accounts,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -770,14 +753,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.precision_manufacturing_outlined,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -844,14 +825,12 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.contact_page,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,

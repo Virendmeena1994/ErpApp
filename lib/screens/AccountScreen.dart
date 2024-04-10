@@ -11,6 +11,7 @@ import 'package:erp_next_app/screens/Accounts/SupplierGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
 import 'package:erp_next_app/screens/Settings/UomConverionList.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import '../Helpers/constant.dart';
 import 'Accounts/AccountList.dart';
 
@@ -137,16 +138,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 25.0,
-                                                          Icons.warehouse,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -199,16 +196,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 30.0,
-                                                          Icons.ac_unit_rounded,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -266,16 +259,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.currency_rupee,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -327,16 +316,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.list_alt,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -458,14 +443,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.account_balance_outlined,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {},
-                                                      ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
                                                     ),
                                                     SizedBox(
                                                       height: 10,
@@ -520,16 +503,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.rule,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -589,16 +568,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.currency_rupee,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -650,16 +625,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.list_alt,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -716,16 +687,12 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          size: 35.0,
-                                                          Icons.alternate_email,
-                                                          color: Colors.white,
-                                                        ),
-                                                        onPressed: () {
-
-                                                        },
-                                                      ),),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
                                                     SizedBox(
                                                       height: 10,
                                                     ),
@@ -746,7 +713,7 @@ class _AccountScreen extends State<AccountScreen> {
                                         ),
                                       ),
 
-                                      SizedBox(width: 20,),
+                                      SizedBox(width: 20),
 
                                       Expanded(
                                         child: InkWell(
