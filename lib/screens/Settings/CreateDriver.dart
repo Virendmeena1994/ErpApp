@@ -567,19 +567,19 @@ class _CreateDriverState extends State<CreateDriver> {
 
                           const SizedBox(height: 20.0),
 
-                          Container(
-                            height: 50,
-                            child: TextField(
-                              //controller: Transpoter,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide:
-                                      BorderSide(color: kBlackColor)),
-                                  labelText: 'Name'),
-                            ),
-                          ),
-
-                          const SizedBox(height: 20.0),
+                          // Container(
+                          //   height: 50,
+                          //   child: TextField(
+                          //     //controller: Transpoter,
+                          //     decoration: InputDecoration(
+                          //         border: OutlineInputBorder(
+                          //             borderSide:
+                          //             BorderSide(color: kBlackColor)),
+                          //         labelText: 'Name'),
+                          //   ),
+                          // ),
+                          //
+                          // const SizedBox(height: 20.0),
 
 
 

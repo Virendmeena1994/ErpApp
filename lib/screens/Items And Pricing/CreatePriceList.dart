@@ -144,7 +144,7 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
               ),
             ).then((value) {
               setState(() {
-                updateList();
+                updateLists(i);
               });
             });
           }, Center(child: Text('Edit'))),
