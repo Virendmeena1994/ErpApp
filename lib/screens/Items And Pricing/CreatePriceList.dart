@@ -230,10 +230,8 @@ class _CreatePriceListScreen extends State<CreatePriceListScreen> {
                   prefs.setBool('createAddOn', false);
 
                   Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          AddCountry(itemData: itemData, index: i),
+                    context, MaterialPageRoute(
+                      builder: (context) => AddCountry(itemData: itemData, index: i),
                     ),
                   ).then((value) {
                     setState(() {

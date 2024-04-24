@@ -56,8 +56,12 @@ class BaseURL {
   static var getVehicles = "$_baseUrl/erp_mobile_api.hook.api.get_vehicle_dropdown?";
  // static var getCostCenter = "$_baseUrl/erp_mobile_api.hook.api.get_cost_centre_dropdown?";
   static var getShippingAccount = "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
-  static var createShippingRule =
-      "$_baseUrl/erp_mobile_api.hook.shipping_rule.create_shipping_rule";
+  static var getBankAccount = "$_baseUrl/erp_mobile_api.hook.api.get_bank_account_dropdown?";
+  static var getPartyType = "$_baseUrl/erp_mobile_api.hook.api.get_party_type_dropdown?";
+
+
+
+  static var createShippingRule = "$_baseUrl/erp_mobile_api.hook.shipping_rule.create_shipping_rule";
   static var updateShippingRule =
       "$_baseUrl/erp_mobile_api.hook.shipping_rule.update_shipping_rule";
   static var createPriceRule =
@@ -80,10 +84,16 @@ class BaseURL {
       "$_baseUrl/erp_mobile_api.hook.material_request.create_material_request";
   static var updateMaterialReq =
       "$_baseUrl/erp_mobile_api.hook.material_request.update_material_request";
-  static var createStockEntry =
-      "$_baseUrl/erp_mobile_api.hook.stock_entry.create_stock_entry";
-  static var updateStockEntry =
-      "$_baseUrl/erp_mobile_api.hook.stock_entry.update_stock_entry";
+  static var createStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.create_stock_entry";
+  static var createJournalEntryTemplate = "$_baseUrl/erp_mobile_api.hook.journal_entry_template.create_journal_entry_template";
+  static var updateJournalEntryTemplate = "$_baseUrl/erp_mobile_api.hook.journal_entry_template.update_journal_entry_template";
+  static var createModePayment = "$_baseUrl/erp_mobile_api.hook.mode_of_payment.create_mode_of_payment";
+  static var updateModePayment = "$_baseUrl/erp_mobile_api.hook.mode_of_payment.update_mode_of_payment";
+  static var createBank = "$_baseUrl/erp_mobile_api.hook.bank.create_bank";
+  static var updateBank = "$_baseUrl/erp_mobile_api.hook.bank.update_bank";
+  static var createTaxCategory = "$_baseUrl/erp_mobile_api.hook.tax_category.create_tax_category";
+  static var updateTaxCategory = "$_baseUrl/erp_mobile_api.hook.tax_category.update_tax_category";
+  static var updateStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.update_stock_entry";
   static var createDeliveryNote =
       "$_baseUrl/erp_mobile_api.hook.delivery_note.create_delivery_note";
   static var updateDeliveryNote =

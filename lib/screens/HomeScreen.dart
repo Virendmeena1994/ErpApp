@@ -11,6 +11,7 @@ import 'package:erp_next_app/screens/Stock%20Request/PIckList.dart';
 import 'package:erp_next_app/screens/Stock%20Request/PurchaseReceiptList.dart';
 import 'package:erp_next_app/screens/Stock%20Request/ShowMaterialRequest.dart';
 import 'package:erp_next_app/screens/Stock%20Request/StockReconsileList.dart';
+import 'package:erp_next_app/screens/Transactions/JournalEntryList.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -628,11 +629,14 @@ class _HomeScreen extends State<HomeScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/item_price.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(
+                                                          padding: EdgeInsets.all(20),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/product_bundle.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )),
                                                     SizedBox(
                                                       height: 10,
@@ -767,6 +771,7 @@ class _HomeScreen extends State<HomeScreen> {
                                         child: InkWell(
                                           onTap: (){
                                             Navigator.push(context,MaterialPageRoute(builder: (context) => ShowEntryStock()));
+                                           // Navigator.push(context,MaterialPageRoute(builder: (context) => JournalEntryList()));
                                           },
                                           child: Material(
                                             elevation: 3,

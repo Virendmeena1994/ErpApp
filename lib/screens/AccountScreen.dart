@@ -10,6 +10,14 @@ import 'package:erp_next_app/screens/Accounts/SalesPartnerList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierGroupList.dart';
 import 'package:erp_next_app/screens/Accounts/SupplierList.dart';
 import 'package:erp_next_app/screens/Settings/UomConverionList.dart';
+import 'package:erp_next_app/screens/Transactions/BankList.dart';
+import 'package:erp_next_app/screens/Transactions/ClosingVoucherList.dart';
+import 'package:erp_next_app/screens/Transactions/JournalEntryList.dart';
+import 'package:erp_next_app/screens/Transactions/JournalEntryTemplateList.dart';
+import 'package:erp_next_app/screens/Transactions/ModePaymentList.dart';
+import 'package:erp_next_app/screens/Transactions/PaymentEntryList.dart';
+import 'package:erp_next_app/screens/Transactions/TaxCategoryList.dart';
+import 'package:erp_next_app/screens/Transactions/TaxWithholdCategoryList.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import '../Helpers/constant.dart';
@@ -437,11 +445,9 @@ class _AccountScreen extends State<AccountScreen> {
                                                       decoration: BoxDecoration(
                                                         color: Colors.white,
                                                         borderRadius:
-                                                        BorderRadius
-                                                            .circular(140),
+                                                        BorderRadius.circular(140),
                                                         border: Border.all(
-                                                            color: Colors.white,
-                                                            width: 4),
+                                                            color: Colors.white, width: 4),
                                                       ),
                                                         child: SvgPicture.asset(
                                                           'assets/images/note.svg',
@@ -568,11 +574,13 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 2),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(padding:EdgeInsets.all(25),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/purchase_order.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )),
                                                     SizedBox(
                                                       height: 10,
@@ -625,11 +633,13 @@ class _AccountScreen extends State<AccountScreen> {
                                                         borderRadius: BorderRadius.circular(140),
                                                         border: Border.all(color: Colors.white, width: 4),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(padding:EdgeInsets.all(25),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/purchase_invoice.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )),
                                                     SizedBox(
                                                       height: 10,
@@ -779,6 +789,596 @@ class _AccountScreen extends State<AccountScreen> {
                                           ),
                                         ),
                                       ),
+                                    ],
+                                  )
+                              ),
+
+                            ],
+                          )
+                        ],
+                      ),
+                    ),
+
+
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 20.0,left: 20,right: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(10))
+                ),
+
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20.0,left: 30),
+                      child: Text(
+                        "Transactions",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                          fontFamily: 'Roboto',
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5,left: 20,right: 20,bottom: 20),
+                      child:  Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Column(
+                            children: [
+
+                              Padding(
+                                  padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => JournalEntryList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 2),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/material_req.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Journal Entry',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+
+                                      SizedBox(width: 20,),
+
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                              Navigator.push(context,MaterialPageRoute(builder: (context) => JournalEntryTemplateList()));
+                                            // Navigator.push(context,MaterialPageRoute(builder: (context) => JournalEntryList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 4),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/stock_entry.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Entry Template',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                              ),
+                              Padding(
+                                  padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            //  Navigator.push(context,MaterialPageRoute(builder: (context) => DeliveryNoteList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 2),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/note.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Payment Term',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                      SizedBox(width: 20,),
+
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ModePaymentList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 4),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/p_receipt.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Mode of Payment',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                              ),
+                              Padding(
+                                  padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                             Navigator.push(context,MaterialPageRoute(builder: (context) => PaymentEntryList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 2),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/pick_list.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Payment Entry',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                      SizedBox(width: 20,),
+
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                              Navigator.push(context,MaterialPageRoute(builder: (context) => BankList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 4),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/delivery_trip.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Bank',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+
+
+                                    ],
+                                  )
+                              ),
+
+                              Padding(
+                                  padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => TaxCategoryList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 2),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/pick_list.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Tax Category',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                      SizedBox(width: 20),
+
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => TaxWithholdCategoryList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 4),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/delivery_trip.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Withholding Category',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                              ),
+                              Padding(
+                                  padding: EdgeInsets.only(left: 15, top: 10, right: 15,bottom: 0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: (){
+                                            Navigator.push(context,MaterialPageRoute(builder: (context) => ClosingVoucherList()));
+                                          },
+                                          child: Material(
+                                            elevation: 3,
+                                            child: Container(
+                                                height: 150,
+                                                width: 150,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: kBgColor,
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(12.0),
+                                                  ),
+                                                ),
+                                                child:Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+
+                                                    Container(
+                                                        height: 80,
+                                                        width: 80,
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius: BorderRadius.circular(140),
+                                                          border: Border.all(color: Colors.white, width: 2),
+                                                        ),
+                                                        child: SvgPicture.asset(
+                                                          'assets/images/stock_recon.svg',
+                                                          // semanticsLabel: 'My SVG Image',
+                                                          height: 150,
+                                                          width: 150,
+                                                        )
+                                                    ),
+                                                    SizedBox(
+                                                      height: 10,
+                                                    ),
+                                                    Container(
+                                                      child: Text('Closing Voucher',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontFamily: 'Roboto'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
                                     ],
                                   )
                               ),

@@ -12,7 +12,7 @@ class APIService{
 
    var params = '[\"' + parameters.join('", "') + '\"]';
   // print(params);
-  // print(BaseURL.getItems+'sid='+strToken+'&user_id='+strUserName+'&doctype='+formName+'&fields='+params+'&page_size=1000&order_by=name desc');
+  print(BaseURL.getItems+'sid='+strToken+'&user_id='+strUserName+'&doctype='+formName+'&fields='+params+'&page_size=1000&order_by=name desc');
     Dio dio = Dio();
 
     Response response = await dio.post(BaseURL.getItems+'sid='+strToken+'&user_id='+strUserName+'&doctype='+formName+'&fields='+params+'&page_size=1000&order_by=name desc');

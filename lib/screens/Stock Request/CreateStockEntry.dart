@@ -278,7 +278,7 @@ class _CreateStockEntry extends State<CreateStockEntry> {
         strSubmitStatus=true;
         strCancelStatus=false;
         strCreateStatus=false;
-        strEditStatus=false;
+        strEditStatus=true;
         strAmmendStatus=false;
       }
       else{
@@ -1184,6 +1184,7 @@ class _CreateStockEntry extends State<CreateStockEntry> {
 
                                                 setState(() {
                                                   _rowList.removeLast();
+                                                  itemData.removeLast();
                                                 });
 
                                               },
@@ -1366,6 +1367,7 @@ class _CreateStockEntry extends State<CreateStockEntry> {
 
                                                 setState(() {
                                                   _rowListCost.removeLast();
+                                                  itemDataCost.removeLast();
                                                 });
 
                                               },
