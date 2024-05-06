@@ -205,4 +205,33 @@ class BaseURL {
 
   static var createUOMConversion = "$_baseUrl/erp_mobile_api.hook.uom_conversion_factor.create_uom_conversion_factor";
   static var updateUOMConversion ="$_baseUrl/erp_mobile_api.hook.uom_conversion_factor.update_uom_conversion_factor";
+
+  static var getFiscalYear="$_baseUrl/erp_mobile_api.hook.api.get_fiscal_year_dropdown?";
+  static var getBank="$_baseUrl/erp_mobile_api.hook.api.get_bank_dropdown?";
+  static var getProject="$_baseUrl/erp_mobile_api.hook.api.get_project_dropdown?";
+  static var createPaymentTerm = "$_baseUrl/erp_mobile_api.hook.payment_term.create_payment_term";
+  static var updatePaymentTerm = "$_baseUrl/erp_mobile_api.hook.payment_term.update_payment_term";
+  static var getModeofPayment="$_baseUrl/erp_mobile_api.hook.api.get_mode_of_payment_dropdown?";
+
+  static var createAccountingDimension = "$_baseUrl/erp_mobile_api.hook.accounting_dimesion.create_dimension";
+  static var updateAccountingDimension = "$_baseUrl/erp_mobile_api.hook.accounting_dimesion.update_account_dimension";
+
+  static var createAccountingPeriod = "$_baseUrl/erp_mobile_api.hook.accounting_period.create_accounting_period";
+  static var updateAccountingPeriod = "$_baseUrl/erp_mobile_api.hook.accounting_period.update_accounting_period";
+
+  static var createBankAccount = "$_baseUrl/erp_mobile_api.hook.bank_account.create_bank_account";
+  static var updateBankAccount = "$_baseUrl/erp_mobile_api.hook.bank_account.update_bank_account";
+
+  static var createMonthlyDistribution = "$_baseUrl/erp_mobile_api.hook.montly_distribution.create_monthly_distribution";
+  static var updateMonthlyDistribution = "$_baseUrl/erp_mobile_api.hook.montly_distribution.update_monthly_distribution";
+
+  static var createSalesTaxesChargesTemplate ="$_baseUrl/erp_mobile_api.hook.sales_tax_and_charges.create_sales_tax_and_charges";
+  static var updateSalesTaxesChargesTemplate = "$_baseUrl/erp_mobile_api.hook.sales_tax_and_charges.update_sales_tax_and_charges";
+
+  static var createPurchaseTaxesChargesTemplate ="$_baseUrl/erp_mobile_api.hook.purchase_tax_and_charges.create_purchase_tax_and_charges";
+  static var updatePurchaseTaxesChargesTemplate = "$_baseUrl/erp_mobile_api.hook.purchase_tax_and_charges.update_purchase_tax_and_charges";
+
+  static var createItemTaxTemplate ="$_baseUrl/erp_mobile_api.hook.item_tax_template.create_item_tax_template";
+  static var updateItemTaxTemplate = "$_baseUrl/erp_mobile_api.hook.item_tax_template.update_item_tax_template";
+
 }
