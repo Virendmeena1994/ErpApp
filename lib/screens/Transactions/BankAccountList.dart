@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Helpers/constant.dart';
 import '../../helpers/APIService.dart';
 import 'CreateBankAccount.dart';
+import 'Model/BankAccountListModel.dart';
 import 'Model/BankAccountModel.dart';
 
 class BankAccountList extends StatefulWidget {
@@ -21,7 +22,7 @@ class BankAccountList extends StatefulWidget {
 
 class _BankAccountListState extends State<BankAccountList> {
 
-  BankAccountModel? bankAccountModel;
+  BankAccountListModel? bankAccountModel;
   bool _isLoading = true;
   bool itemNotFound = false;
   String strToken='';
@@ -67,7 +68,7 @@ class _BankAccountListState extends State<BankAccountList> {
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        bankAccountModel = BankAccountModel.fromJson(response.data);
+        bankAccountModel = BankAccountListModel.fromJson(response.data);
         setState(() {
           setState(() {
             print(bankAccountModel?.data?.response?.length);
@@ -119,7 +120,7 @@ class _BankAccountListState extends State<BankAccountList> {
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        bankAccountModel = BankAccountModel.fromJson(response.data);
+        bankAccountModel = BankAccountListModel.fromJson(response.data);
         setState(() {
           setState(() {
             print(bankAccountModel?.data?.response?.length);

@@ -14,12 +14,13 @@ import '../../Helpers/constant.dart';
 import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import '../Accounts/models/ParentAccountListModel.dart';
+import 'Model/BankAccountListModel.dart';
 import 'Model/BankAccountModel.dart';
 
 
 
 class CreateBankAccount extends StatefulWidget {
-  final BankAccountModel? bankAccountModel;
+  final BankAccountListModel? bankAccountModel;
   final int? index;
   const CreateBankAccount({super.key,@required this.bankAccountModel,@required this.index});
 
@@ -28,7 +29,7 @@ class CreateBankAccount extends StatefulWidget {
 }
 
 class _CreateBankAccountState extends State<CreateBankAccount> {
-  BankAccountModel? bankAccountModel;
+  BankAccountListModel? bankAccountModel;
   int? index;
   _CreateBankAccountState(this.bankAccountModel, this.index);
 
