@@ -1209,7 +1209,8 @@ class _CreatePickList extends State<CreatePickList> {
                 ),
               ),
             ],
-          )),
+          )
+      ),
     );
   }
 }

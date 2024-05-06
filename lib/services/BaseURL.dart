@@ -56,8 +56,12 @@ class BaseURL {
   static var getVehicles = "$_baseUrl/erp_mobile_api.hook.api.get_vehicle_dropdown?";
  // static var getCostCenter = "$_baseUrl/erp_mobile_api.hook.api.get_cost_centre_dropdown?";
   static var getShippingAccount = "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
-  static var createShippingRule =
-      "$_baseUrl/erp_mobile_api.hook.shipping_rule.create_shipping_rule";
+  static var getBankAccount = "$_baseUrl/erp_mobile_api.hook.api.get_bank_account_dropdown?";
+  static var getPartyType = "$_baseUrl/erp_mobile_api.hook.api.get_party_type_dropdown?";
+
+
+
+  static var createShippingRule = "$_baseUrl/erp_mobile_api.hook.shipping_rule.create_shipping_rule";
   static var updateShippingRule =
       "$_baseUrl/erp_mobile_api.hook.shipping_rule.update_shipping_rule";
   static var createPriceRule =
@@ -80,10 +84,16 @@ class BaseURL {
       "$_baseUrl/erp_mobile_api.hook.material_request.create_material_request";
   static var updateMaterialReq =
       "$_baseUrl/erp_mobile_api.hook.material_request.update_material_request";
-  static var createStockEntry =
-      "$_baseUrl/erp_mobile_api.hook.stock_entry.create_stock_entry";
-  static var updateStockEntry =
-      "$_baseUrl/erp_mobile_api.hook.stock_entry.update_stock_entry";
+  static var createStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.create_stock_entry";
+  static var createJournalEntryTemplate = "$_baseUrl/erp_mobile_api.hook.journal_entry_template.create_journal_entry_template";
+  static var updateJournalEntryTemplate = "$_baseUrl/erp_mobile_api.hook.journal_entry_template.update_journal_entry_template";
+  static var createModePayment = "$_baseUrl/erp_mobile_api.hook.mode_of_payment.create_mode_of_payment";
+  static var updateModePayment = "$_baseUrl/erp_mobile_api.hook.mode_of_payment.update_mode_of_payment";
+  static var createBank = "$_baseUrl/erp_mobile_api.hook.bank.create_bank";
+  static var updateBank = "$_baseUrl/erp_mobile_api.hook.bank.update_bank";
+  static var createTaxCategory = "$_baseUrl/erp_mobile_api.hook.tax_category.create_tax_category";
+  static var updateTaxCategory = "$_baseUrl/erp_mobile_api.hook.tax_category.update_tax_category";
+  static var updateStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.update_stock_entry";
   static var createDeliveryNote =
       "$_baseUrl/erp_mobile_api.hook.delivery_note.create_delivery_note";
   static var updateDeliveryNote =
@@ -206,32 +216,9 @@ class BaseURL {
   static var createUOMConversion = "$_baseUrl/erp_mobile_api.hook.uom_conversion_factor.create_uom_conversion_factor";
   static var updateUOMConversion ="$_baseUrl/erp_mobile_api.hook.uom_conversion_factor.update_uom_conversion_factor";
 
-  static var getFiscalYear="$_baseUrl/erp_mobile_api.hook.api.get_fiscal_year_dropdown?";
-  static var getBank="$_baseUrl/erp_mobile_api.hook.api.get_bank_dropdown?";
-  static var getProject="$_baseUrl/erp_mobile_api.hook.api.get_project_dropdown?";
-  static var createPaymentTerm = "$_baseUrl/erp_mobile_api.hook.payment_term.create_payment_term";
-  static var updatePaymentTerm = "$_baseUrl/erp_mobile_api.hook.payment_term.update_payment_term";
-  static var getModeofPayment="$_baseUrl/erp_mobile_api.hook.api.get_mode_of_payment_dropdown?";
+  static var createClosingVoucher = "$_baseUrl/erp_mobile_api.hook.period_closing_voucher.create_period_closing_voucher";
+  static var updateClosingVoucher ="$_baseUrl/erp_mobile_api.hook.period_closing_voucher.update_period_closing_voucher";
 
-  static var createAccountingDimension = "$_baseUrl/erp_mobile_api.hook.accounting_dimesion.create_dimension";
-  static var updateAccountingDimension = "$_baseUrl/erp_mobile_api.hook.accounting_dimesion.update_account_dimension";
-
-  static var createAccountingPeriod = "$_baseUrl/erp_mobile_api.hook.accounting_period.create_accounting_period";
-  static var updateAccountingPeriod = "$_baseUrl/erp_mobile_api.hook.accounting_period.update_accounting_period";
-
-  static var createBankAccount = "$_baseUrl/erp_mobile_api.hook.bank_account.create_bank_account";
-  static var updateBankAccount = "$_baseUrl/erp_mobile_api.hook.bank_account.update_bank_account";
-
-  static var createMonthlyDistribution = "$_baseUrl/erp_mobile_api.hook.montly_distribution.create_monthly_distribution";
-  static var updateMonthlyDistribution = "$_baseUrl/erp_mobile_api.hook.montly_distribution.update_monthly_distribution";
-
-  static var createSalesTaxesChargesTemplate ="$_baseUrl/erp_mobile_api.hook.sales_tax_and_charges.create_sales_tax_and_charges";
-  static var updateSalesTaxesChargesTemplate = "$_baseUrl/erp_mobile_api.hook.sales_tax_and_charges.update_sales_tax_and_charges";
-
-  static var createPurchaseTaxesChargesTemplate ="$_baseUrl/erp_mobile_api.hook.purchase_tax_and_charges.create_purchase_tax_and_charges";
-  static var updatePurchaseTaxesChargesTemplate = "$_baseUrl/erp_mobile_api.hook.purchase_tax_and_charges.update_purchase_tax_and_charges";
-
-  static var createItemTaxTemplate ="$_baseUrl/erp_mobile_api.hook.item_tax_template.create_item_tax_template";
-  static var updateItemTaxTemplate = "$_baseUrl/erp_mobile_api.hook.item_tax_template.update_item_tax_template";
-
+  static var createTaxWithHolding = "$_baseUrl/erp_mobile_api.hook.tax_witholding_category.create_tax_witholding_category";
+  static var updateTaxWithHolding ="$_baseUrl/erp_mobile_api.hook.tax_witholding_category.update_tax_witholding_category";
 }

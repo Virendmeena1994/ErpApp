@@ -184,7 +184,7 @@ class _CreateMaterialRequest extends State<CreateMaterialRequest> {
         strSubmitStatus=true;
         strCancelStatus=false;
         strCreateStatus=false;
-        strEditStatus=false;
+        strEditStatus=true;
         strAmmendStatus=false;
       }
       else{

@@ -252,7 +252,7 @@ class _CreateDeliverytrip extends State<CreateDeliverytrip> {
         strSubmitStatus=true;
         strCancelStatus=false;
         strCreateStatus=false;
-        strEditStatus=false;
+        strEditStatus=true;
         strAmmendStatus=false;
       }
       else{

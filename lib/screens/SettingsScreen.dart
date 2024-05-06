@@ -527,11 +527,13 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(padding:EdgeInsets.all(25),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/address.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )
                                                     ),
                                                     SizedBox(
@@ -606,11 +608,13 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(padding:EdgeInsets.all(25),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/vehicle.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )
                                                     ),
                                                     SizedBox(
@@ -678,11 +682,13 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(padding: EdgeInsets.all(20),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/driver.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )
                                                     ),
                                                     SizedBox(
@@ -825,11 +831,13 @@ class _SettingsScreen extends State<SettingsScreen> {
                                                             color: Colors.white,
                                                             width: 4),
                                                       ),
-                                                        child: SvgPicture.asset(
-                                                          'assets/images/note.svg',
-                                                          // semanticsLabel: 'My SVG Image',
-                                                          height: 150,
-                                                          width: 150,
+                                                        child: Padding(padding:EdgeInsets.all(20),
+                                                          child: SvgPicture.asset(
+                                                            'assets/images/contact.svg',
+                                                            // semanticsLabel: 'My SVG Image',
+                                                            height: 150,
+                                                            width: 150,
+                                                          ),
                                                         )
                                                     ),
                                                     SizedBox(

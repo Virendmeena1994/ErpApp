@@ -329,7 +329,7 @@ class _CreateDeliveryNote extends State<CreateDeliveryNote> {
         strSubmitStatus=true;
         strCancelStatus=false;
         strCreateStatus=false;
-        strEditStatus=false;
+        strEditStatus=true;
         strAmmendStatus=false;
       }
       else{
