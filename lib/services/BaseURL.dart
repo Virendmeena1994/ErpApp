@@ -215,4 +215,10 @@ class BaseURL {
 
   static var createUOMConversion = "$_baseUrl/erp_mobile_api.hook.uom_conversion_factor.create_uom_conversion_factor";
   static var updateUOMConversion ="$_baseUrl/erp_mobile_api.hook.uom_conversion_factor.update_uom_conversion_factor";
+
+  static var createClosingVoucher = "$_baseUrl/erp_mobile_api.hook.period_closing_voucher.create_period_closing_voucher";
+  static var updateClosingVoucher ="$_baseUrl/erp_mobile_api.hook.period_closing_voucher.update_period_closing_voucher";
+
+  static var createTaxWithHolding = "$_baseUrl/erp_mobile_api.hook.tax_witholding_category.create_tax_witholding_category";
+  static var updateTaxWithHolding ="$_baseUrl/erp_mobile_api.hook.tax_witholding_category.update_tax_witholding_category";
 }

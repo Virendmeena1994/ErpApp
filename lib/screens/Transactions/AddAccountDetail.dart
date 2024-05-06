@@ -60,16 +60,13 @@ class _AddAccountDetail extends State<AddAccountDetail> {
     strEditAddOn = prefs.getBool('editAddOn')??false;
     strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     itemNumber = index?.toInt() ?? 0;
-    /*if(strEditAddOn==true){
-      expenseAccount.text=itemDataCost[itemNumber]['expense_account'];
-      currency.text=itemDataCost[itemNumber]['account_currency'];
-      exchangeRate.text=itemDataCost[itemNumber]['exchange_rate'];
-      description.text=itemDataCost[itemNumber]['description'];
-      amount.text=itemDataCost[itemNumber]['amount'];
+    if(strEditAddOn==true){
+      initialAccount=itemDataCost[itemNumber]['account'];
+
     }
 
 
-    getAccount();*/
+    getAccount();
     setState(() {});
   }
   Future<void> getAccount() async {
@@ -216,7 +213,7 @@ class _AddAccountDetail extends State<AddAccountDetail> {
 
                                   for (int i = 0; i < itemDataCost.length; i++) {
                                     if(i==index){
-                                      (itemDataCost[i]['company']='');
+                                      (itemDataCost[i]['company']='QSS Mobile App');
                                       (itemDataCost[i]['account']=initialAccount);
 
 

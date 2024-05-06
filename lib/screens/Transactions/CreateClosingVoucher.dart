@@ -8,6 +8,7 @@ import 'package:erp_next_app/screens/Stock%20Request/AddItemMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart';
 import 'package:erp_next_app/screens/Stock%20Request/Models/StockEntryItemModel.dart';
 import 'package:erp_next_app/screens/Transactions/AddJournalEntry.dart';
+import 'package:erp_next_app/screens/Transactions/Model/ClosingVoucherListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -16,13 +17,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Accounts/models/ParentAccountListModel.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 import '../Stock Request/Models/StockEntryModel.dart';
 
 
 class CreateClosingVoucher extends StatefulWidget {
 
-  final StockEntryModel? itemListModel;
+  final ClosingVoucherListModel? itemListModel;
   final int? index;
   const CreateClosingVoucher({Key? key,@required this.itemListModel, @required this.index}) : super(key: key);
 
@@ -32,7 +34,7 @@ class CreateClosingVoucher extends StatefulWidget {
 
 class _CreateClosingVoucher extends State<CreateClosingVoucher> {
 
-  StockEntryModel? itemListModel;
+  ClosingVoucherListModel? itemListModel;
   int? index;
   _CreateClosingVoucher(this.itemListModel, this.index);
 
@@ -45,13 +47,15 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
   String strLoginId = "";
   String strLoginUserType = "";
 
-  String initialValue = 'Account Head';
-  String userTypeId = '99';
-  var itemListName = [
+  String initialParentAcct = 'Account Head';
+  String ParentAcctId = '99';
+  ParentAccountListModel? accountModel;
+
+  var parentAcctListName = [
     'Account Head',
   ];
 
-  var itemListId = [
+  var parentAcctListId = [
     '99',
   ];
 
@@ -106,19 +110,14 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
     strCancelStatus=prefs.getBool('cancelStatus') ?? false;
     strAmmendStatus=prefs.getBool('ammendStatus') ?? false;
 
-   /* if (strEditStatus == true) {
+   if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
-      initialValue = itemListModel?.data?.response?[itemNumber].stockEntryType ?? "";
+      postingDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
+      tranDate = itemListModel?.data?.response?[itemNumber].transactionDate ?? "";
+      initialParentAcct = itemListModel?.data?.response?[itemNumber].closingAccountHead ?? "";
+      initialFascal = itemListModel?.data?.response?[itemNumber].fiscalYear ?? "";
+      description.text = itemListModel?.data?.response?[itemNumber].remarks ?? "";
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
-
-      if(itemListModel?.data?.response?[itemNumber].stockEntryType=='Material Transfer'
-          ||itemListModel?.data?.response?[itemNumber].stockEntryType=='Manufacture'){
-        strAdditionalCost=true;
-      }
-      else{
-        strAdditionalCost=false;
-      }
 
       if(docStatus==2){
         strSubmitStatus=false;
@@ -141,13 +140,11 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
         strEditStatus=false;
         strAmmendStatus=false;
       }
-      //getItemId();
-
-    }*/
 
 
+    }
 
-   // getItemCode();
+    getParentAcct();
     setState(() {
 
     });
@@ -174,30 +171,36 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
     }
   }
 
-  Future<void> getItemCode() async {
-    print(BaseURL.getEntryType+'sid='+strToken);
+  Future<void> getParentAcct() async {
+    print(BaseURL.getShippingAccount);
     Dio dio = Dio();
-    Response response = await dio.get(
-      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getEntryType+'sid='+strToken,
+    Response response = await dio.post(
+        BaseURL.getShippingAccount+'sid='+strToken+'&filters=[["company","=","QSS Mobile App"],["is_group","=","0"]]',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
     );
     try{
+      // print(response.data);
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        accountModel = ParentAccountListModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
-            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
-            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
+          for(var i=0;i<accountModel!.data!.response!.length;i++){
+            parentAcctListName.add(accountModel?.data?.response?[i].label??'');
+            parentAcctListId.add(accountModel?.data?.response?[i].value??'');
 
           }
-          _isLoading = false;
+
         });
       } else {
         setState(() {
-          _isLoading = false;
+
         });
       }
     }
@@ -207,137 +210,6 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
     }
 
   }
-
-  // Future<void> getItemId() async {
-  //
-  //   APIService service=APIService();
-  //   String forname='Stock Entry';
-  //   Response response= await service.getDataItem(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??'');
-  //   try {
-  //     updateItemModel = StockEntryItemModel.fromJson(response.data);
-  //     //Navigator.pop(context);
-  //     setState(() {
-  //       //  print(response.data);
-  //       print('Check Length');
-  //       print(updateItemModel?.data?.response?.items?.length);
-  //       if(updateItemModel?.data?.response?.items?.length!=0&&updateItemModel?.data?.response?.items?.length!=null){
-  //         _isLoading = false;
-  //         int num=updateItemModel?.data?.response?.items?.length??0;
-  //
-  //         for(int i=0;i<num;i++){
-  //
-  //           itemData.add({
-  //             "name": updateItemModel?.data?.response?.items?[i].name??'',
-  //             "item_code": updateItemModel?.data?.response?.items?[i].itemCode??'',
-  //             "item_name": updateItemModel?.data?.response?.items?[i].itemName??'',
-  //             "is_finished_item": updateItemModel?.data?.response?.items?[i].isFinishedItem.toString(),
-  //             "is_scrap_item": updateItemModel?.data?.response?.items?[i].isScrapItem.toString(),
-  //             "is_process_loss": updateItemModel?.data?.response?.items?[i].isProcessLoss.toString(),
-  //             "qty": updateItemModel?.data?.response?.items?[i].qty??'',
-  //             "s_warehouse": updateItemModel?.data?.response?.items?[i].sWarehouse??'',
-  //             "t_warehouse": updateItemModel?.data?.response?.items?[i].tWarehouse??'',
-  //             "basic_rate": updateItemModel?.data?.response?.items?[i].basicRate.toString(),
-  //             "uom": updateItemModel?.data?.response?.items?[i].uom??'',
-  //             "stock_uom": updateItemModel?.data?.response?.items?[i].stockUom??'',
-  //             "conversion_factor": updateItemModel?.data?.response?.items?[i].conversionFactor??''
-  //           });
-  //         }
-  //
-  //         _rowList.clear();
-  //         setState(() {
-  //           for (int i = 0; i < itemData.length; i++) {
-  //             _rowList.add(DataRow(cells: <DataCell>[
-  //               DataCell(Center(child: Text(i.toString()))), //s sno
-  //               DataCell(Center(child: Text(itemData[i]['s_warehouse']))),
-  //               DataCell(Center(child: Text(itemData[i]['t_warehouse']))),
-  //               DataCell(Center(child: Text(itemData[i]['item_code']))),
-  //               DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
-  //               DataCell(Center(child: Text(itemData[i]['basic_rate'].toString()))),
-  //               DataCell(showEditIcon: true, onTap: () async {
-  //
-  //                 SharedPreferences prefs = await SharedPreferences.getInstance();
-  //                 prefs.setBool('editAddOn', true);
-  //                 prefs.setBool('createAddOn', false);
-  //                 Navigator.push(
-  //                   context,
-  //                   MaterialPageRoute(
-  //                     builder: (context) =>
-  //                         AddStockEntryMaterial(itemData: itemData, index: i),
-  //                   ),
-  //                 ).then((value) {
-  //                   setState(() {
-  //                     updateList(i);
-  //                   });
-  //                 });
-  //               }, Center(child: Text('Edit'))),
-  //             ]));
-  //           }
-  //           print(_rowList.length);
-  //         });
-  //
-  //
-  //         int numCost=updateItemModel?.data?.response?.additionalCosts?.length??0;
-  //         for(int i=0;i<numCost;i++){
-  //           itemDataCost.add({
-  //             "name": updateItemModel?.data?.response?.additionalCosts?[i].name??'',
-  //             "expense_account": updateItemModel?.data?.response?.additionalCosts?[i].expenseAccount??'',
-  //             "account_currency": updateItemModel?.data?.response?.additionalCosts?[i].accountCurrency??'',
-  //             "exchange_rate": updateItemModel?.data?.response?.additionalCosts?[i].exchangeRate.toString()??"",
-  //             "description": updateItemModel?.data?.response?.additionalCosts?[i].description??'',
-  //             "amount": updateItemModel?.data?.response?.additionalCosts?[i].amount.toString()??'',
-  //             "base_amount": updateItemModel?.data?.response?.additionalCosts?[i].baseAmount.toString()??'',
-  //             "docstatus": updateItemModel?.data?.response?.additionalCosts?[i].baseAmount.toString()??'',
-  //             "doctype": updateItemModel?.data?.response?.additionalCosts?[i].doctype.toString()??'',
-  //
-  //           });
-  //
-  //
-  //         }
-  //
-  //         _rowListCost.clear();
-  //         setState(() {
-  //           for (int i = 0; i < itemDataCost.length; i++) {
-  //             _rowListCost.add(DataRow(cells: <DataCell>[
-  //               DataCell(Center(child: Text(i.toString()))), //s sno
-  //               DataCell(Center(child: Text(itemDataCost[i]['expense_account']))),
-  //               DataCell(Center(child: Text(itemDataCost[i]['description']))),
-  //               DataCell(Center(child: Text(itemDataCost[i]['amount']))),
-  //
-  //               DataCell(showEditIcon: true, onTap: () async {
-  //
-  //                 SharedPreferences prefs = await SharedPreferences.getInstance();
-  //                 prefs.setBool('editAddOn', true);
-  //                 prefs.setBool('createAddOn', false);
-  //
-  //                 Navigator.push(
-  //                   context,
-  //                   MaterialPageRoute(
-  //                     builder: (context) =>
-  //                         AddAdditionalCost(itemDataCost: itemDataCost, index: i),
-  //                   ),
-  //                 ).then((value) {
-  //                   setState(() {
-  //                     updateCostList(i);
-  //                   });
-  //                 });
-  //               }, Center(child: Text('Edit'))),
-  //             ]));
-  //           }
-  //           print(_rowList.length);
-  //         });
-  //       }
-  //       else{
-  //         _isLoading = false;
-  //         //itemNotFound = false;
-  //       }
-  //
-  //     });
-  //
-  //   } on DioError catch (e) {
-  //     print(e.response?.data);
-  //     print(e.response?.headers);
-  //   }
-  // }
 
   Future<void> createItem() async {
 
@@ -361,50 +233,24 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        "stock_entry_type": initialValue,
+        "transaction_date": tranDate,
         "posting_date": postingDate,
+        "fiscal_year": initialFascal,
         "company": "QSS Mobile App",
+        "closing_account_head": initialParentAcct,
+        "remarks": description.text
 
 
       }
     };
-   /* if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
-      bodyCreate =  {
 
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-          "items":itemData,
-          "additional_costs":itemDataCost,
 
-        }
-      };
-    }
-    else{
-      bodyCreate =  {
-
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-          "items":itemData,
-
-        }
-      };
-    }
-*/
-
-    print(BaseURL.createStockEntry);
+    print(BaseURL.createClosingVoucher);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.createStockEntry,
+        BaseURL.createClosingVoucher,
         data:jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
@@ -421,7 +267,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Entry Created',
+          msg: 'Voucher Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -458,16 +304,19 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
           );
         });
 
-    print(BaseURL.updateStockEntry);
+    print(BaseURL.updateClosingVoucher);
 
     var body =  {
       "sid": strToken,
       "user_id":strUserID,
       "data": {
         "name": itemListModel?.data?.response?[itemNumber].name??"",
-        "stock_entry_type": initialValue,
+        "transaction_date": tranDate,
         "posting_date": postingDate,
+        "fiscal_year": initialFascal,
         "company": "QSS Mobile App",
+        "closing_account_head": initialParentAcct,
+        "remarks": description.text
 
       }
     };
@@ -475,7 +324,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.updateStockEntry,
+        BaseURL.updateClosingVoucher,
         data:jsonEncode(body),
         options: Options(
           followRedirects: false,
@@ -492,7 +341,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Updated',
+          msg: 'Voucher Updated',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -527,7 +376,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Period Closing Voucher';
     Response response= await service.deleteData(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -539,7 +388,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Deleted',
+          msg: 'Voucher Deleted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -548,7 +397,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
 
 
         Fluttertoast.showToast(
-          msg: "Cannot Delete Because Item Is Linked",
+          msg: "Cannot Delete Because Voucher Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -576,7 +425,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Period Closing Voucher';
     Response response= await service.submitDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -588,7 +437,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Submitted',
+          msg: 'Voucher Submitted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -625,7 +474,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Period Closing Voucher';
     Response response= await service.cancelDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -637,7 +486,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Cancelled',
+          msg: 'Voucher Cancelled',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -715,7 +564,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                                 BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
-                              items: itemListName,
+                              items: parentAcctListName,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
@@ -727,12 +576,12 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                               ),
                               onChanged: (value) {
                                 setState(() {
-                                  initialValue = value.toString();
+                                  initialParentAcct = value.toString();
 
 
                                 });
                               },
-                              selectedItem: initialValue,
+                              selectedItem: initialParentAcct,
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -874,7 +723,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  createItem();
+                                    createItem();
                                   },
                                 ),
                               ),
@@ -944,7 +793,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                         // deleteItem();
+                                        deleteItem();
                                         });
                                       },
                                     ),
@@ -979,7 +828,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  submitItem();
+                                    submitItem();
                                   },
                                 ),
                               ),
@@ -1011,7 +860,7 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  cancelItem();
+                                    cancelItem();
                                   },
                                 ),
                               ),
@@ -1043,8 +892,8 @@ class _CreateClosingVoucher extends State<CreateClosingVoucher> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //  ammendItem();
-                                  //  createItem();
+
+                                   createItem();
                                   },
                                 ),
                               ),

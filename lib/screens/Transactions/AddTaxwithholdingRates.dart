@@ -37,10 +37,9 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
 
 
 
-  late var quantityController = TextEditingController();
-  late var uomController = TextEditingController(text: "Nos");
-  late var stockUom = TextEditingController(text: "Nos");
-  late var conversionFactor = TextEditingController();
+  late var rate = TextEditingController();
+  late var single = TextEditingController();
+  late var cumulative = TextEditingController();
   var itemNumber;
   String strToken = '';
   String strUserID = '';
@@ -65,36 +64,18 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
     strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     itemNumber = index?.toInt() ?? 0;
 
-    /* if(strEditAddOn==true){
-      initialValue=itemData[itemNumber]['t_warehouse'];
-      initialUnit=itemData[itemNumber]['s_warehouse'];
-      itemId=itemData[itemNumber]['item_code'];
-      itemName.text=itemData[itemNumber]['item_name'];
-      quantityController.text=itemData[itemNumber]['qty'].toString();
-      initialUom=itemData[itemNumber]['uom'];
-      stockUom.text=itemData[itemNumber]['stock_uom'];
-      conversionFactor.text=itemData[itemNumber]['conversion_factor'].toString();
-      strIsFinished=itemData[itemNumber]['is_finished_item'].toString();
-      strIsScrap=itemData[itemNumber]['is_scrap_item'].toString();
-      strIsProcess=itemData[itemNumber]['is_process_loss'].toString();
+   if(strEditAddOn==true){
 
-      if(strIsProcess=="1"){
-       accountRadio="Is Process";
-      }
-      else if(strIsScrap=="1"){
-        accountRadio="Is Scrap";
-      }
-      else if(strIsFinished=="1"){
-        accountRadio="Is Finished";
-      }
-      else{
-        accountRadio="Is Finished";
-      }
+     fromDate=itemData[itemNumber]['from_date'];
+      toDate=itemData[itemNumber]['to_date'];
+      rate.text=itemData[itemNumber]['tax_withholding_rate'];
+      single.text=itemData[itemNumber]['single_threshold'];
+      cumulative.text=itemData[itemNumber]['cumulative_threshold'];
+
+
     }
 
-    getWarehouse();
-    getItemCode();
-    getUnits();*/
+
     setState(() {});
   }
 
@@ -109,7 +90,7 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
         selectedDate = picked;
         transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
-        fromDate = transactionDate.toString();
+
         if (status == 1) {
           fromDate = transactionDate.toString();
         } else {
@@ -117,7 +98,7 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
         }
       });
     }
-  }
+  }                                  
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +221,7 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
                           Container(
                             height: 50,
                             child: TextField(
-                              // controller: quantityController,
+                               controller: rate,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -253,7 +234,7 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
                           Container(
                             height: 50,
                             child: TextField(
-                              // controller: quantityController,
+                               controller: single,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -266,7 +247,7 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
                           Container(
                             height: 50,
                             child: TextField(
-                              // controller: quantityController,
+                              controller: cumulative,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: kBlackColor)
@@ -301,11 +282,11 @@ class _AddTaxwithholdingRates extends State<AddTaxwithholdingRates> {
 
                                   for (int i = 0; i < itemData.length; i++) {
                                     if(i==index){
-                                      (itemData[i]['from_date']='');
-                                      (itemData[i]['to_date']='');
-                                      (itemData[i]['rate']='0');
-                                      (itemData[i]['single']="initialUom");
-                                      (itemData[i]['cumulative']='Nos');
+                                      (itemData[i]['from_date']=fromDate);
+                                      (itemData[i]['to_date']=toDate);
+                                      (itemData[i]['tax_withholding_rate']=rate.text);
+                                      (itemData[i]['single_threshold']=single.text);
+                                      (itemData[i]['cumulative_threshold']=cumulative.text);
 
                                     }
                                   }

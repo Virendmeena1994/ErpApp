@@ -97,7 +97,6 @@ class _AddJournalEntry extends State<AddJournalEntry> {
   ];
   late var itemName = TextEditingController();
 
-
   @override
   void initState() {
     super.initState();
@@ -113,9 +112,6 @@ class _AddJournalEntry extends State<AddJournalEntry> {
     strCreateAddOn = prefs.getBool('createAddOn') ?? false;
     itemNumber = index?.toInt() ?? 0;
 
-
-
-
     if(strEditAddOn==true){
       initialParentAcct=itemData[itemNumber]['account'];
       initialUnit=itemData[itemNumber]['bank_account'];
@@ -125,8 +121,8 @@ class _AddJournalEntry extends State<AddJournalEntry> {
       partyBal.text=itemData[itemNumber]['party_balance'].toString();
       debit.text=itemData[itemNumber]['debit'].toString();
       credit.text=itemData[itemNumber]['credit'].toString();
-
     }
+
 
     getParentAcct();
     getBank();

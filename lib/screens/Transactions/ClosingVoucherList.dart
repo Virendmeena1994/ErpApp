@@ -18,6 +18,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/APIService.dart';
+import 'Model/ClosingVoucherListModel.dart';
 
 class ClosingVoucherList extends StatefulWidget {
   const ClosingVoucherList({Key? key}) : super(key: key);
@@ -33,7 +34,7 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
   bool historyshow = false;
   bool _isLoading = true;
   bool itemNotFound = false;
-  StockEntryModel? itemListModel;
+  ClosingVoucherListModel? itemListModel;
   String strToken = '';
   String strUserID = '';
   @override
@@ -59,20 +60,21 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
     APIService service = APIService();
     var params = [
       "name",
-      "naming_series",
-      "stock_entry_type",
-      "purpose",
+      "transaction_date",
       "posting_date",
+      "fiscal_year",
+      "closing_account_head",
+      "remarks",
       "docstatus"
     ];
     String forname = 'Period Closing Voucher';
     String strData = searchController.text;
-    var searchParams = ["stock_entry_type", "like", "$strData%"];
+    var searchParams = ["closing_account_head", "like", "$strData%"];
 
     Response response = await service.getFilterData(
         strToken, strUserID, forname, params, searchParams);
     try {
-      itemListModel = StockEntryModel.fromJson(response.data);
+      itemListModel = ClosingVoucherListModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -95,17 +97,18 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
     APIService service = APIService();
     var params = [
       "name",
-      /*"naming_series",
-      "stock_entry_type",
-      "purpose",
+      "transaction_date",
       "posting_date",
-      "docstatus"*/
+      "fiscal_year",
+      "closing_account_head",
+      "remarks",
+      "docstatus"
     ];
     String forname = 'Period Closing Voucher';
     Response response =
         await service.getData(strToken, strUserID, forname, params);
     try {
-      itemListModel = StockEntryModel.fromJson(response.data);
+      itemListModel = ClosingVoucherListModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -256,7 +259,7 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
                                           child: TextField(
                                             controller: searchController,
                                             onChanged: (value) {
-                                            //  getFilterList();
+                                              getFilterList();
                                             },
                                             decoration: const InputDecoration(
                                               prefixIcon: Icon(
@@ -299,11 +302,11 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
                                                 prefs.setBool(
                                                     'createStatus', false);
 
-                                                /*Navigator.push(
+                                               Navigator.push(
                                                   context,
                                                   MaterialPageRoute(
                                                     builder: (context) =>
-                                                        CreateStockEntry(
+                                                        CreateClosingVoucher(
                                                       itemListModel:
                                                           itemListModel,
                                                       index: index,
@@ -311,7 +314,7 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
                                                   ),
                                                 ).then((value) {
                                                   getItemsList();
-                                                });*/
+                                                });
                                               },
                                               child: AnimationConfiguration
                                                   .staggeredList(
@@ -352,10 +355,10 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
                                                                         Alignment
                                                                             .centerLeft,
                                                                     child: Text(
-                                                                     /* itemListModel
+                                                                     itemListModel
                                                                               ?.data
                                                                               ?.response?[index]
-                                                                              .stockEntryType ??*/
+                                                                              .closingAccountHead ??
                                                                           'Closing Voucher',
                                                                       maxLines:
                                                                           1,
@@ -430,7 +433,7 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
                           child: TextField(
                             controller: searchController,
                             onChanged: (value) {
-                            //  getFilterList();
+                              getFilterList();
                             },
                             decoration: const InputDecoration(
                               prefixIcon: Icon(

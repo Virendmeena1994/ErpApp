@@ -11,6 +11,7 @@ import 'package:erp_next_app/screens/Transactions/CreateJournalEntry.dart';
 import 'package:erp_next_app/screens/Transactions/CreateModeOfPayment.dart';
 import 'package:erp_next_app/screens/Transactions/CreateTaxCategory.dart';
 import 'package:erp_next_app/screens/Transactions/CreateTaxWithHoldCategory.dart';
+import 'package:erp_next_app/screens/Transactions/Model/TaxWithholdingListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -34,7 +35,7 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
   bool historyshow = false;
   bool _isLoading = true;
   bool itemNotFound = false;
-  StockEntryModel? itemListModel;
+  TaxWithholdingListModel? itemListModel;
   String strToken = '';
   String strUserID = '';
   @override
@@ -60,20 +61,17 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
     APIService service = APIService();
     var params = [
       "name",
-      "naming_series",
-      "stock_entry_type",
-      "purpose",
-      "posting_date",
+      "category_name",
       "docstatus"
     ];
     String forname = 'Tax Withholding Category';
     String strData = searchController.text;
-    var searchParams = ["stock_entry_type", "like", "$strData%"];
+    var searchParams = ["name", "like", "$strData%"];
 
     Response response = await service.getFilterData(
         strToken, strUserID, forname, params, searchParams);
     try {
-      itemListModel = StockEntryModel.fromJson(response.data);
+      itemListModel = TaxWithholdingListModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -96,17 +94,14 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
     APIService service = APIService();
     var params = [
       "name",
-      /*"naming_series",
-      "stock_entry_type",
-      "purpose",
-      "posting_date",
-      "docstatus"*/
+      "category_name",
+      "docstatus"
     ];
     String forname = 'Tax Withholding Category';
     Response response =
         await service.getData(strToken, strUserID, forname, params);
     try {
-      itemListModel = StockEntryModel.fromJson(response.data);
+      itemListModel = TaxWithholdingListModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -257,7 +252,7 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
                                           child: TextField(
                                             controller: searchController,
                                             onChanged: (value) {
-                                            //  getFilterList();
+                                              getFilterList();
                                             },
                                             decoration: const InputDecoration(
                                               prefixIcon: Icon(
@@ -300,11 +295,11 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
                                                 prefs.setBool(
                                                     'createStatus', false);
 
-                                                /*Navigator.push(
+                                               Navigator.push(
                                                   context,
                                                   MaterialPageRoute(
                                                     builder: (context) =>
-                                                        CreateStockEntry(
+                                                        CreateTaxWithHoldCategory(
                                                       itemListModel:
                                                           itemListModel,
                                                       index: index,
@@ -312,7 +307,7 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
                                                   ),
                                                 ).then((value) {
                                                   getItemsList();
-                                                });*/
+                                                });
                                               },
                                               child: AnimationConfiguration
                                                   .staggeredList(
@@ -353,10 +348,10 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
                                                                         Alignment
                                                                             .centerLeft,
                                                                     child: Text(
-                                                                     /* itemListModel
+                                                                     itemListModel
                                                                               ?.data
                                                                               ?.response?[index]
-                                                                              .stockEntryType ??*/
+                                                                              .name ??
                                                                           'Tax Category',
                                                                       maxLines:
                                                                           1,
@@ -431,7 +426,7 @@ class _TaxWithholdCategoryList extends State<TaxWithholdCategoryList> {
                           child: TextField(
                             controller: searchController,
                             onChanged: (value) {
-                            //  getFilterList();
+                              getFilterList();
                             },
                             decoration: const InputDecoration(
                               prefixIcon: Icon(

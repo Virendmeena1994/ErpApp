@@ -9,6 +9,8 @@ import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart'
 import 'package:erp_next_app/screens/Stock%20Request/Models/StockEntryItemModel.dart';
 import 'package:erp_next_app/screens/Transactions/AddAccountDetail.dart';
 import 'package:erp_next_app/screens/Transactions/AddTaxwithholdingRates.dart';
+import 'package:erp_next_app/screens/Transactions/Model/TaxWithholdingItemModel.dart';
+import 'package:erp_next_app/screens/Transactions/Model/TaxWithholdingListModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -21,7 +23,7 @@ import '../Stock Request/Models/StockEntryModel.dart';
 
 class CreateTaxWithHoldCategory extends StatefulWidget {
 
-  final StockEntryModel? itemListModel;
+  final TaxWithholdingListModel? itemListModel;
   final int? index;
   const CreateTaxWithHoldCategory({Key? key,@required this.itemListModel, @required this.index}) : super(key: key);
 
@@ -31,7 +33,7 @@ class CreateTaxWithHoldCategory extends StatefulWidget {
 
 class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
 
-  StockEntryModel? itemListModel;
+  TaxWithholdingListModel? itemListModel;
   int? index;
   _CreateTaxWithHoldCategory(this.itemListModel, this.index);
 
@@ -67,7 +69,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
   String strUserID='';
 
 
-  StockEntryItemModel? updateItemModel;
+  TaxWithholdingItemModel? updateItemModel;
 
   List<DataRow> _rowList = [];
   List<Map<String, dynamic>> itemData = [];
@@ -79,9 +81,9 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
     itemData.add({
       "from_date": "",
       "to_date": "",
-      "rate": "",
-      "single": "",
-      "cumulative": "",
+      "tax_withholding_rate": "",
+      "single_threshold": "",
+      "cumulative_threshold": "",
 
     });
     _rowList.clear();
@@ -91,9 +93,9 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
           DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['from_date']))),
           DataCell(Center(child: Text(itemData[i]['to_date']))),
-          DataCell(Center(child: Text(itemData[i]['rate']))),
-          DataCell(Center(child: Text(itemData[i]['single']))),
-          DataCell(Center(child: Text(itemData[i]['cumulative']))),
+          DataCell(Center(child: Text(itemData[i]['tax_withholding_rate'].toString()))),
+          DataCell(Center(child: Text(itemData[i]['single_threshold'].toString()))),
+          DataCell(Center(child: Text(itemData[i]['cumulative_threshold'].toString()))),
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             prefs.setBool('editAddOn', false);
@@ -124,11 +126,11 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
       for (int i = 0; i < itemData.length; i++) {
         _rowList.add(DataRow(cells: <DataCell>[
           DataCell(Center(child: Text(i.toString()))), //s sno
-          DataCell(Center(child: Text(itemData[i]['s_warehouse']))),
-          DataCell(Center(child: Text(itemData[i]['t_warehouse']))),
-          DataCell(Center(child: Text(itemData[i]['item_code']))),
-          DataCell(Center(child: Text(itemData[i]['qty']))),
-          DataCell(Center(child: Text(itemData[i]['basic_rate']))),
+          DataCell(Center(child: Text(itemData[i]['from_date']))),
+          DataCell(Center(child: Text(itemData[i]['to_date']))),
+          DataCell(Center(child: Text(itemData[i]['tax_withholding_rate'].toString()))),
+          DataCell(Center(child: Text(itemData[i]['single_threshold'].toString()))),
+          DataCell(Center(child: Text(itemData[i]['cumulative_threshold'].toString()))),
           DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             prefs.setBool('editAddOn', true);
@@ -229,52 +231,21 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
     strUserID = prefs.getString('strUserID') ?? '';
     strEditStatus = prefs.getBool('editStatus') ?? false;
     strCreateStatus = prefs.getBool('createStatus') ?? false;
-    strSubmitStatus=prefs.getBool('submitStatus') ?? false;
-    strCancelStatus=prefs.getBool('cancelStatus') ?? false;
-    strAmmendStatus=prefs.getBool('ammendStatus') ?? false;
 
-    /*if (strEditStatus == true) {
+
+    if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
-      fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
-      initialValue = itemListModel?.data?.response?[itemNumber].stockEntryType ?? "";
+      catName.text = itemListModel?.data?.response?[itemNumber].categoryName ?? "";
       int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
 
-      if(itemListModel?.data?.response?[itemNumber].stockEntryType=='Material Transfer'
-          ||itemListModel?.data?.response?[itemNumber].stockEntryType=='Manufacture'){
-        strAdditionalCost=true;
-      }
-      else{
-        strAdditionalCost=false;
-      }
 
-      if(docStatus==2){
-        strSubmitStatus=false;
-        strCancelStatus=false;
-        strCreateStatus=false;
-        strEditStatus=false;
-        strAmmendStatus=true;
-      }
-      else if(docStatus==0){
-        strSubmitStatus=true;
-        strCancelStatus=false;
-        strCreateStatus=false;
-        strEditStatus=true;
-        strAmmendStatus=false;
-      }
-      else{
-        strSubmitStatus=false;
-        strCancelStatus=true;
-        strCreateStatus=false;
-        strEditStatus=false;
-        strAmmendStatus=false;
-      }
       getItemId();
 
     }
 
 
 
-    getItemCode();*/
+
     setState(() {
 
     });
@@ -304,35 +275,29 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
   Future<void> getItemId() async {
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Tax Withholding Category';
     Response response= await service.getDataItem(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??'');
     try {
-      updateItemModel = StockEntryItemModel.fromJson(response.data);
+      updateItemModel = TaxWithholdingItemModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         //  print(response.data);
         print('Check Length');
-        print(updateItemModel?.data?.response?.items?.length);
-        if(updateItemModel?.data?.response?.items?.length!=0&&updateItemModel?.data?.response?.items?.length!=null){
+        print(updateItemModel?.data?.response?.rates?.length);
+        if(updateItemModel?.data?.response?.rates?.length!=0&&updateItemModel?.data?.response?.rates?.length!=null){
           _isLoading = false;
-          int num=updateItemModel?.data?.response?.items?.length??0;
+          int num=updateItemModel?.data?.response?.rates?.length??0;
 
           for(int i=0;i<num;i++){
 
             itemData.add({
-              "name": updateItemModel?.data?.response?.items?[i].name??'',
-              "item_code": updateItemModel?.data?.response?.items?[i].itemCode??'',
-              "item_name": updateItemModel?.data?.response?.items?[i].itemName??'',
-              "is_finished_item": updateItemModel?.data?.response?.items?[i].isFinishedItem.toString(),
-              "is_scrap_item": updateItemModel?.data?.response?.items?[i].isScrapItem.toString(),
-              "is_process_loss": updateItemModel?.data?.response?.items?[i].isProcessLoss.toString(),
-              "qty": updateItemModel?.data?.response?.items?[i].qty??'',
-              "s_warehouse": updateItemModel?.data?.response?.items?[i].sWarehouse??'',
-              "t_warehouse": updateItemModel?.data?.response?.items?[i].tWarehouse??'',
-              "basic_rate": updateItemModel?.data?.response?.items?[i].basicRate.toString(),
-              "uom": updateItemModel?.data?.response?.items?[i].uom??'',
-              "stock_uom": updateItemModel?.data?.response?.items?[i].stockUom??'',
-              "conversion_factor": updateItemModel?.data?.response?.items?[i].conversionFactor??''
+              "name": updateItemModel?.data?.response?.rates?[i].name??'',
+              "from_date": updateItemModel?.data?.response?.rates?[i].fromDate??'',
+              "to_date": updateItemModel?.data?.response?.rates?[i].toDate??'',
+              "tax_withholding_rate": updateItemModel?.data?.response?.rates?[i].taxWithholdingRate.toString(),
+              "single_threshold": updateItemModel?.data?.response?.rates?[i].singleThreshold.toString(),
+              "cumulative_threshold": updateItemModel?.data?.response?.rates?[i].cumulativeThreshold.toString(),
+
             });
           }
 
@@ -341,11 +306,11 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
             for (int i = 0; i < itemData.length; i++) {
               _rowList.add(DataRow(cells: <DataCell>[
                 DataCell(Center(child: Text(i.toString()))), //s sno
-                DataCell(Center(child: Text(itemData[i]['s_warehouse']))),
-                DataCell(Center(child: Text(itemData[i]['t_warehouse']))),
-                DataCell(Center(child: Text(itemData[i]['item_code']))),
-                DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
-                DataCell(Center(child: Text(itemData[i]['basic_rate'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['from_date']))),
+                DataCell(Center(child: Text(itemData[i]['to_date']))),
+                DataCell(Center(child: Text(itemData[i]['tax_withholding_rate'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['single_threshold'].toString()))),
+                DataCell(Center(child: Text(itemData[i]['cumulative_threshold'].toString()))),
                 DataCell(showEditIcon: true, onTap: () async {
 
                   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -355,7 +320,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          AddStockEntryMaterial(itemData: itemData, index: i),
+                          AddTaxwithholdingRates(itemData: itemData, index: i),
                     ),
                   ).then((value) {
                     setState(() {
@@ -369,18 +334,11 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
           });
 
 
-          int numCost=updateItemModel?.data?.response?.additionalCosts?.length??0;
+          int numCost=updateItemModel?.data?.response?.accounts?.length??0;
           for(int i=0;i<numCost;i++){
             itemDataCost.add({
-              "name": updateItemModel?.data?.response?.additionalCosts?[i].name??'',
-              "expense_account": updateItemModel?.data?.response?.additionalCosts?[i].expenseAccount??'',
-              "account_currency": updateItemModel?.data?.response?.additionalCosts?[i].accountCurrency??'',
-              "exchange_rate": updateItemModel?.data?.response?.additionalCosts?[i].exchangeRate.toString()??"",
-              "description": updateItemModel?.data?.response?.additionalCosts?[i].description??'',
-              "amount": updateItemModel?.data?.response?.additionalCosts?[i].amount.toString()??'',
-              "base_amount": updateItemModel?.data?.response?.additionalCosts?[i].baseAmount.toString()??'',
-              "docstatus": updateItemModel?.data?.response?.additionalCosts?[i].baseAmount.toString()??'',
-              "doctype": updateItemModel?.data?.response?.additionalCosts?[i].doctype.toString()??'',
+              "company": updateItemModel?.data?.response?.accounts?[i].company??'',
+              "account": updateItemModel?.data?.response?.accounts?[i].account??'',
 
             });
 
@@ -392,9 +350,8 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
             for (int i = 0; i < itemDataCost.length; i++) {
               _rowListCost.add(DataRow(cells: <DataCell>[
                 DataCell(Center(child: Text(i.toString()))), //s sno
-                DataCell(Center(child: Text(itemDataCost[i]['expense_account']))),
-                DataCell(Center(child: Text(itemDataCost[i]['description']))),
-                DataCell(Center(child: Text(itemDataCost[i]['amount']))),
+                DataCell(Center(child: Text(itemDataCost[i]['company']))),
+                DataCell(Center(child: Text(itemDataCost[i]['account']))),
 
                 DataCell(showEditIcon: true, onTap: () async {
 
@@ -406,7 +363,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          AddAdditionalCost(itemDataCost: itemDataCost, index: i),
+                          AddAccountDetail(itemDataCost: itemDataCost, index: i),
                     ),
                   ).then((value) {
                     setState(() {
@@ -454,51 +411,20 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        "stock_entry_type": initialValue,
-        "posting_date": fromDate,
-        "company": "QSS Mobile App",
-        "items":itemData,
-        "additional_costs":itemDataCost,
+        "name": catName.text,
+        "rates":itemData,
+        "accounts":itemDataCost,
 
       }
     };
-   /* if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
-      bodyCreate =  {
 
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-          "items":itemData,
-          "additional_costs":itemDataCost,
 
-        }
-      };
-    }
-    else{
-      bodyCreate =  {
-
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-          "items":itemData,
-
-        }
-      };
-    }
-*/
-
-    print(BaseURL.createStockEntry);
+    print(BaseURL.createTaxWithHolding);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.createStockEntry,
+        BaseURL.createTaxWithHolding,
         data:jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
@@ -515,7 +441,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Entry Created',
+          msg: 'Category Created',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -552,25 +478,22 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
           );
         });
 
-    print(BaseURL.updateStockEntry);
+    print(BaseURL.updateTaxWithHolding);
 
     var body =  {
       "sid": strToken,
       "user_id":strUserID,
       "data": {
         "name": itemListModel?.data?.response?[itemNumber].name??"",
-        "stock_entry_type": initialValue,
-        "posting_date": fromDate,
-        "company": "QSS Mobile App",
-        "items":itemData,
-        "additional_costs":itemDataCost,
+        "rates":itemData,
+        "accounts":itemDataCost,
       }
     };
     print(body);
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.updateStockEntry,
+        BaseURL.updateTaxWithHolding,
         data:jsonEncode(body),
         options: Options(
           followRedirects: false,
@@ -587,7 +510,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
       print(strStatus);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Updated',
+          msg: 'Category Updated',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -622,7 +545,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Tax Withholding Category';
     Response response= await service.deleteData(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -634,7 +557,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Deleted',
+          msg: 'Category Deleted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -643,7 +566,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
 
 
         Fluttertoast.showToast(
-          msg: "Cannot Delete Because Item Is Linked",
+          msg: "Cannot Delete Because Category Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -655,108 +578,6 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
     }
 
   }
-  Future<void> submitItem() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    APIService service=APIService();
-    String forname='Stock Entry';
-    Response response= await service.submitDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
-    try{
-      var resData = response.data['data'];
-      print(resData);
-      var strStatus = resData['status'];
-      var strMessage = resData['message'];
-      print(strStatus);
-      print(strMessage);
-      Navigator.pop(context);
-      if (strStatus == 'Success') {
-        Fluttertoast.showToast(
-          msg: 'Request Submitted',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-        Navigator.of(context).pop();
-      } else {
-
-
-        Fluttertoast.showToast(
-          msg: resData['message'],
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-      }
-    }
-    on DioError catch (e) {
-      Navigator.pop(context);
-      print(e.message);
-    }
-
-  }
-  Future<void> cancelItem() async {
-
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    APIService service=APIService();
-    String forname='Stock Entry';
-    Response response= await service.cancelDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
-    try{
-      var resData = response.data['data'];
-      print(resData);
-      var strStatus = resData['status'];
-      var strMessage = resData['message'];
-      print(strStatus);
-      print(strMessage);
-      Navigator.pop(context);
-      if (strStatus == 'Success') {
-        Fluttertoast.showToast(
-          msg: 'Request Cancelled',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-        Navigator.of(context).pop();
-      } else {
-
-
-        Fluttertoast.showToast(
-          msg: resData['message'],
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-      }
-    }
-    on DioError catch (e) {
-      Navigator.pop(context);
-      print(e.message);
-    }
-
-  }
-
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -783,7 +604,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
                   ),
                 )),
             title: Text(
-              'Taxwithhoding Category',
+              'Tax Withhoding Category',
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -1256,103 +1077,7 @@ class _CreateTaxWithHoldCategory extends State<CreateTaxWithHoldCategory> {
                               ],
                             ),
                           ),
-                          Visibility(
-                            visible: strSubmitStatus,
-                            child: Padding(
-                              padding: EdgeInsets.only(top: 30),
-                              child: Container(
-                                // Your Button
-                                width: double.infinity,
-                                height: 45,
-                                child: ElevatedButton(
-                                  child: const Text(
-                                    'Submit',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                      fontFamily: 'OpenSans',
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    // primary: Colors.purple,
-                                    primary: kBlackColor,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(25)),
-                                  ),
-                                  onPressed: () {
-                                    submitItem();
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          Visibility(
-                            visible: strCancelStatus,
-                            child: Padding(
-                              padding: EdgeInsets.only(top: 30),
-                              child: Container(
-                                // Your Button
-                                width: double.infinity,
-                                height: 45,
-                                child: ElevatedButton(
-                                  child: const Text(
-                                    'Cancel',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                      fontFamily: 'OpenSans',
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    // primary: Colors.purple,
-                                    primary: kBlackColor,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(25)),
-                                  ),
-                                  onPressed: () {
-                                    cancelItem();
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          Visibility(
-                            visible: strAmmendStatus,
-                            child: Padding(
-                              padding: EdgeInsets.only(top: 30),
-                              child: Container(
-                                // Your Button
-                                width: double.infinity,
-                                height: 45,
-                                child: ElevatedButton(
-                                  child: const Text(
-                                    'Ammend',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                      fontFamily: 'OpenSans',
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    // primary: Colors.purple,
-                                    primary: kBlackColor,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(25)),
-                                  ),
-                                  onPressed: () {
-                                    //  ammendItem();
-                                    createItem();
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
+
                         ]),
                       ),
                     ],
