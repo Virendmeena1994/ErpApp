@@ -1748,7 +1748,7 @@ class _AccountScreen extends State<AccountScreen> {
                                                       height: 10,
                                                     ),
                                                     Container(
-                                                      child: Text('Sales Taxes and Charges Template',
+                                                      child: Text('Sales Template',
                                                         textAlign: TextAlign.center,
                                                         style: TextStyle(
                                                             fontSize: 15,
@@ -1808,7 +1808,7 @@ class _AccountScreen extends State<AccountScreen> {
                                                     Container(
                                                       //width: MediaQuery.of(context).size.width * 0.7, // Adjust width as needed
 
-                                                      child: Text('Purchase Taxes and Charges Template',
+                                                      child: Text('Purchase Template',
                                                         textAlign: TextAlign.center,
                                                         maxLines: 2,
                                                         overflow: TextOverflow.ellipsis,
