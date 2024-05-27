@@ -9,6 +9,7 @@ import 'package:erp_next_app/screens/Stock%20Request/Models/StockEntryModel.dart
 import 'package:erp_next_app/screens/Transactions/CreateJournalEntry.dart';
 import 'package:erp_next_app/screens/Transactions/CreateModeOfPayment.dart';
 import 'package:erp_next_app/screens/Transactions/CreatePaymentEntry.dart';
+import 'package:erp_next_app/screens/Transactions/Model/PaymentEntryModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -32,7 +33,7 @@ class _PaymentEntryList extends State<PaymentEntryList> {
   bool historyshow = false;
   bool _isLoading = true;
   bool itemNotFound = false;
-  StockEntryModel? itemListModel;
+  PaymentEntryModel? itemListModel;
   String strToken = '';
   String strUserID = '';
   @override
@@ -58,20 +59,34 @@ class _PaymentEntryList extends State<PaymentEntryList> {
     APIService service = APIService();
     var params = [
       "name",
+      "title",
       "naming_series",
-      "stock_entry_type",
-      "purpose",
+      "payment_type",
       "posting_date",
+      "party_type",
+      "party",
+      "party_name",
+      "party_balance",
+      "mode_of_payment",
+      "paid_from",
+      "paid_from_account_type",
+      "paid_from_account_currency",
+      "paid_from_account_balance",
+      "paid_to",
+      "paid_to_account_type",
+      "paid_to_account_currency",
+      "paid_to_account_balance",
+      "paid_amount",
       "docstatus"
     ];
     String forname = 'Payment Entry';
     String strData = searchController.text;
-    var searchParams = ["stock_entry_type", "like", "$strData%"];
+    var searchParams = ["title", "like", "$strData%"];
 
     Response response = await service.getFilterData(
         strToken, strUserID, forname, params, searchParams);
     try {
-      itemListModel = StockEntryModel.fromJson(response.data);
+      itemListModel = PaymentEntryModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -94,17 +109,31 @@ class _PaymentEntryList extends State<PaymentEntryList> {
     APIService service = APIService();
     var params = [
       "name",
-      /*"naming_series",
-      "stock_entry_type",
-      "purpose",
+      "title",
+      "naming_series",
+      "payment_type",
       "posting_date",
-      "docstatus"*/
+      "party_type",
+      "party",
+      "party_name",
+      "party_balance",
+      "mode_of_payment",
+      "paid_from",
+      "paid_from_account_type",
+      "paid_from_account_currency",
+      "paid_from_account_balance",
+      "paid_to",
+      "paid_to_account_type",
+      "paid_to_account_currency",
+      "paid_to_account_balance",
+      "paid_amount",
+      "docstatus"
     ];
     String forname = 'Payment Entry';
     Response response =
         await service.getData(strToken, strUserID, forname, params);
     try {
-      itemListModel = StockEntryModel.fromJson(response.data);
+      itemListModel = PaymentEntryModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
         print(itemListModel?.data?.response?.length);
@@ -255,7 +284,7 @@ class _PaymentEntryList extends State<PaymentEntryList> {
                                           child: TextField(
                                             controller: searchController,
                                             onChanged: (value) {
-                                            //  getFilterList();
+                                              getFilterList();
                                             },
                                             decoration: const InputDecoration(
                                               prefixIcon: Icon(
@@ -298,11 +327,11 @@ class _PaymentEntryList extends State<PaymentEntryList> {
                                                 prefs.setBool(
                                                     'createStatus', false);
 
-                                                /*Navigator.push(
+                                               Navigator.push(
                                                   context,
                                                   MaterialPageRoute(
                                                     builder: (context) =>
-                                                        CreateStockEntry(
+                                                        CreatePaymentEntry(
                                                       itemListModel:
                                                           itemListModel,
                                                       index: index,
@@ -310,7 +339,7 @@ class _PaymentEntryList extends State<PaymentEntryList> {
                                                   ),
                                                 ).then((value) {
                                                   getItemsList();
-                                                });*/
+                                                });
                                               },
                                               child: AnimationConfiguration
                                                   .staggeredList(
@@ -351,10 +380,10 @@ class _PaymentEntryList extends State<PaymentEntryList> {
                                                                         Alignment
                                                                             .centerLeft,
                                                                     child: Text(
-                                                                     /* itemListModel
+                                                                     itemListModel
                                                                               ?.data
                                                                               ?.response?[index]
-                                                                              .stockEntryType ??*/
+                                                                              .title??
                                                                           'Payment Entry List',
                                                                       maxLines:
                                                                           1,
@@ -429,7 +458,7 @@ class _PaymentEntryList extends State<PaymentEntryList> {
                           child: TextField(
                             controller: searchController,
                             onChanged: (value) {
-                            //  getFilterList();
+                             getFilterList();
                             },
                             decoration: const InputDecoration(
                               prefixIcon: Icon(

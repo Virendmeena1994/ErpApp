@@ -816,18 +816,12 @@ class _CreateSalesOrder extends State<CreateSalesOrder> {
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        customerDropdownListModel =
-            CustomerDropdownListModel.fromJson(response.data);
+        customerDropdownListModel = CustomerDropdownListModel.fromJson(response.data);
         setState(() {
           for (var i = 0;
-              i < customerDropdownListModel!.data!.response!.length;
-              i++) {
-            // unitListId.add(customerDropdownListModel?.data?.response?[i].label ?? '');
-            // unitListName.add(customerDropdownListModel?.data?.response?[i].value ?? '');
-            itemCodeName
-                .add(customerDropdownListModel?.data?.response?[i].label ?? '');
-            itemCodeListId
-                .add(customerDropdownListModel?.data?.response?[i].value ?? '');
+              i < customerDropdownListModel!.data!.response!.length; i++) {
+            itemCodeName.add(customerDropdownListModel?.data?.response?[i].label ?? '');
+            itemCodeListId.add(customerDropdownListModel?.data?.response?[i].value ?? '');
           }
           _isLoading = false;
         });

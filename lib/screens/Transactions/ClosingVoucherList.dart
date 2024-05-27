@@ -74,6 +74,7 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
     Response response = await service.getFilterData(
         strToken, strUserID, forname, params, searchParams);
     try {
+
       itemListModel = ClosingVoucherListModel.fromJson(response.data);
       //Navigator.pop(context);
       setState(() {
@@ -83,6 +84,7 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
           _isLoading = false;
           itemNotFound = true;
         } else {
+
           _isLoading = false;
           itemNotFound = false;
         }
@@ -91,6 +93,8 @@ class _ClosingVoucherList extends State<ClosingVoucherList> {
       print(e.response?.data);
       print(e.response?.headers);
     }
+
+
   }
 
   Future<void> getItemsList() async {

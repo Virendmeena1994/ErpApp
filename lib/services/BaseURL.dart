@@ -10,8 +10,8 @@ class BaseURL {
   static var getItemGroup =
       "$_baseUrl/erp_mobile_api.hook.api.get_item_group_dropdown?";
   static var getItemCode = "$_baseUrl/erp_mobile_api.hook.api.get_item_dropdown?";
-  static var getEntryType =
-      "$_baseUrl/erp_mobile_api.hook.api.get_stock_entry_type_dropdown?";
+  static var getEntryType = "$_baseUrl/erp_mobile_api.hook.api.get_stock_entry_type_dropdown?";
+  static var getModeofPayment = "$_baseUrl/erp_mobile_api.hook.api.get_mode_of_payment_dropdown?";
   static var getWareHouse =
       "$_baseUrl/erp_mobile_api.hook.api.get_warehouse_dropdown?";
   static var getUnits = "$_baseUrl/erp_mobile_api.hook.api.get_uom_dropdown?";
@@ -56,6 +56,7 @@ class BaseURL {
   static var getVehicles = "$_baseUrl/erp_mobile_api.hook.api.get_vehicle_dropdown?";
  // static var getCostCenter = "$_baseUrl/erp_mobile_api.hook.api.get_cost_centre_dropdown?";
   static var getShippingAccount = "$_baseUrl/erp_mobile_api.hook.api.get_account_dropdown?";
+  static var getAccountBalance = "$_baseUrl/erp_mobile_api.hook.api.get_account_balance?";
   static var getBankAccount = "$_baseUrl/erp_mobile_api.hook.api.get_bank_account_dropdown?";
   static var getPartyType = "$_baseUrl/erp_mobile_api.hook.api.get_party_type_dropdown?";
 
@@ -85,6 +86,8 @@ class BaseURL {
   static var updateMaterialReq =
       "$_baseUrl/erp_mobile_api.hook.material_request.update_material_request";
   static var createStockEntry = "$_baseUrl/erp_mobile_api.hook.stock_entry.create_stock_entry";
+  static var createPaymentEntry = "$_baseUrl/erp_mobile_api.hook.payment_entry.create_payment_entry";
+  static var updatePaymentEntry = "$_baseUrl/erp_mobile_api.hook.payment_entry.update_payment_entry";
   static var createJournalEntryTemplate = "$_baseUrl/erp_mobile_api.hook.journal_entry_template.create_journal_entry_template";
   static var updateJournalEntryTemplate = "$_baseUrl/erp_mobile_api.hook.journal_entry_template.update_journal_entry_template";
   static var createModePayment = "$_baseUrl/erp_mobile_api.hook.mode_of_payment.create_mode_of_payment";
@@ -228,7 +231,6 @@ class BaseURL {
   static var getProject="$_baseUrl/erp_mobile_api.hook.api.get_project_dropdown?";
   static var createPaymentTerm = "$_baseUrl/erp_mobile_api.hook.payment_term.create_payment_term";
   static var updatePaymentTerm = "$_baseUrl/erp_mobile_api.hook.payment_term.update_payment_term";
-  static var getModeofPayment="$_baseUrl/erp_mobile_api.hook.api.get_mode_of_payment_dropdown?";
 
   static var createAccountingDimension = "$_baseUrl/erp_mobile_api.hook.accounting_dimesion.create_dimension";
   static var updateAccountingDimension = "$_baseUrl/erp_mobile_api.hook.accounting_dimesion.update_account_dimension";

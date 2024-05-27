@@ -9,6 +9,7 @@ import 'package:erp_next_app/screens/Stock%20Request/AddStockEntryMaterial.dart'
 import 'package:erp_next_app/screens/Stock%20Request/Models/StockEntryItemModel.dart';
 import 'package:erp_next_app/screens/Transactions/AddJournalEntry.dart';
 import 'package:erp_next_app/screens/Transactions/AddPaymentEntryTaxCharges.dart';
+import 'package:erp_next_app/screens/Transactions/Model/PaymentEntryModel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -17,13 +18,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
+import '../Accounts/models/CustomerDropdownListModel.dart';
+import '../Accounts/models/ParentAccountListModel.dart';
 import '../Items And Pricing/models/ItemGroupModel.dart';
 import '../Stock Request/Models/StockEntryModel.dart';
+import 'Model/CompanyBankAccountModel.dart';
+import 'Model/ModeofPaymentModel.dart';
+import 'Model/PartyBankAccountModel.dart';
+import 'Model/PartyTypeModel.dart';
 
 
 class CreatePaymentEntry extends StatefulWidget {
 
-  final StockEntryModel? itemListModel;
+  final PaymentEntryModel? itemListModel;
   final int? index;
   const CreatePaymentEntry({Key? key,@required this.itemListModel, @required this.index}) : super(key: key);
 
@@ -33,16 +40,16 @@ class CreatePaymentEntry extends StatefulWidget {
 
 class _CreatePaymentEntry extends State<CreatePaymentEntry> {
 
-  StockEntryModel? itemListModel;
+  PaymentEntryModel? itemListModel;
   int? index;
   _CreatePaymentEntry(this.itemListModel, this.index);
 
   String initialValue = 'Payment Type';
   String userTypeId = '99';
 
-  late var accountToCurrency = TextEditingController();
+  late var accountToCurrency = TextEditingController(text: "INR");
   late var accountToBalance = TextEditingController();
-  late var accountFromCurrency = TextEditingController();
+  late var accountFromCurrency = TextEditingController(text: "INR");
   late var accountFromBalance = TextEditingController();
   late var partyName = TextEditingController();
   bool accountPaid = false;
@@ -94,13 +101,13 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
   String accountToId = '99';
   var accountToListName = [
     'Account To Paid',
-    'Cash-QMA',
+
 
   ];
 
   var accountToListId = [
     '99',
-    '98',
+
 
   ];
 
@@ -108,13 +115,13 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
   String accountFromId = '99';
   var accountFromListName = [
     'Account Paid From',
-    'Axis - QMA',
+
 
   ];
 
   var accountFromListId = [
     '99',
-    '98',
+
 
   ];
 
@@ -123,27 +130,27 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
   String partyTypeId = '99';
   var partyTypeListName = [
     'Party Type',
-    'Customer',
+
 
   ];
 
   var partyTypeListId = [
     '99',
-    '98',
+
 
   ];
 
-  String initialParty = 'Party';
-  String partyId = '99';
+  String initialParty = '99';
+  String partyId = 'Party';
   var partyListName = [
-    'Party',
-    'CUST-2024-00001',
+    '99',
+
 
   ];
 
   var partyListId = [
-    '99',
-    '98',
+    'Party',
+
 
   ];
 
@@ -169,7 +176,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Posting Date';
-  ItemGroupModel? itemGroupModel;
+  ModeofPaymentModel? modeModel;
 
   bool editAddItem=false;
   bool createAddItem=false;
@@ -183,9 +190,12 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
   String strToken='';
   String strUserID='';
 
-
+  PartyTypeModel? partyTypeModel;
+  CompanyBankAccountModel? compBankAccModel;
+  PartyBankAccountModel? partyBankAccModel;
+  CustomerDropdownListModel? customerDropdownListModel;
   StockEntryItemModel? updateItemModel;
-
+  ParentAccountListModel? accountModel;
   updateCostList(int position) {
     print(itemDataCost);
 
@@ -230,8 +240,6 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     itemDataCost.add({
       "charge_type": "",
       "name": "",
-      "sales_person": "",
-      "account_currency": "",
       "account_head": "",
       "description": "",
       "amount": "",
@@ -290,19 +298,83 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     strCancelStatus=prefs.getBool('cancelStatus') ?? false;
     strAmmendStatus=prefs.getBool('ammendStatus') ?? false;
 
-   /* if (strEditStatus == true) {
+   if (strEditStatus == true) {
       itemNumber = index?.toInt() ?? 0;
       fromDate = itemListModel?.data?.response?[itemNumber].postingDate ?? "";
-      initialValue = itemListModel?.data?.response?[itemNumber].stockEntryType ?? "";
-      int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
 
-      if(itemListModel?.data?.response?[itemNumber].stockEntryType=='Material Transfer'
-          ||itemListModel?.data?.response?[itemNumber].stockEntryType=='Manufacture'){
-        strAdditionalCost=true;
+      initialValue = itemListModel?.data?.response?[itemNumber].paymentType ?? "";
+      if(initialValue=='Receive'){
+        accoutToPaidStatus=true;
+        accoutFromPaidStatus=false;
+      }
+      else if(initialValue=='Pay'){
+        accoutToPaidStatus=false;
+        accoutFromPaidStatus=true;
+      }
+      else {
+        accoutToPaidStatus=true;
+        accoutFromPaidStatus=true;
+      }
+
+
+      initialMode = itemListModel?.data?.response?[itemNumber].modeOfPayment ?? "";
+      initialPartyType = itemListModel?.data?.response?[itemNumber].partyType ?? "";
+      if(initialPartyType=='Party Type'){
+        partyTypeStatus=false;
+        advanceTaxChages=false;
       }
       else{
-        strAdditionalCost=false;
+        partyTypeStatus=true;
+        advanceTaxChages=true;
       }
+      partyId = itemListModel?.data?.response?[itemNumber].party ?? "";
+      initialParty = itemListModel?.data?.response?[itemNumber].partyName ?? "";
+      if(partyId=='Party'){
+        partyStatus=false;
+      }
+      else{
+        partyStatus=true;
+      }
+
+      setState(() {
+        partyName.text = initialParty;
+        initialPartyBank = 'Party Bank Account';
+        partyBankId = '99';
+        partyBankListName.clear();
+        partyBankListId.clear();
+
+        partyBankListName = [
+          'Party Bank Account',
+        ];
+
+        partyBankListId = [
+          '99',
+        ];
+        getPartyBankAccount();
+      });
+      initialAccountFrom = itemListModel?.data?.response?[itemNumber].paidFromAccountType ?? "";
+      accountFromBalance.text = itemListModel?.data?.response?[itemNumber].paidFromAccountBalance.toString() ?? "";
+      if(initialAccountFrom=='Account Paid From'){
+        accoutFromChildStatus=false;
+      }
+      else{
+        accoutFromChildStatus=true;
+      }
+
+
+
+
+      initialAccountTo = itemListModel?.data?.response?[itemNumber].paidToAccountType ?? "";
+      accountToBalance.text = itemListModel?.data?.response?[itemNumber].paidToAccountBalance.toString() ?? "";
+      if(initialAccountTo=='Account To Paid'){
+        accoutToChildStatus=false;
+      }
+      else{
+        accoutToChildStatus=true;
+      }
+
+      int docStatus = itemListModel?.data?.response?[itemNumber].docstatus??0;
+
 
       if(docStatus==2){
         strSubmitStatus=false;
@@ -327,11 +399,15 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
       }
       //getItemId();
 
-    }*/
+    }
 
 
 
-   // getItemCode();
+    getPaymentMode();
+    getPartyType();
+    getParty();
+    getParentAcct();
+    getCompanyBank();
     setState(() {
 
     });
@@ -358,23 +434,23 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     }
   }
 
-  Future<void> getItemCode() async {
-    print(BaseURL.getEntryType+'sid='+strToken);
+  Future<void> getPaymentMode() async {
+    print(BaseURL.getModeofPayment+'sid='+strToken);
     Dio dio = Dio();
     Response response = await dio.get(
       // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
-      BaseURL.getEntryType+'sid='+strToken,
+      BaseURL.getModeofPayment+'sid='+strToken,
     );
     try{
       var resData = response.data['data'];
       var strStatus = resData['status'];
       print(strStatus);
       if (strStatus == 'Success') {
-        itemGroupModel = ItemGroupModel.fromJson(response.data);
+        modeModel = ModeofPaymentModel.fromJson(response.data);
         setState(() {
-          for(var i=0;i<itemGroupModel!.data!.response!.length;i++){
-            itemListName.add(itemGroupModel?.data?.response?[i].label??'');
-            itemListId.add(itemGroupModel?.data?.response?[i].value??'');
+          for(var i=0;i<modeModel!.data!.response!.length;i++){
+            modeListName.add(modeModel?.data?.response?[i].label??'');
+            modeListId.add(modeModel?.data?.response?[i].value??'');
 
           }
           _isLoading = false;
@@ -391,137 +467,257 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     }
 
   }
+  Future<void> getPartyType() async {
+    print(BaseURL.getPartyType);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getPartyType+'sid='+strToken,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        partyTypeModel = PartyTypeModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<partyTypeModel!.data!.response!.length;i++){
+            partyTypeListName.add(partyTypeModel?.data?.response?[i].label??'');
+            partyTypeListId.add(partyTypeModel?.data?.response?[i].value??'');
 
-  // Future<void> getItemId() async {
-  //
-  //   APIService service=APIService();
-  //   String forname='Stock Entry';
-  //   Response response= await service.getDataItem(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??'');
-  //   try {
-  //     updateItemModel = StockEntryItemModel.fromJson(response.data);
-  //     //Navigator.pop(context);
-  //     setState(() {
-  //       //  print(response.data);
-  //       print('Check Length');
-  //       print(updateItemModel?.data?.response?.items?.length);
-  //       if(updateItemModel?.data?.response?.items?.length!=0&&updateItemModel?.data?.response?.items?.length!=null){
-  //         _isLoading = false;
-  //         int num=updateItemModel?.data?.response?.items?.length??0;
-  //
-  //         for(int i=0;i<num;i++){
-  //
-  //           itemData.add({
-  //             "name": updateItemModel?.data?.response?.items?[i].name??'',
-  //             "item_code": updateItemModel?.data?.response?.items?[i].itemCode??'',
-  //             "item_name": updateItemModel?.data?.response?.items?[i].itemName??'',
-  //             "is_finished_item": updateItemModel?.data?.response?.items?[i].isFinishedItem.toString(),
-  //             "is_scrap_item": updateItemModel?.data?.response?.items?[i].isScrapItem.toString(),
-  //             "is_process_loss": updateItemModel?.data?.response?.items?[i].isProcessLoss.toString(),
-  //             "qty": updateItemModel?.data?.response?.items?[i].qty??'',
-  //             "s_warehouse": updateItemModel?.data?.response?.items?[i].sWarehouse??'',
-  //             "t_warehouse": updateItemModel?.data?.response?.items?[i].tWarehouse??'',
-  //             "basic_rate": updateItemModel?.data?.response?.items?[i].basicRate.toString(),
-  //             "uom": updateItemModel?.data?.response?.items?[i].uom??'',
-  //             "stock_uom": updateItemModel?.data?.response?.items?[i].stockUom??'',
-  //             "conversion_factor": updateItemModel?.data?.response?.items?[i].conversionFactor??''
-  //           });
-  //         }
-  //
-  //         _rowList.clear();
-  //         setState(() {
-  //           for (int i = 0; i < itemData.length; i++) {
-  //             _rowList.add(DataRow(cells: <DataCell>[
-  //               DataCell(Center(child: Text(i.toString()))), //s sno
-  //               DataCell(Center(child: Text(itemData[i]['s_warehouse']))),
-  //               DataCell(Center(child: Text(itemData[i]['t_warehouse']))),
-  //               DataCell(Center(child: Text(itemData[i]['item_code']))),
-  //               DataCell(Center(child: Text(itemData[i]['qty'].toString()))),
-  //               DataCell(Center(child: Text(itemData[i]['basic_rate'].toString()))),
-  //               DataCell(showEditIcon: true, onTap: () async {
-  //
-  //                 SharedPreferences prefs = await SharedPreferences.getInstance();
-  //                 prefs.setBool('editAddOn', true);
-  //                 prefs.setBool('createAddOn', false);
-  //                 Navigator.push(
-  //                   context,
-  //                   MaterialPageRoute(
-  //                     builder: (context) =>
-  //                         AddStockEntryMaterial(itemData: itemData, index: i),
-  //                   ),
-  //                 ).then((value) {
-  //                   setState(() {
-  //                     updateList(i);
-  //                   });
-  //                 });
-  //               }, Center(child: Text('Edit'))),
-  //             ]));
-  //           }
-  //           print(_rowList.length);
-  //         });
-  //
-  //
-  //         int numCost=updateItemModel?.data?.response?.additionalCosts?.length??0;
-  //         for(int i=0;i<numCost;i++){
-  //           itemDataCost.add({
-  //             "name": updateItemModel?.data?.response?.additionalCosts?[i].name??'',
-  //             "expense_account": updateItemModel?.data?.response?.additionalCosts?[i].expenseAccount??'',
-  //             "account_currency": updateItemModel?.data?.response?.additionalCosts?[i].accountCurrency??'',
-  //             "exchange_rate": updateItemModel?.data?.response?.additionalCosts?[i].exchangeRate.toString()??"",
-  //             "description": updateItemModel?.data?.response?.additionalCosts?[i].description??'',
-  //             "amount": updateItemModel?.data?.response?.additionalCosts?[i].amount.toString()??'',
-  //             "base_amount": updateItemModel?.data?.response?.additionalCosts?[i].baseAmount.toString()??'',
-  //             "docstatus": updateItemModel?.data?.response?.additionalCosts?[i].baseAmount.toString()??'',
-  //             "doctype": updateItemModel?.data?.response?.additionalCosts?[i].doctype.toString()??'',
-  //
-  //           });
-  //
-  //
-  //         }
-  //
-  //         _rowListCost.clear();
-  //         setState(() {
-  //           for (int i = 0; i < itemDataCost.length; i++) {
-  //             _rowListCost.add(DataRow(cells: <DataCell>[
-  //               DataCell(Center(child: Text(i.toString()))), //s sno
-  //               DataCell(Center(child: Text(itemDataCost[i]['expense_account']))),
-  //               DataCell(Center(child: Text(itemDataCost[i]['description']))),
-  //               DataCell(Center(child: Text(itemDataCost[i]['amount']))),
-  //
-  //               DataCell(showEditIcon: true, onTap: () async {
-  //
-  //                 SharedPreferences prefs = await SharedPreferences.getInstance();
-  //                 prefs.setBool('editAddOn', true);
-  //                 prefs.setBool('createAddOn', false);
-  //
-  //                 Navigator.push(
-  //                   context,
-  //                   MaterialPageRoute(
-  //                     builder: (context) =>
-  //                         AddAdditionalCost(itemDataCost: itemDataCost, index: i),
-  //                   ),
-  //                 ).then((value) {
-  //                   setState(() {
-  //                     updateCostList(i);
-  //                   });
-  //                 });
-  //               }, Center(child: Text('Edit'))),
-  //             ]));
-  //           }
-  //           print(_rowList.length);
-  //         });
-  //       }
-  //       else{
-  //         _isLoading = false;
-  //         //itemNotFound = false;
-  //       }
-  //
-  //     });
-  //
-  //   } on DioError catch (e) {
-  //     print(e.response?.data);
-  //     print(e.response?.headers);
-  //   }
-  // }
+          }
+
+        });
+      } else {
+        setState(() {
+
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> getParty() async {
+    print(BaseURL.getCustomer + 'sid=' + strToken);
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getCustomer + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        customerDropdownListModel = CustomerDropdownListModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0;
+          i < customerDropdownListModel!.data!.response!.length; i++) {
+            partyListName.add(customerDropdownListModel?.data?.response?[i].label ?? '');
+            partyListId.add(customerDropdownListModel?.data?.response?[i].value ?? '');
+          }
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
+  Future<void> getParentAcct() async {
+    print(BaseURL.getShippingAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getShippingAccount+'sid='+strToken+'&filters=[["company","=","QSS Mobile App"],["is_group","=","0"],["account_type","=","Bank"]]',
+
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        accountModel = ParentAccountListModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<accountModel!.data!.response!.length;i++){
+
+            accountToListName.add(accountModel?.data?.response?[i].label??'');
+            accountToListId.add(accountModel?.data?.response?[i].value??'');
+
+            accountFromListName.add(accountModel?.data?.response?[i].label??'');
+            accountFromListId.add(accountModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+        setState(() {
+
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+
+  Future<void> getAccountBalance(int accountStatus) async {
+    print(BaseURL.getAccountBalance);
+    String strValue;
+
+    print(initialAccountTo);
+    if(accountStatus==0){
+      strValue=initialAccountTo;
+    }
+    else{
+      strValue=initialAccountFrom;
+    }
+
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getAccountBalance+'sid='+strToken+'&account_name='+strValue,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+
+
+      // print(response.data);
+      var resData = response.data['message'];
+      var strStatus = resData['status'];
+      var strbalance = resData['balance'];
+      print(strStatus);
+      print(strbalance);
+
+      if (strStatus == 'success') {
+
+         if(accountStatus==0){
+           accountToBalance.text=resData['balance'].toString();
+         }
+         else{
+           accountFromBalance.text=resData['balance'].toString();
+         }
+
+      } else {
+        setState(() {
+          Fluttertoast.showToast(
+            msg: "Balance Not Found",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+          );
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+
+  Future<void> getCompanyBank() async {
+    print(BaseURL.getBankAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getBankAccount+'sid='+strToken+'&filters=[["company","=","QSS Mobile App"],["is_company_account","=","1"]]',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        compBankAccModel = CompanyBankAccountModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<compBankAccModel!.data!.response!.length;i++){
+            compBankListName.add(compBankAccModel?.data?.response?[i].label??'');
+            compBankListId.add(compBankAccModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+        setState(() {
+
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
+  Future<void> getPartyBankAccount() async {
+    print(BaseURL.getBankAccount);
+    Dio dio = Dio();
+    Response response = await dio.post(
+        BaseURL.getBankAccount+'sid='+strToken+'&filters=[["company","=","QSS Mobile App"],["is_company_account","=","0"],["party_type","=","$initialPartyType"],["party","=","$partyId"]]',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        )
+    );
+    try{
+      // print(response.data);
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        partyBankAccModel = PartyBankAccountModel.fromJson(response.data);
+        setState(() {
+          for(var i=0;i<partyBankAccModel!.data!.response!.length;i++){
+            partyBankListName.add(partyBankAccModel?.data?.response?[i].label??'');
+            partyBankListId.add(partyBankAccModel?.data?.response?[i].value??'');
+
+          }
+
+        });
+      } else {
+        setState(() {
+
+        });
+      }
+    }
+    on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+
+  }
 
   Future<void> createItem() async {
 
@@ -545,50 +741,34 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
       "sid": strToken,
       "user_id": strUserID,
       "data":{
-        "stock_entry_type": initialValue,
+        "naming_series": "ACC-PAY-.YYYY.-",
+        "payment_type": initialValue,
         "posting_date": fromDate,
         "company": "QSS Mobile App",
-
-
+        "paid_from": initialAccountFrom,
+        "party_type": initialPartyType,
+        "party": initialParty,
+        "paid_from_account_balance": 0.0,
+        "paid_to": initialAccountTo,
+        "paid_to_account_currency": "INR",
+        "paid_from_account_currency": "INR",
+        "paid_amount": 1000.0,
+        "source_exchange_rate": 1.0,
+        "base_paid_amount": 1000.0,
+        "received_amount": 1000.0,
+        "target_exchange_rate": 1.0,
+        "base_received_amount": 1000.0,
+        "taxes": itemDataCost
       }
     };
-   /* if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
-      bodyCreate =  {
 
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-          "items":itemData,
-          "additional_costs":itemDataCost,
 
-        }
-      };
-    }
-    else{
-      bodyCreate =  {
-
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-          "items":itemData,
-
-        }
-      };
-    }
-*/
-
-    print(BaseURL.createStockEntry);
+    print(BaseURL.createPaymentEntry);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.createStockEntry,
+        BaseURL.createPaymentEntry,
         data:jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
@@ -624,9 +804,6 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     }
 
   }
-
-
-
   Future<void> updateItem() async {
 
 
@@ -642,16 +819,31 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
           );
         });
 
-    print(BaseURL.updateStockEntry);
+    print(BaseURL.updatePaymentEntry);
 
     var body =  {
       "sid": strToken,
       "user_id":strUserID,
       "data": {
         "name": itemListModel?.data?.response?[itemNumber].name??"",
-        "stock_entry_type": initialValue,
+        "naming_series": "ACC-PAY-.YYYY.-",
+        "payment_type": initialValue,
         "posting_date": fromDate,
         "company": "QSS Mobile App",
+        "paid_from": initialAccountFrom,
+        "party_type": initialPartyType,
+        "party": initialParty,
+        "paid_from_account_balance": 0.0,
+        "paid_to": initialAccountTo,
+        "paid_to_account_currency": "INR",
+        "paid_from_account_currency": "INR",
+        "paid_amount": 1000.0,
+        "source_exchange_rate": 1.0,
+        "base_paid_amount": 1000.0,
+        "received_amount": 1000.0,
+        "target_exchange_rate": 1.0,
+        "base_received_amount": 1000.0,
+        "taxes": itemDataCost
 
       }
     };
@@ -659,7 +851,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
 
     Dio dio = Dio();
     Response response = await dio.post(
-        BaseURL.updateStockEntry,
+        BaseURL.updatePaymentEntry,
         data:jsonEncode(body),
         options: Options(
           followRedirects: false,
@@ -711,7 +903,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Payment Entry';
     Response response= await service.deleteData(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -723,7 +915,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Deleted',
+          msg: 'Entry Deleted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -732,7 +924,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
 
 
         Fluttertoast.showToast(
-          msg: "Cannot Delete Because Item Is Linked",
+          msg: "Cannot Delete Because Entry Is Linked",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -760,7 +952,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Payment Entry';
     Response response= await service.submitDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -772,7 +964,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Submitted',
+          msg: 'Entry Submitted',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -809,7 +1001,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
         });
 
     APIService service=APIService();
-    String forname='Stock Entry';
+    String forname='Payment Entry';
     Response response= await service.cancelDocument(strToken, strUserID,forname,itemListModel?.data?.response?[itemNumber].name??"");
     try{
       var resData = response.data['data'];
@@ -821,7 +1013,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
       Navigator.pop(context);
       if (strStatus == 'Success') {
         Fluttertoast.showToast(
-          msg: 'Request Cancelled',
+          msg: 'Entry Cancelled',
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -842,94 +1034,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     }
 
   }
-  Future<void> ammendItem() async {
 
-
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: Colors.grey,
-              valueColor: AlwaysStoppedAnimation(appColor),
-              strokeWidth: 3,
-            ),
-          );
-        });
-
-    var  bodyCreate={};
-
-
-    if(initialValue=='Manufacture'||initialValue=='Material Transfer'){
-      bodyCreate =  {
-
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-
-        }
-      };
-    }
-    else{
-      bodyCreate =  {
-
-        "sid": strToken,
-        "user_id": strUserID,
-        "data":{
-          "stock_entry_type": initialValue,
-          "posting_date": fromDate,
-          "company": "QSS Mobile App",
-
-
-        }
-      };
-    }
-
-
-    print(BaseURL.createStockEntry);
-    print(bodyCreate.toString());
-
-    Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.createStockEntry,
-        data:jsonEncode(bodyCreate),
-        options: Options(
-          followRedirects: false,
-          validateStatus: (status) {
-            return status! < 500;
-          },
-        )
-    );
-    try{
-
-      Navigator.pop(context);
-      var resData = response.data['data'];
-      var strStatus = resData['status'];
-      print(strStatus);
-      if (strStatus == 'Success') {
-        Fluttertoast.showToast(
-          msg: 'Entry Created',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-        Navigator.of(context).pop();
-      } else {
-        Fluttertoast.showToast(
-          msg: resData['message'],
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-      }
-    }
-    on DioError catch (e) {
-      print(e.response?.data);
-      print(e.response?.headers);
-    }
-
-  }
 
 
 
@@ -1137,7 +1242,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                                 onChanged: (value) {
                                                   setState(() {
                                                     initialPartyType = value.toString();
-
+                                                    getPartyBankAccount();
                                                     if(initialPartyType=='Party Type'){
                                                       partyTypeStatus=false;
                                                       advanceTaxChages=false;
@@ -1166,7 +1271,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                                           BorderRadius.all(Radius.circular(3))),
                                                       margin: EdgeInsets.symmetric(horizontal: 0),
                                                       child: DropdownSearch<String>(
-                                                        items: partyListName,
+                                                        items: partyListId,
                                                         popupProps: PopupProps.menu(
                                                           showSearchBox: true,
                                                         ),
@@ -1178,18 +1283,41 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                                         ),
                                                         onChanged: (value) {
                                                           setState(() {
-                                                            initialParty = value.toString();
+                                                            partyId = value.toString();
 
-                                                            if(initialParty=='Party'){
+                                                            for (int i = 0; i < partyListId.length; i++) {
+                                                              if (partyId == partyListId[i]) {
+                                                                initialParty = partyListName[i];
+                                                              }
+                                                            }
+                                                            if(partyId=='Party'){
                                                               partyStatus=false;
                                                             }
                                                             else{
                                                               partyStatus=true;
                                                             }
 
+                                                            setState(() {
+                                                              partyName.text = initialParty;
+
+                                                               initialPartyBank = 'Party Bank Account';
+                                                               partyBankId = '99';
+                                                              partyBankListName.clear();
+                                                              partyBankListId.clear();
+
+                                                               partyBankListName = [
+                                                                'Party Bank Account',
+                                                              ];
+
+                                                               partyBankListId = [
+                                                                '99',
+                                                              ];
+                                                              getPartyBankAccount();
+                                                            });
+
                                                           });
                                                         },
-                                                        selectedItem: initialParty,
+                                                        selectedItem: partyId,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 20.0),
@@ -1510,7 +1638,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                                     onChanged: (value) {
                                                       setState(() {
                                                         initialAccountTo = value.toString();
-
+                                                        getAccountBalance(0);
                                                         if(initialAccountTo=='Account To Paid'){
                                                           accoutToChildStatus=false;
                                                         }
@@ -1586,7 +1714,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                                         onChanged: (value) {
                                                           setState(() {
                                                             initialAccountFrom = value.toString();
-
+                                                            getAccountBalance(1);
                                                             if(initialAccountFrom=='Account Paid From'){
                                                               accoutFromChildStatus=false;
                                                             }
@@ -1628,7 +1756,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                                                     border: OutlineInputBorder(
                                                                         borderSide:
                                                                         BorderSide(color: kBlackColor)),
-                                                                    labelText: 'Account Balance'),
+                                                                    labelText: 'Account From Balance'),
                                                               ),
                                                             ),
                                                           ],
@@ -1676,7 +1804,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  createItem();
+                                    createItem();
                                   },
                                 ),
                               ),
@@ -1746,7 +1874,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                         // deleteItem();
+                                        deleteItem();
                                         });
                                       },
                                     ),
@@ -1781,7 +1909,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  submitItem();
+                                 submitItem();
                                   },
                                 ),
                               ),
@@ -1813,7 +1941,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  cancelItem();
+                                    cancelItem();
                                   },
                                 ),
                               ),

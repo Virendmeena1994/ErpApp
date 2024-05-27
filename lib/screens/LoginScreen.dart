@@ -29,6 +29,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   loginAPI(String email, String password) async {
+
+
+
+
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -58,6 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ));
         });
+
+    print(email);
+    print(password);
     try {
       Dio dio = Dio();
       Response response = await dio.post(

@@ -300,9 +300,6 @@ class _AddPaymentEntryTaxCharges extends State<AddPaymentEntryTaxCharges> {
 
                                   for (int i = 0; i < itemDataCost.length; i++) {
                                     if(i==index){
-                                      (itemDataCost[i]['name']='');
-                                      (itemDataCost[i]['sales_person']='');
-                                      (itemDataCost[i]['account_currency']='INR');
                                       (itemDataCost[i]['charge_type']=initialUnit);
                                       (itemDataCost[i]['account_head']=initialParentAcct);
                                       (itemDataCost[i]['description']=description.text);
