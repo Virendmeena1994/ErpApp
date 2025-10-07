@@ -400,9 +400,6 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
       //getItemId();
 
     }
-
-
-
     getPaymentMode();
     getPartyType();
     getParty();
@@ -422,7 +419,7 @@ class _CreatePaymentEntry extends State<CreatePaymentEntry> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [dd, '/', mm, '/', yyyy]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
         fromDate = transactionDate.toString();
         /* if (status == 1) {

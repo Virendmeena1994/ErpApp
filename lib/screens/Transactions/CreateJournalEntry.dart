@@ -1005,7 +1005,7 @@ class _CreateJournalEntry extends State<CreateJournalEntry> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                  //  createItem();
+                                    createItem();
                                   },
                                 ),
                               ),
@@ -1041,7 +1041,7 @@ class _CreateJournalEntry extends State<CreateJournalEntry> {
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                            //updateItem();
+                                            updateItem();
                                         });
                                       },
                                     ),
@@ -1174,8 +1174,8 @@ class _CreateJournalEntry extends State<CreateJournalEntry> {
                                         BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    //  ammendItem();
-                                  //  createItem();
+
+                                    createItem();
                                   },
                                 ),
                               ),
